@@ -1,17 +1,28 @@
-# print_glance_android
+# PrintGlance Android & Windows
 
-A new Flutter project.
+A lightweight, modern application built with Flutter to monitor the live printing status of Bambu Lab 3D printers (optimized and tested with the X1E model). The app communicates securely over the local network via an encrypted MQTT protocol (port 8883), permanently remembers your login credentials, and automatically hides the configuration forms upon a successful connection for a clean user interface.
 
-## Getting Started
+## Features
+- **Live Status Monitoring:** Real-time data including printer model name, active printing state, and percentage done.
+- **Persistent Memory:** Automatically saves the printer's IP address and Access Code using `shared_preferences` so you never have to re-type them.
+- **Full Localization:** Native support for both English and Czech, neatly separated into localized dictionaries (`lib/l10n/`).
+- **Visual Progress Bar:** A smooth, graphical progress indicator that fills up dynamically as your print job progresses.
+- **Cross-Platform:** Crafted to run seamlessly as a native Windows desktop app or inside your Android pocket device.
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## Original Origin & Credits
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+This project is a port and rewrite of the original **PrintGlance** macOS script, which was originally developed in Python. The core logic of securing local MQTT handshakes with Bambu Lab hardware has been ported into the Flutter framework to allow it to run as a mobile companion application.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+**Credits to the original creator:**
+- Original Repository: [talic/PrintGlance](https://github.com)
+
+---
+
+## How to Run
+
+To run the optimized production release version on Windows, use the following terminal command:
+```powershell
+flutter run -d windows --release
+```
