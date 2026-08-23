@@ -16,7 +16,7 @@ A lightweight, modern application built with Flutter to monitor the live printin
 This project is a port and rewrite of the original **PrintGlance** macOS script, which was originally developed in Python. The core logic of securing local MQTT handshakes with Bambu Lab hardware has been ported into the Flutter framework to allow it to run as a mobile companion application.
 
 **Credits to the original creator:**
-- Original Repository: [talic/PrintGlance](https://github.com)
+- Original Repository: [talic/PrintGlance](https://github.com/talic/PrintGlance)
 
 ---
 
