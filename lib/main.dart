@@ -5,7 +5,6 @@ import 'package:mqtt_client/mqtt_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-// Načtení našich jazykových slovníků
 import 'l10n/cs.dart';
 import 'l10n/en.dart';
 
@@ -56,6 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
   double _progressValue = 0.0; 
 
   bool _showSettings = true; 
+  bool _isPrinting = false; 
 
   MqttServerClient? client;
 
@@ -138,27 +138,37 @@ class _HomeScreenState extends State<HomeScreen> {
       client!.subscribe(topic, MqttQos.atMostOnce);
 
       client!.updates!.listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
-        final MqttPublishMessage recMess = c![0].payload as MqttPublishMessage;
-        final pt = MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
+        if (c != null && c.isNotEmpty) {
+          // OPRAVENO: Správné vytažení zprávy ze seznamu přes [0]
+          final MqttPublishMessage recMess = c[0].payload as MqttPublishMessage;
+          final pt = MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
 
-        try {
-          final Map<String, dynamic> data = jsonDecode(pt);
-          
-          if (data.containsKey('print') && data['print'].containsKey('mc_percent')) {
-            final int percent = data['print']['mc_percent'];
-            final String gcodeState = data['print']['gcode_state'] ?? "Neznámý";
+          try {
+            final Map<String, dynamic> data = jsonDecode(pt);
             
-            // OPRAVENO: Jako výchozí název nastavujeme přesně "X1E" podle Bambu Studia
-            final String printerName = data['print']['dev_name'] ?? "X1E";
+            if (data.containsKey('print') && data['print'].containsKey('mc_percent')) {
+              final int percent = data['print']['mc_percent'];
+              final String gcodeState = data['print']['gcode_state'] ?? "IDLE";
+              final String printerName = data['print']['dev_name'] ?? "X1E";
 
-            setState(() {
-              _progressValue = percent / 100.0; 
-              _customStatusKey = 'status_printer_data';
-              _dynamicParam = "\n${AppLocalizations.of(context, 'status_printer_name')} $printerName\n${AppLocalizations.of(context, 'status_state')} $gcodeState\n${AppLocalizations.of(context, 'status_done')} $percent %";
-            });
+              String stateUpper = gcodeState.toUpperCase();
+              bool currentlyPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");
+
+              setState(() {
+                _progressValue = percent / 100.0; 
+                _isPrinting = currentlyPrinting; 
+                _customStatusKey = 'status_printer_data';
+                
+                _dynamicParam = "\n${AppLocalizations.of(context, 'status_printer_name')} $printerName\n${AppLocalizations.of(context, 'status_state')} $gcodeState";
+                
+                if (currentlyPrinting) {
+                  _dynamicParam = "${_dynamicParam!}\n${AppLocalizations.of(context, 'status_done')} $percent %";
+                }
+              });
+            }
+          } catch (jsonError) {
+            // Ignorujeme jiné zprávy
           }
-        } catch (jsonError) {
-          // Ignorujeme jiné zprávy
         }
       });
 
@@ -219,29 +229,27 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: _connectToBambu, 
                 child: Text(AppLocalizations.of(context, 'btn_connect')),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 24), 
             ],
 
-            Expanded(
-              child: Card(
-                color: Colors.grey[900], // Mírně tmavší šedá pro lepší kontrast
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center, 
-                    children: [
-                      Text(
-                        AppLocalizations.of(context, 'status_title'),
-                        style: const TextStyle(fontSize: 18, color: Colors.grey),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        _getPrintStatusText(context),
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                        textAlign: TextAlign.center,
+            Card(
+              color: const Color(0xFF2C2C2C), 
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  children: [
+                    Text(
+                      AppLocalizations.of(context, 'status_title'),
+                      style: const TextStyle(fontSize: 18, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      _getPrintStatusText(context),
+                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                      textAlign: TextAlign.center,
                     ),
                     
-                    if (_customStatusKey == 'status_printer_data') ...[
+                    if (_customStatusKey == 'status_printer_data' && _isPrinting) ...[
                       const SizedBox(height: 30),
                       LinearProgressIndicator(
                         value: _progressValue,
@@ -255,12 +263,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
 
 class AppLocalizations {
