@@ -1,5 +1,5 @@
 const Map<String, String> enTranslations = {
-  'title': 'PrintGlance — Bambu Lab',
+  'title': 'PrintGlance',
   'ip_label': 'Printer IP Address',
   'ip_hint': 'e.g. 192.168.1.50',
   'code_label': 'Access Code',

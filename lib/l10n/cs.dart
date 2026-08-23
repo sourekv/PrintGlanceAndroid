@@ -1,5 +1,5 @@
 const Map<String, String> csTranslations = {
-  'title': 'PrintGlance — Bambu Lab',
+  'title': 'PrintGlance',
   'ip_label': 'IP Adresa tiskárny',
   'ip_hint': 'např. 192.168.1.50',
   'code_label': 'Přístupový kód (Access Code)',
