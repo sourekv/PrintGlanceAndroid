@@ -55,7 +55,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _dynamicParam;
   double _progressValue = 0.0; 
 
-  // NOVÉ: Přepínač pro zobrazení nebo skrytí panelu nastavení
   bool _showSettings = true; 
 
   MqttServerClient? client;
@@ -132,7 +131,6 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _customStatusKey = 'status_connected';
         _dynamicParam = null;
-        // NOVÉ: Jakmile se úspěšně připojíme, schováme formulář nastavení
         _showSettings = false; 
       });
 
@@ -149,7 +147,9 @@ class _HomeScreenState extends State<HomeScreen> {
           if (data.containsKey('print') && data['print'].containsKey('mc_percent')) {
             final int percent = data['print']['mc_percent'];
             final String gcodeState = data['print']['gcode_state'] ?? "Neznámý";
-            final String printerName = data['print']['dev_name'] ?? "Bambu Lab X1E";
+            
+            // OPRAVENO: Jako výchozí název nastavujeme přesně "X1E" podle Bambu Studia
+            final String printerName = data['print']['dev_name'] ?? "X1E";
 
             setState(() {
               _progressValue = percent / 100.0; 
@@ -166,7 +166,6 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         _customStatusKey = 'status_error_fail';
         _dynamicParam = null;
-        // Pokud připojení selže, pro jistotu nastavení necháme zobrazené
         _showSettings = true; 
       });
       client?.disconnect();
@@ -179,13 +178,11 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: Text(AppLocalizations.of(context, 'title')),
         centerTitle: true,
-        // NOVÉ: Tlačítko nastavení (ozubené kolečko) v horní liště aplikace
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
               setState(() {
-                // Přepne stav (pokud bylo schované, ukáže ho a naopak)
                 _showSettings = !_showSettings; 
               });
             },
@@ -197,7 +194,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // NOVÉ: Pokud je _showSettings pravda, tato sekce se zobrazí. Pokud ne, úplně zmizí.
             if (_showSettings) ...[
               TextField(
                 controller: _ipController,
@@ -223,17 +219,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: _connectToBambu, 
                 child: Text(AppLocalizations.of(context, 'btn_connect')),
               ),
-              const SizedBox(height: 24), // Mezera pod tlačítkem, pokud je panel venku
+              const SizedBox(height: 24),
             ],
 
-            // Karta se stavem tisku (ta zůstává viditelná vždy)
             Expanded(
               child: Card(
-                color: Colors.grey[900], // Příjemné tmavé pozadí přes celý zbytek displeje
+                color: Colors.grey[900], // Mírně tmavší šedá pro lepší kontrast
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center, // Vycentruje texty na střed karty
+                    mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       Text(
                         AppLocalizations.of(context, 'status_title'),
@@ -244,28 +239,28 @@ class _HomeScreenState extends State<HomeScreen> {
                         _getPrintStatusText(context),
                         style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
+                    ),
+                    
+                    if (_customStatusKey == 'status_printer_data') ...[
+                      const SizedBox(height: 30),
+                      LinearProgressIndicator(
+                        value: _progressValue,
+                        backgroundColor: Colors.grey,
+                        color: Colors.green,
+                        minHeight: 12,
+                        borderRadius: BorderRadius.circular(6),
                       ),
-                      
-                      if (_customStatusKey == 'status_printer_data') ...[
-                        const SizedBox(height: 30),
-                        LinearProgressIndicator(
-                          value: _progressValue,
-                          backgroundColor: Colors.grey[800],
-                          color: Colors.green,
-                          minHeight: 12,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 class AppLocalizations {
