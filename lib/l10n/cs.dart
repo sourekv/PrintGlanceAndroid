@@ -1,0 +1,18 @@
+const Map<String, String> csTranslations = {
+  'title': 'PrintGlance — Bambu Lab',
+  'ip_label': 'IP Adresa tiskárny',
+  'ip_hint': 'např. 192.168.1.50',
+  'code_label': 'Přístupový kód (Access Code)',
+  'btn_connect': 'Připojit k tiskárně',
+  'status_title': 'Stav tisku:',
+  'status_not_connected': 'Tiskárna nepřipojena',
+  'status_loaded': 'Údaje načteny z paměti. Připraveno.',
+  'status_connecting': 'Připojování k tiskárně...',
+  'status_connected': 'Připojeno! Čekám na první hlášení...',
+  'status_error_empty': 'Chyba: Vyplň IP adresu a přístupový kód!',
+  'status_error_fail': 'Připojení selhalo. Zkontroluj Wi-Fi a kód.',
+  'status_state': 'Stav:',
+  'status_done': 'Hotovo:',
+  'status_printer_data': 'Živá data:',
+    'status_printer_name': 'Tiskárna:',
+};

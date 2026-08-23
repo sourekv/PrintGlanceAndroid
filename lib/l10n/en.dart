@@ -1,0 +1,18 @@
+const Map<String, String> enTranslations = {
+  'title': 'PrintGlance — Bambu Lab',
+  'ip_label': 'Printer IP Address',
+  'ip_hint': 'e.g. 192.168.1.50',
+  'code_label': 'Access Code',
+  'btn_connect': 'Connect to Printer',
+  'status_title': 'Print Status:',
+  'status_not_connected': 'Printer not connected',
+  'status_loaded': 'Data loaded from memory. Ready.',
+  'status_connecting': 'Connecting to printer...',
+  'status_connected': 'Connected! Waiting for data...',
+  'status_error_empty': 'Error: Fill in IP and access code!',
+  'status_error_fail': 'Connection failed. Check Wi-Fi and code.',
+  'status_state': 'State:',
+  'status_done': 'Done:',
+  'status_printer_data': 'Live Data:',
+  'status_printer_name': 'Printer:',
+};
