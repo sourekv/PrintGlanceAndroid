@@ -85,6 +85,12 @@ class _HomeScreenState extends State<HomeScreen> {
       _ipController.text = prefs.getString('bambu_ip') ?? '';
       _codeController.text = prefs.getString('bambu_code') ?? '';
       currentOverrideLang = prefs.getString('app_language');
+      
+      // ZMĚNA: Pokud IP adresa není prázdná, tiskárnu si pamatujeme!
+      if (_ipController.text.isNotEmpty) {
+        _showSettings = false; // Schováme políčka nastavení
+        _connectToBambu();     // Hned na pozadí spustíme připojování k tiskárně
+      }
     });
   }
 
