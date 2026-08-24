@@ -7,17 +7,31 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:print_glance_android/printer_card.dart';
-import 'l10n/languages.dart';
 import 'l10n/cs.dart';
 import 'l10n/en.dart';
+import 'l10n/languages.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Načteme jazyk z paměti ještě PŘEDTÍM, než se aplikace začne stavět
+  final prefs = await SharedPreferences.getInstance();
+  _HomeScreenState.currentOverrideLang = prefs.getString('app_language');
+
   runApp(const PrintGlanceApp());
 }
 
-class PrintGlanceApp extends StatelessWidget {
+class PrintGlanceApp extends StatefulWidget {
   const PrintGlanceApp({super.key});
+
+  @override
+  State<PrintGlanceApp> createState() => _PrintGlanceAppState();
+}
+
+class _PrintGlanceAppState extends State<PrintGlanceApp> {
+  void rebuildApp() {
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,19 +42,23 @@ class PrintGlanceApp extends StatelessWidget {
         primarySwatch: Colors.green,
         useMaterial3: true,
       ),
+      locale: _HomeScreenState.currentOverrideLang != null 
+          ? Locale(_HomeScreenState.currentOverrideLang!, '') 
+          : null,
       supportedLocales: supportedLanguages.map((lang) => Locale(lang.code, '')).toList(),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const HomeScreen(),
+      home: HomeScreen(onLanguageChanged: rebuildApp),
     );
   }
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final VoidCallback onLanguageChanged;
+  const HomeScreen({super.key, required this.onLanguageChanged});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -49,10 +67,11 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _ipController = TextEditingController();
   final _codeController = TextEditingController();
+  final _nameController = TextEditingController(); // Ovladač pro jméno tiskárny
   
-  String? _dynamicParam;
   String _rawGcodeState = "IDLE"; 
   double _progressValue = 0.0; 
+  String? _printerName;
 
   bool _showSettings = true; 
   bool _isPrinting = false; 
@@ -73,6 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _updateTimer?.cancel();
     _ipController.dispose();
     _codeController.dispose();
+    _nameController.dispose();
     super.dispose();
   }
 
@@ -81,12 +101,19 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _ipController.text = prefs.getString('bambu_ip') ?? '';
       _codeController.text = prefs.getString('bambu_code') ?? '';
+      
+      // Načteme jméno z paměti do políčka i do stavu karty najednou
+      final savedName = prefs.getString('bambu_name') ?? '';
+      _nameController.text = savedName;
+      if (savedName.isNotEmpty) {
+        _printerName = savedName;
+      }
+      
       currentOverrideLang = prefs.getString('app_language');
       
-      // ZMĚNA: Pokud IP adresa není prázdná, tiskárnu si pamatujeme!
       if (_ipController.text.isNotEmpty) {
-        _showSettings = false; // Schováme políčka nastavení
-        _connectToBambu();     // Hned na pozadí spustíme připojování k tiskárně
+        _showSettings = false; 
+        _connectToBambu();     
       }
     });
   }
@@ -95,8 +122,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('bambu_ip', ip);
     await prefs.setString('bambu_code', code);
+    
+    // Uložíme zadané jméno pevně do paměti telefonu
+    final typedName = _nameController.text.trim();
+    await prefs.setString('bambu_name', typedName);
+    
+    setState(() {
+      if (typedName.isNotEmpty) {
+        _printerName = typedName; // Ihned aktualizujeme kartu
+      }
+    });
   }
-
   void _requestImmediateUpdate() {
     if (client == null || client!.connectionStatus!.state != MqttConnectionState.connected) return;
 
@@ -119,22 +155,16 @@ class _HomeScreenState extends State<HomeScreen> {
       _requestImmediateUpdate();
     });
   }
+
   Future<void> _connectToBambu() async {
     final ip = _ipController.text.trim();
     final accessCode = _codeController.text.trim();
 
     if (ip.isEmpty || accessCode.isEmpty) {
-      setState(() {
-        _dynamicParam = null;
-      });
       return;
     }
 
     await _saveData(ip, accessCode);
-
-    setState(() {
-      _dynamicParam = "($ip)...";
-    });
 
     client = MqttServerClient.withPort(ip, 'flutter_client', 8883);
     client!.logging(on: true); 
@@ -154,7 +184,6 @@ class _HomeScreenState extends State<HomeScreen> {
       await client!.connect();
       
       setState(() {
-        _dynamicParam = null;
         _showSettings = false; 
       });
 
@@ -177,7 +206,6 @@ class _HomeScreenState extends State<HomeScreen> {
             if (data.containsKey('print') && data['print'].containsKey('mc_percent')) {
               final int percent = data['print']['mc_percent'];
               final String gcodeState = data['print']['gcode_state'] ?? "IDLE";
-              final String printerName = data['print']['dev_name'] ?? "X1E";
 
               String stateUpper = gcodeState.toUpperCase();
               bool currentlyPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");
@@ -186,12 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _progressValue = percent / 100.0; 
                 _isPrinting = currentlyPrinting; 
                 _rawGcodeState = stateUpper; 
-                
-                _dynamicParam = "\n${AppLocalizations.of(context, 'status_printer_name')} $printerName";
-                
-                if (currentlyPrinting) {
-                  _dynamicParam = "${_dynamicParam!}\n${AppLocalizations.of(context, 'status_done')} $percent %";
-                }
+                // MQTT zprávy už do jména tiskárny nesahají, držíme tvé zadané z paměti
               });
             }
           } catch (jsonError) {
@@ -202,7 +225,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     } catch (e) {
       setState(() {
-        _dynamicParam = null;
         _showSettings = true; 
       });
       _updateTimer?.cancel(); 
@@ -234,6 +256,16 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             if (_showSettings) ...[
               TextField(
+                controller: _nameController,
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context, 'label_printer_name'),
+                  hintText: 'X1E',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              TextField(
                 controller: _ipController,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context, 'ip_label'),
@@ -259,18 +291,16 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24), 
 
-              // DYNAMICKÝ ROZBALOVACÍ SEZNAM PRO VÝBĚR JAZYKA
               DropdownButtonFormField<String>(
                 initialValue: currentOverrideLang ?? Localizations.localeOf(context).languageCode,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context, 'settings_language'),
                   border: const OutlineInputBorder(),
                 ),
-                 // Tento cyklus teď vypisuje rodné názvy přímo z languages.dart
                 items: supportedLanguages.map((AppLanguage lang) {
                   return DropdownMenuItem<String>(
                     value: lang.code,
-                    child: Text(lang.nativeName), // TADY: Už žádné AppLocalizations, bereme čisté nativeName
+                    child: Text(lang.nativeName),
                   );
                 }).toList(),
                 onChanged: (String? newValue) async {
@@ -280,6 +310,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     setState(() {
                       currentOverrideLang = newValue;
                     });
+                    widget.onLanguageChanged();
                   }
                 },
               ),
@@ -287,11 +318,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
 
             PrinterCard(
-              printerName: _ipController.text.isNotEmpty ? "X1E" : AppLocalizations.of(context, 'printer_unknown'),
+              printerName: _printerName ?? '-',
               gcodeState: _rawGcodeState,
               isPrinting: _isPrinting,
               progressValue: _progressValue,
-              percentText: (_progressValue * 100).toInt().toString(), // TADY: Posíláme číslo jako text (např. "12")
+              percentText: (_progressValue * 100).toInt().toString(),
             ),
           ],
         ),
@@ -307,11 +338,9 @@ class AppLocalizations {
   };
 
   static String of(BuildContext context, String key) {
-    String lang = _HomeScreenState.currentOverrideLang ?? '';
-    if (lang.isEmpty) {
-      lang = Localizations.localeOf(context).languageCode;
-    }
-    String finalLang = values.containsKey(lang) ? lang : 'en';
-    return values[finalLang]?[key] ?? key;
+    final String lang = Localizations.localeOf(context).languageCode;
+    final String finalLang = values.containsKey(lang) ? lang : 'en';
+    return values[finalLang]![key] ?? key;
   }
 }
+
