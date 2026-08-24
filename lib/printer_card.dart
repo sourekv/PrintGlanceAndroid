@@ -4,7 +4,7 @@ import 'main.dart';
 class PrinterCard extends StatelessWidget {
   final String printerName;
   final String serialNumber;
-  final String taskName; // Název tiskové úlohy
+  final String taskName; 
   final String gcodeState;
   final bool isPrinting;
   final double progressValue;
@@ -14,7 +14,7 @@ class PrinterCard extends StatelessWidget {
     super.key,
     required this.printerName,
     required this.serialNumber,
-    required this.taskName,
+    required this.taskName, 
     required this.gcodeState,
     required this.isPrinting,
     required this.progressValue,
@@ -62,9 +62,9 @@ class PrinterCard extends StatelessWidget {
               ],
             ),
             
-            // 2. ŘÁDEK: Sériové číslo
+            // 2. ŘÁDEK: Sériové číslo (Sjednocená mezera 8)
             if (serialNumber != '-') ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Text(
@@ -79,9 +79,9 @@ class PrinterCard extends StatelessWidget {
               ),
             ],
 
-            // NOVÝ 3. ŘÁDEK: Název tiskové úlohy (ukáže se jen při aktivním tisku)
+            // 3. ŘÁDEK: Název tiskové úlohy (Sjednocená mezera 8)
             if (isPrinting && taskName != '-') ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -91,18 +91,18 @@ class PrinterCard extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      taskName,
+                      taskName, 
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                      overflow: TextOverflow.ellipsis, // Pokud je název moc dlouhý, zkrátí ho třemi tečkami
+                      overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                     ),
                   ),
                 ],
               ),
             ],
-            const SizedBox(height: 12),
             
-            // 4. ŘÁDEK: Stav tiskárny
+            // 4. ŘÁDEK: Stav tiskárny (Sjednocená mezera 8)
+            const SizedBox(height: 8),
             Row(
               children: [
                 Text(
@@ -121,7 +121,7 @@ class PrinterCard extends StatelessWidget {
               ],
             ),
             
-            // Progress bar
+            // Progress bar (Zde ponecháme 16, ať je proužek vizuálně oddělený)
             if (isPrinting) ...[
               const SizedBox(height: 16),
               LinearProgressIndicator(
