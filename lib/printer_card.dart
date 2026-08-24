@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'main.dart'; // Potřebujeme, aby karta viděla na třídu AppLocalizations
+import 'main.dart'; // Aby karta viděla na třídu AppLocalizations
 
 class PrinterCard extends StatelessWidget {
   final String printerName;
@@ -15,7 +15,7 @@ class PrinterCard extends StatelessWidget {
     required this.progressValue,
   });
 
-  // Pomocná funkce, která barví stavy podle surového řetězce z MQTT
+  // Pomocná funkce pro barvy stavů podle surového řetězce z MQTT
   Color _getStateColor(String state) {
     switch (state.toUpperCase()) {
       case 'RUNNING':
@@ -33,7 +33,6 @@ class PrinterCard extends StatelessWidget {
         return Colors.grey;        // Klidná šedá, když tiskárna odpočívá
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Card(

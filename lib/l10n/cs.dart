@@ -23,4 +23,7 @@ const Map<String, String> csTranslations = {
   'state_idle': 'Nečinná',
   'label_printer_name': 'Název tiskárny',
   'label_printer_status': 'Stav',
+  'settings_language': 'Jazyk aplikace',
+  'lang_cs': 'Čeština',
+  'lang_en': 'Angličtina',
 };

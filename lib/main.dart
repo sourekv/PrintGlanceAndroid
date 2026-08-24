@@ -1,13 +1,12 @@
 import 'dart:convert';
-import 'dart:async'; // Potřebujeme pro práci s časovačem Timer
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'printer_card.dart';
-
+import 'package:print_glance_android/printer_card.dart';
 import 'l10n/cs.dart';
 import 'l10n/en.dart';
 
@@ -61,6 +60,8 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _showSettings = true; 
   bool _isPrinting = false; 
 
+  static String? currentOverrideLang; 
+
   MqttServerClient? client;
   Timer? _updateTimer;
 
@@ -78,24 +79,13 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  String _getPrintStatusText(BuildContext context) {
-    if (_customStatusKey == 'status_printer_data') {
-      return "$_rawGcodeState $_dynamicParam";
-    }
-    if (_customStatusKey != null) {
-      if (_dynamicParam != null) {
-        return "${AppLocalizations.of(context, _customStatusKey!)} $_dynamicParam";
-      }
-      return AppLocalizations.of(context, _customStatusKey!);
-    }
-    return AppLocalizations.of(context, 'status_not_connected');
-  }
-
   Future<void> _loadSavedData() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
       _ipController.text = prefs.getString('bambu_ip') ?? '';
       _codeController.text = prefs.getString('bambu_code') ?? '';
+      currentOverrideLang = prefs.getString('app_language');
+      
       if (_ipController.text.isNotEmpty) {
         _customStatusKey = 'status_loaded';
       }
@@ -202,7 +192,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 _isPrinting = currentlyPrinting; 
                 _rawGcodeState = stateUpper; 
                 _customStatusKey = 'status_printer_data';
-                _dynamicParam = "\nJméno tiskárny: $printerName";
+                
+                _dynamicParam = "\n${AppLocalizations.of(context, 'status_printer_name')} $printerName";
+                
                 if (currentlyPrinting) {
                   _dynamicParam = "${_dynamicParam!}\n${AppLocalizations.of(context, 'status_done')} $percent %";
                 }
@@ -224,6 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
       client?.disconnect();
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -272,15 +265,58 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Text(AppLocalizations.of(context, 'btn_connect')),
               ),
               const SizedBox(height: 24), 
+
+              Text(
+                AppLocalizations.of(context, 'settings_language') + ':',
+                style: const TextStyle(fontSize: 14, color: Colors.grey),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: currentOverrideLang == 'cs' ? Colors.green.withOpacity(0.2) : null,
+                        side: BorderSide(color: currentOverrideLang == 'cs' ? Colors.green : Colors.grey),
+                      ),
+                      onPressed: () async {
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.setString('app_language', 'cs');
+                        setState(() {
+                          currentOverrideLang = 'cs';
+                        });
+                      },
+                      child: Text(AppLocalizations.of(context, 'lang_cs')),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: currentOverrideLang == 'en' ? Colors.green.withOpacity(0.2) : null,
+                        side: BorderSide(color: currentOverrideLang == 'en' ? Colors.green : Colors.grey),
+                      ),
+                      onPressed: () async {
+                        final prefs = await SharedPreferences.getInstance();
+                        await prefs.setString('app_language', 'en');
+                        setState(() {
+                          currentOverrideLang = 'en';
+                        });
+                      },
+                      child: Text(AppLocalizations.of(context, 'lang_en')),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
             ],
 
-            // TADY JE TA ZMĚNA: Stará karta je pryč a nahradili jsme ji novým čistým widgetem z druhého souboru
             PrinterCard(
-              printerName: _ipController.text.isNotEmpty ? "X1E" : "Neznámá",
+              printerName: _ipController.text.isNotEmpty ? "X1E" : AppLocalizations.of(context, 'printer_unknown'),
               gcodeState: _rawGcodeState,
               isPrinting: _isPrinting,
               progressValue: _progressValue,
-          ),
+            ),
           ],
         ),
       ),
@@ -289,14 +325,17 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class AppLocalizations {
-  static const Map<String, Map<String, String>> _localizedValues = {
+  static const Map<String, Map<String, String>> values = {
     'en': enTranslations, 
     'cs': csTranslations, 
   };
 
   static String of(BuildContext context, String key) {
-    final locale = Localizations.localeOf(context);
-    final lang = _localizedValues.containsKey(locale.languageCode) ? locale.languageCode : 'en';
-    return _localizedValues[lang]![key] ?? key;
+    String lang = _HomeScreenState.currentOverrideLang ?? '';
+    if (lang.isEmpty) {
+      lang = Localizations.localeOf(context).languageCode;
+    }
+    String finalLang = values.containsKey(lang) ? lang : 'en';
+    return values[finalLang]?[key] ?? key;
   }
 }
