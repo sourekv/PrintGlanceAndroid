@@ -291,6 +291,7 @@ class _HomeScreenState extends State<HomeScreen> {
               gcodeState: _rawGcodeState,
               isPrinting: _isPrinting,
               progressValue: _progressValue,
+              percentText: (_progressValue * 100).toInt().toString(), // TADY: Posíláme číslo jako text (např. "12")
             ),
           ],
         ),

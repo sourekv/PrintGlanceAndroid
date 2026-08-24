@@ -6,6 +6,7 @@ class PrinterCard extends StatelessWidget {
   final String gcodeState;
   final bool isPrinting;
   final double progressValue;
+  final String percentText; // TADY: Přidána proměnná pro text procent
 
   const PrinterCard({
     super.key,
@@ -13,6 +14,7 @@ class PrinterCard extends StatelessWidget {
     required this.gcodeState,
     required this.isPrinting,
     required this.progressValue,
+    required this.percentText, // TADY: Vyžadujeme předání textu procent
   });
 
   // Pomocná funkce pro barvy stavů podle surového řetězce z MQTT
@@ -57,7 +59,7 @@ class PrinterCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             
-            // 2. ŘÁDEK: Lokalizovaný popisek "Stav:" + lokalizovaný stav
+            // 2. ŘÁDEK: Lokalizovaný popisek "Stav:" + lokalizovaný stav + (procenta v závorce)
             Row(
               children: [
                 Text(
@@ -65,7 +67,8 @@ class PrinterCard extends StatelessWidget {
                   style: const TextStyle(fontSize: 16, color: Colors.grey),
                 ),
                 Text(
-                  AppLocalizations.of(context, 'state_${gcodeState.toLowerCase()}'),
+                  AppLocalizations.of(context, 'state_${gcodeState.toLowerCase()}') + 
+                  (isPrinting ? " ($percentText %)" : ""), // Přidá procenta jen při aktivním tisku
                   style: TextStyle(
                     fontSize: 16, 
                     fontWeight: FontWeight.bold, 
