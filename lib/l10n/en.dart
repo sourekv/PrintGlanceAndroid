@@ -24,6 +24,4 @@ const Map<String, String> enTranslations = {
   'label_printer_name': 'Printer Name',
   'label_printer_status': 'Status',
   'settings_language': 'App Language',
-  'lang_cs': 'Czech',
-  'lang_en': 'English',
 };

@@ -28,10 +28,7 @@ class PrintGlanceApp extends StatelessWidget {
         primarySwatch: Colors.green,
         useMaterial3: true,
       ),
-      supportedLocales: const [
-        Locale('cs', ''), 
-        Locale('en', ''), 
-      ],
+      supportedLocales: supportedLanguages.map((lang) => Locale(lang.code, '')).toList(),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -269,10 +266,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   labelText: AppLocalizations.of(context, 'settings_language'),
                   border: const OutlineInputBorder(),
                 ),
+                 // Tento cyklus teď vypisuje rodné názvy přímo z languages.dart
                 items: supportedLanguages.map((AppLanguage lang) {
                   return DropdownMenuItem<String>(
                     value: lang.code,
-                    child: Text(AppLocalizations.of(context, lang.nameKey)),
+                    child: Text(lang.nativeName), // TADY: Už žádné AppLocalizations, bereme čisté nativeName
                   );
                 }).toList(),
                 onChanged: (String? newValue) async {
