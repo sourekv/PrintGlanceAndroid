@@ -25,4 +25,5 @@ const Map<String, String> csTranslations = {
   'label_printer_status': 'Stav',
   'settings_language': 'Jazyk aplikace',
   'label_serial_number': 'Sériové číslo',
+  'label_subtask_name': 'Tiskne se',
 };

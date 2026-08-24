@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'main.dart'; // Aby karta viděla na třídu AppLocalizations
+import 'main.dart';
 
 class PrinterCard extends StatelessWidget {
   final String printerName;
-  final String serialNumber; // Sériové číslo tiskárny
+  final String serialNumber;
+  final String subtaskName; // Název tiskové úlohy
   final String gcodeState;
   final bool isPrinting;
   final double progressValue;
@@ -13,28 +14,28 @@ class PrinterCard extends StatelessWidget {
     super.key,
     required this.printerName,
     required this.serialNumber,
+    required this.subtaskName,
     required this.gcodeState,
     required this.isPrinting,
     required this.progressValue,
     required this.percentText,
   });
 
-  // Pomocná funkce pro barvy stavů podle surového řetězce z MQTT
   Color _getStateColor(String state) {
     switch (state.toUpperCase()) {
       case 'RUNNING':
-        return Colors.green;       // Jasně zelená pro probíhající tisk
+        return Colors.green;
       case 'FINISH':
-        return Colors.green;       // Zelená pro úspěšně dokončený tisk
+        return Colors.green;
       case 'PREPARE':
-        return Colors.teal;        // Modrozelená pro zahřívání a přípravu
+        return Colors.teal;
       case 'PAUSE':
-        return Colors.orange;      // Oranžová pro pozastavený tisk
+        return Colors.orange;
       case 'FAILED':
-        return Colors.red;         // Červená pro selhání tisku
+        return Colors.red;
       case 'IDLE':
       default:
-        return Colors.grey;        // Klidná šedá, když tiskárna odpočívá
+        return Colors.grey;
     }
   }
 
@@ -47,7 +48,7 @@ class PrinterCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. ŘÁDEK: Lokalizovaný popisek "Název tiskárny:" + tvé zadané jméno
+            // 1. ŘÁDEK: Uživatelský název tiskárny
             Row(
               children: [
                 Text(
@@ -61,7 +62,7 @@ class PrinterCard extends StatelessWidget {
               ],
             ),
             
-            // NOVÝ 2. ŘÁDEK: Lokalizovaný popisek "Sériové číslo:" + číslo (ukáže se jen když dorazí z MQTT)
+            // 2. ŘÁDEK: Sériové číslo
             if (serialNumber != '-') ...[
               const SizedBox(height: 6),
               Row(
@@ -77,9 +78,31 @@ class PrinterCard extends StatelessWidget {
                 ],
               ),
             ],
+
+            // NOVÝ 3. ŘÁDEK: Název tiskové úlohy (ukáže se jen při aktivním tisku)
+            if (isPrinting && subtaskName != '-') ...[
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${AppLocalizations.of(context, 'label_subtask_name')}: ',
+                    style: const TextStyle(fontSize: 14, color: Colors.grey),
+                  ),
+                  Expanded(
+                    child: Text(
+                      subtaskName,
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                      overflow: TextOverflow.ellipsis, // Pokud je název moc dlouhý, zkrátí ho třemi tečkami
+                      maxLines: 1,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             
-            // 3. ŘÁDEK: Lokalizovaný popisek "Stav:" + lokalizovaný stav + (procenta v závorce)
+            // 4. ŘÁDEK: Stav tiskárny
             Row(
               children: [
                 Text(
@@ -98,7 +121,7 @@ class PrinterCard extends StatelessWidget {
               ],
             ),
             
-            // Progress bar se pod řádky ukáže jen při aktivním tisku
+            // Progress bar
             if (isPrinting) ...[
               const SizedBox(height: 16),
               LinearProgressIndicator(

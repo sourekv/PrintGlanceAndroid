@@ -25,4 +25,5 @@ const Map<String, String> enTranslations = {
   'label_printer_status': 'Status',
   'settings_language': 'App Language',
   'label_serial_number': 'Serial number',
+  'label_subtask_name': 'Printing task',
 };

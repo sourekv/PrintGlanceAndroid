@@ -71,6 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
   double _progressValue = 0.0; 
   String? _printerName;
   String? _serialNumber; // TADY: Správně založená stavová proměnná
+  String? _subtaskName;
 
   bool _showSettings = true; 
   bool _isPrinting = false; 
@@ -208,18 +209,23 @@ class _HomeScreenState extends State<HomeScreen> {
               String stateUpper = gcodeState.toUpperCase();
               bool currentlyPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");
 
-              setState(() {
-                _progressValue = percent / 100.0; 
-                _isPrinting = currentlyPrinting; 
-                _rawGcodeState = stateUpper; 
-                
-                // TADY: Vystřihneme a bezpečně uložíme skutečné S/N z názvu tématu
-                final String currentTopic = c.first.topic;
-                final List<String> parts = currentTopic.split('/');
-                if (parts.length > 1) {
-                  _serialNumber = parts[1]; 
-                }
-              });
+               setState(() {
+             _progressValue = percent / 100.0; 
+             _isPrinting = currentlyPrinting; 
+             _rawGcodeState = stateUpper; 
+
+             final String currentTopic = c.first.topic;
+             final List<String> parts = currentTopic.split('/');
+             if (parts.length > 1) {
+               _serialNumber = parts[1]; 
+             }
+
+             // TADY: Uložíme název tiskové úlohy, pokud ho zpráva obsahuje
+             if (data['print'].containsKey('subtask_name')) {
+               _subtaskName = data['print']['subtask_name'];
+             }
+           });
+              
             }
           } catch (jsonError) {
             // Ignorujeme jiné zprávy
@@ -324,6 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
             PrinterCard(
               printerName: _printerName ?? '-',
               serialNumber: _serialNumber ?? '-', 
+              subtaskName: _subtaskName ?? '-',
               gcodeState: _rawGcodeState,
               isPrinting: _isPrinting,
               progressValue: _progressValue,
