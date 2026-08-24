@@ -14,45 +14,75 @@ class PrinterCard extends StatelessWidget {
     required this.progressValue,
   });
 
+  Color _getStateColor(String state) {
+    switch (state.toUpperCase()) {
+      case 'RUNNING':
+        return Colors.green;       
+      case 'FINISH':
+        return Colors.green;       
+      case 'PREPARE':
+        return Colors.teal;        
+      case 'PAUSE':
+        return Colors.orange;      
+      case 'FAILED':
+        return Colors.red;         
+      case 'IDLE':
+      default:
+        return Colors.grey;        
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
       color: const Color(0xFF2C2C2C),
       child: Padding(
-        padding: const EdgeInsets.all(24.0),
+        padding: const EdgeInsets.all(20.0),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. ŘÁDEK: Obyčejný text
-            const Text(
-              'Jméno tiskárny:',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
+            // 1. ŘÁDEK: Jméno tiskárny + skutečný název vedle sebe
+            Row(
+              children: [
+                const Text(
+                  'Jméno tiskárny: ',
+                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                ),
+                Text(
+                  printerName,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
+              ],
             ),
-            const SizedBox(height: 4),
-            // 2. ŘÁDEK: Tučné skutečné jméno tiskárny
-            Text(
-              printerName,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            const SizedBox(height: 12),
+            
+            // 2. ŘÁDEK: Stav tisku + barevný stav vedle sebe
+            Row(
+              children: [
+                const Text(
+                  'Stav tisku: ',
+                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                ),
+                Text(
+                  gcodeState,
+                  style: TextStyle(
+                    fontSize: 16, 
+                    fontWeight: FontWeight.bold, 
+                    color: _getStateColor(gcodeState),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-            // 3. ŘÁDEK: Popisek a velký stav tiskárny (IDLE / FINISH...)
-            const Text(
-              'Stav tisku:',
-              style: TextStyle(fontSize: 14, color: Colors.grey),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              gcodeState,
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
-            ),
-            // Progress bar se ukáže jen při tisku
+            
+            // Progress bar se ukáže pod tím jen při aktivním tisku
             if (isPrinting) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
               LinearProgressIndicator(
                 value: progressValue,
-                backgroundColor: Colors.grey[700],
+                backgroundColor: Colors.grey,
                 color: Colors.green,
-                minHeight: 12,
-                borderRadius: BorderRadius.circular(6),
+                minHeight: 8,
+                borderRadius: BorderRadius.circular(4),
               ),
             ],
           ],
