@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'main.dart'; // Potřebujeme, aby karta viděla na třídu AppLocalizations
 
 class PrinterCard extends StatelessWidget {
   final String printerName;
@@ -14,21 +15,22 @@ class PrinterCard extends StatelessWidget {
     required this.progressValue,
   });
 
+  // Pomocná funkce, která barví stavy podle surového řetězce z MQTT
   Color _getStateColor(String state) {
     switch (state.toUpperCase()) {
       case 'RUNNING':
-        return Colors.green;       
+        return Colors.green;       // Jasně zelená pro probíhající tisk
       case 'FINISH':
-        return Colors.green;       
+        return Colors.green;       // Zelená pro úspěšně dokončený tisk
       case 'PREPARE':
-        return Colors.teal;        
+        return Colors.teal;        // Modrozelená pro zahřívání a přípravu
       case 'PAUSE':
-        return Colors.orange;      
+        return Colors.orange;      // Oranžová pro pozastavený tisk
       case 'FAILED':
-        return Colors.red;         
+        return Colors.red;         // Červená pro selhání tisku
       case 'IDLE':
       default:
-        return Colors.grey;        
+        return Colors.grey;        // Klidná šedá, když tiskárna odpočívá
     }
   }
 
@@ -41,12 +43,12 @@ class PrinterCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. ŘÁDEK: Jméno tiskárny + skutečný název vedle sebe
+            // 1. ŘÁDEK: Lokalizovaný popisek "Název tiskárny:" + název
             Row(
               children: [
-                const Text(
-                  'Jméno tiskárny: ',
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                Text(
+                  '${AppLocalizations.of(context, 'label_printer_name')}: ',
+                  style: const TextStyle(fontSize: 16, color: Colors.grey),
                 ),
                 Text(
                   printerName,
@@ -56,25 +58,25 @@ class PrinterCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             
-            // 2. ŘÁDEK: Stav tisku + barevný stav vedle sebe
+            // 2. ŘÁDEK: Lokalizovaný popisek "Stav:" + lokalizovaný stav
             Row(
               children: [
-                const Text(
-                  'Stav tisku: ',
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                Text(
+                  '${AppLocalizations.of(context, 'label_printer_status')}: ',
+                  style: const TextStyle(fontSize: 16, color: Colors.grey),
                 ),
                 Text(
-                  gcodeState,
+                  AppLocalizations.of(context, 'state_${gcodeState.toLowerCase()}'),
                   style: TextStyle(
                     fontSize: 16, 
                     fontWeight: FontWeight.bold, 
-                    color: _getStateColor(gcodeState),
+                    color: _getStateColor(gcodeState), // Barva poslouchá surový stav
                   ),
                 ),
               ],
             ),
             
-            // Progress bar se ukáže pod tím jen při aktivním tisku
+            // Progress bar se pod řádky ukáže jen při aktivním tisku
             if (isPrinting) ...[
               const SizedBox(height: 16),
               LinearProgressIndicator(

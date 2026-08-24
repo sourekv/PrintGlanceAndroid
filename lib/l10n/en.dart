@@ -15,4 +15,12 @@ const Map<String, String> enTranslations = {
   'status_done': 'Done:',
   'status_printer_data': 'Live Data:',
   'status_printer_name': 'Printer:',
+  'state_running': 'Printing',
+  'state_finish': 'Finished',
+  'state_prepare': 'Preparing',
+  'state_pause': 'Paused',
+  'state_failed': 'Failed',
+  'state_idle': 'Idle',
+  'label_printer_name': 'Printer Name',
+  'label_printer_status': 'Status',
 };
