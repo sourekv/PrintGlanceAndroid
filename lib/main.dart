@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'package:print_glance_android/printer_card.dart';
+import 'l10n/languages.dart';
 import 'l10n/cs.dart';
 import 'l10n/en.dart';
 
@@ -255,23 +256,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24), 
 
-              // ČISTÝ ROZBALOVACÍ SEZNAM PRO VÝBĚR JAZYKA
+              // DYNAMICKÝ ROZBALOVACÍ SEZNAM PRO VÝBĚR JAZYKA
               DropdownButtonFormField<String>(
-                value: currentOverrideLang ?? Localizations.localeOf(context).languageCode,
+                initialValue: currentOverrideLang ?? Localizations.localeOf(context).languageCode,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context, 'settings_language'),
                   border: const OutlineInputBorder(),
                 ),
-                items: [
-                  DropdownMenuItem(
-                    value: 'cs',
-                    child: Text(AppLocalizations.of(context, 'lang_cs')),
-                  ),
-                  DropdownMenuItem(
-                    value: 'en',
-                    child: Text(AppLocalizations.of(context, 'lang_en')),
-                  ),
-                ],
+                items: supportedLanguages.map((AppLanguage lang) {
+                  return DropdownMenuItem<String>(
+                    value: lang.code,
+                    child: Text(AppLocalizations.of(context, lang.nameKey)),
+                  );
+                }).toList(),
                 onChanged: (String? newValue) async {
                   if (newValue != null) {
                     final prefs = await SharedPreferences.getInstance();
