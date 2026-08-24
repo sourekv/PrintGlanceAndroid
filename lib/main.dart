@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async'; // Potřebujeme pro práci s časovačem Timer
 import 'package:flutter/material.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:mqtt_client/mqtt_client.dart';
@@ -52,12 +53,14 @@ class _HomeScreenState extends State<HomeScreen> {
   
   String? _customStatusKey; 
   String? _dynamicParam;
+  String _rawGcodeState = "IDLE"; 
   double _progressValue = 0.0; 
 
   bool _showSettings = true; 
   bool _isPrinting = false; 
 
   MqttServerClient? client;
+  Timer? _updateTimer;
 
   @override
   void initState() {
@@ -65,7 +68,18 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadSavedData();
   }
 
+  @override
+  void dispose() {
+    _updateTimer?.cancel();
+    _ipController.dispose();
+    _codeController.dispose();
+    super.dispose();
+  }
+
   String _getPrintStatusText(BuildContext context) {
+    if (_customStatusKey == 'status_printer_data') {
+      return "$_rawGcodeState $_dynamicParam";
+    }
     if (_customStatusKey != null) {
       if (_dynamicParam != null) {
         return "${AppLocalizations.of(context, _customStatusKey!)} $_dynamicParam";
@@ -90,6 +104,29 @@ class _HomeScreenState extends State<HomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('bambu_ip', ip);
     await prefs.setString('bambu_code', code);
+  }
+
+  void _requestImmediateUpdate() {
+    if (client == null || client!.connectionStatus!.state != MqttConnectionState.connected) return;
+
+    final Map<String, dynamic> requestJson = {
+      "pushing": {
+        "sequence_id": "0",
+        "command": "pushall"
+      }
+    };
+
+    final builder = MqttClientPayloadBuilder();
+    builder.addString(jsonEncode(requestJson));
+    
+    client!.publishMessage('device/request', MqttQos.atMostOnce, builder.payload!);
+  }
+
+  void _startUpdateTimer() {
+    _updateTimer?.cancel(); 
+    _updateTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
+      _requestImmediateUpdate();
+    });
   }
 
   Future<void> _connectToBambu() async {
@@ -137,10 +174,14 @@ class _HomeScreenState extends State<HomeScreen> {
       const topic = 'device/+/report'; 
       client!.subscribe(topic, MqttQos.atMostOnce);
 
+      Future.delayed(const Duration(milliseconds: 500), () {
+        _requestImmediateUpdate();
+        _startUpdateTimer();
+      });
+
       client!.updates!.listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
         if (c != null && c.isNotEmpty) {
-          // OPRAVENO: Správné vytažení zprávy ze seznamu přes [0]
-          final MqttPublishMessage recMess = c[0].payload as MqttPublishMessage;
+          final MqttPublishMessage recMess = c.first.payload as MqttPublishMessage;
           final pt = MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
 
           try {
@@ -157,10 +198,9 @@ class _HomeScreenState extends State<HomeScreen> {
               setState(() {
                 _progressValue = percent / 100.0; 
                 _isPrinting = currentlyPrinting; 
+                _rawGcodeState = stateUpper; 
                 _customStatusKey = 'status_printer_data';
-                
-                _dynamicParam = "\n${AppLocalizations.of(context, 'status_printer_name')} $printerName\n${AppLocalizations.of(context, 'status_state')} $gcodeState";
-                
+                _dynamicParam = "\nJméno tiskárny: $printerName";
                 if (currentlyPrinting) {
                   _dynamicParam = "${_dynamicParam!}\n${AppLocalizations.of(context, 'status_done')} $percent %";
                 }
@@ -178,6 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _dynamicParam = null;
         _showSettings = true; 
       });
+      _updateTimer?.cancel(); 
       client?.disconnect();
     }
   }
