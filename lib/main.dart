@@ -6,6 +6,8 @@ import 'package:mqtt_client/mqtt_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'printer_card.dart';
+
 import 'l10n/cs.dart';
 import 'l10n/en.dart';
 
@@ -222,7 +224,6 @@ class _HomeScreenState extends State<HomeScreen> {
       client?.disconnect();
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -273,37 +274,13 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24), 
             ],
 
-            Card(
-              color: const Color(0xFF2C2C2C), 
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Column(
-                  children: [
-                    Text(
-                      AppLocalizations.of(context, 'status_title'),
-                      style: const TextStyle(fontSize: 18, color: Colors.grey),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      _getPrintStatusText(context),
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.center,
-                    ),
-                    
-                    if (_customStatusKey == 'status_printer_data' && _isPrinting) ...[
-                      const SizedBox(height: 30),
-                      LinearProgressIndicator(
-                        value: _progressValue,
-                        backgroundColor: Colors.grey,
-                        color: Colors.green,
-                        minHeight: 12,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+            // TADY JE TA ZMĚNA: Stará karta je pryč a nahradili jsme ji novým čistým widgetem z druhého souboru
+            PrinterCard(
+              printerName: _ipController.text.isNotEmpty ? "X1E" : "Neznámá",
+              gcodeState: _rawGcodeState,
+              isPrinting: _isPrinting,
+              progressValue: _progressValue,
+          ),
           ],
         ),
       ),
