@@ -52,7 +52,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final _ipController = TextEditingController();
   final _codeController = TextEditingController();
   
-  String? _customStatusKey; 
   String? _dynamicParam;
   String _rawGcodeState = "IDLE"; 
   double _progressValue = 0.0; 
@@ -85,10 +84,6 @@ class _HomeScreenState extends State<HomeScreen> {
       _ipController.text = prefs.getString('bambu_ip') ?? '';
       _codeController.text = prefs.getString('bambu_code') ?? '';
       currentOverrideLang = prefs.getString('app_language');
-      
-      if (_ipController.text.isNotEmpty) {
-        _customStatusKey = 'status_loaded';
-      }
     });
   }
 
@@ -120,14 +115,12 @@ class _HomeScreenState extends State<HomeScreen> {
       _requestImmediateUpdate();
     });
   }
-
   Future<void> _connectToBambu() async {
     final ip = _ipController.text.trim();
     final accessCode = _codeController.text.trim();
 
     if (ip.isEmpty || accessCode.isEmpty) {
       setState(() {
-        _customStatusKey = 'status_error_empty';
         _dynamicParam = null;
       });
       return;
@@ -136,7 +129,6 @@ class _HomeScreenState extends State<HomeScreen> {
     await _saveData(ip, accessCode);
 
     setState(() {
-      _customStatusKey = 'status_connecting';
       _dynamicParam = "($ip)...";
     });
 
@@ -158,7 +150,6 @@ class _HomeScreenState extends State<HomeScreen> {
       await client!.connect();
       
       setState(() {
-        _customStatusKey = 'status_connected';
         _dynamicParam = null;
         _showSettings = false; 
       });
@@ -191,7 +182,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 _progressValue = percent / 100.0; 
                 _isPrinting = currentlyPrinting; 
                 _rawGcodeState = stateUpper; 
-                _customStatusKey = 'status_printer_data';
                 
                 _dynamicParam = "\n${AppLocalizations.of(context, 'status_printer_name')} $printerName";
                 
@@ -208,7 +198,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     } catch (e) {
       setState(() {
-        _customStatusKey = 'status_error_fail';
         _dynamicParam = null;
         _showSettings = true; 
       });
@@ -266,47 +255,32 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24), 
 
-              Text(
-                AppLocalizations.of(context, 'settings_language') + ':',
-                style: const TextStyle(fontSize: 14, color: Colors.grey),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: currentOverrideLang == 'cs' ? Colors.green.withOpacity(0.2) : null,
-                        side: BorderSide(color: currentOverrideLang == 'cs' ? Colors.green : Colors.grey),
-                      ),
-                      onPressed: () async {
-                        final prefs = await SharedPreferences.getInstance();
-                        await prefs.setString('app_language', 'cs');
-                        setState(() {
-                          currentOverrideLang = 'cs';
-                        });
-                      },
-                      child: Text(AppLocalizations.of(context, 'lang_cs')),
-                    ),
+              // ČISTÝ ROZBALOVACÍ SEZNAM PRO VÝBĚR JAZYKA
+              DropdownButtonFormField<String>(
+                value: currentOverrideLang ?? Localizations.localeOf(context).languageCode,
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context, 'settings_language'),
+                  border: const OutlineInputBorder(),
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: 'cs',
+                    child: Text(AppLocalizations.of(context, 'lang_cs')),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: currentOverrideLang == 'en' ? Colors.green.withOpacity(0.2) : null,
-                        side: BorderSide(color: currentOverrideLang == 'en' ? Colors.green : Colors.grey),
-                      ),
-                      onPressed: () async {
-                        final prefs = await SharedPreferences.getInstance();
-                        await prefs.setString('app_language', 'en');
-                        setState(() {
-                          currentOverrideLang = 'en';
-                        });
-                      },
-                      child: Text(AppLocalizations.of(context, 'lang_en')),
-                    ),
+                  DropdownMenuItem(
+                    value: 'en',
+                    child: Text(AppLocalizations.of(context, 'lang_en')),
                   ),
                 ],
+                onChanged: (String? newValue) async {
+                  if (newValue != null) {
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setString('app_language', newValue);
+                    setState(() {
+                      currentOverrideLang = newValue;
+                    });
+                  }
+                },
               ),
               const SizedBox(height: 24),
             ],
