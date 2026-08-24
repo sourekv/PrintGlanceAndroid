@@ -14,7 +14,6 @@ import 'l10n/languages.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Načteme jazyk z paměti ještě PŘEDTÍM, než se aplikace začne stavět
   final prefs = await SharedPreferences.getInstance();
   _HomeScreenState.currentOverrideLang = prefs.getString('app_language');
 
@@ -63,15 +62,15 @@ class HomeScreen extends StatefulWidget {
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
-
 class _HomeScreenState extends State<HomeScreen> {
   final _ipController = TextEditingController();
   final _codeController = TextEditingController();
-  final _nameController = TextEditingController(); // Ovladač pro jméno tiskárny
+  final _nameController = TextEditingController();
   
   String _rawGcodeState = "IDLE"; 
   double _progressValue = 0.0; 
   String? _printerName;
+  String? _serialNumber; // TADY: Správně založená stavová proměnná
 
   bool _showSettings = true; 
   bool _isPrinting = false; 
@@ -102,7 +101,6 @@ class _HomeScreenState extends State<HomeScreen> {
       _ipController.text = prefs.getString('bambu_ip') ?? '';
       _codeController.text = prefs.getString('bambu_code') ?? '';
       
-      // Načteme jméno z paměti do políčka i do stavu karty najednou
       final savedName = prefs.getString('bambu_name') ?? '';
       _nameController.text = savedName;
       if (savedName.isNotEmpty) {
@@ -123,16 +121,16 @@ class _HomeScreenState extends State<HomeScreen> {
     await prefs.setString('bambu_ip', ip);
     await prefs.setString('bambu_code', code);
     
-    // Uložíme zadané jméno pevně do paměti telefonu
     final typedName = _nameController.text.trim();
     await prefs.setString('bambu_name', typedName);
     
     setState(() {
       if (typedName.isNotEmpty) {
-        _printerName = typedName; // Ihned aktualizujeme kartu
+        _printerName = typedName;
       }
     });
   }
+
   void _requestImmediateUpdate() {
     if (client == null || client!.connectionStatus!.state != MqttConnectionState.connected) return;
 
@@ -214,7 +212,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 _progressValue = percent / 100.0; 
                 _isPrinting = currentlyPrinting; 
                 _rawGcodeState = stateUpper; 
-                // MQTT zprávy už do jména tiskárny nesahají, držíme tvé zadané z paměti
+                
+                // TADY: Vystřihneme a bezpečně uložíme skutečné S/N z názvu tématu
+                final String currentTopic = c.first.topic;
+                final List<String> parts = currentTopic.split('/');
+                if (parts.length > 1) {
+                  _serialNumber = parts[1]; 
+                }
               });
             }
           } catch (jsonError) {
@@ -319,6 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             PrinterCard(
               printerName: _printerName ?? '-',
+              serialNumber: _serialNumber ?? '-', 
               gcodeState: _rawGcodeState,
               isPrinting: _isPrinting,
               progressValue: _progressValue,
@@ -343,4 +348,3 @@ class AppLocalizations {
     return values[finalLang]![key] ?? key;
   }
 }
-

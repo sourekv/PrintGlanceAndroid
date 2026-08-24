@@ -3,18 +3,20 @@ import 'main.dart'; // Aby karta viděla na třídu AppLocalizations
 
 class PrinterCard extends StatelessWidget {
   final String printerName;
+  final String serialNumber; // Sériové číslo tiskárny
   final String gcodeState;
   final bool isPrinting;
   final double progressValue;
-  final String percentText; // TADY: Přidána proměnná pro text procent
+  final String percentText;
 
   const PrinterCard({
     super.key,
     required this.printerName,
+    required this.serialNumber,
     required this.gcodeState,
     required this.isPrinting,
     required this.progressValue,
-    required this.percentText, // TADY: Vyžadujeme předání textu procent
+    required this.percentText,
   });
 
   // Pomocná funkce pro barvy stavů podle surového řetězce z MQTT
@@ -35,6 +37,7 @@ class PrinterCard extends StatelessWidget {
         return Colors.grey;        // Klidná šedá, když tiskárna odpočívá
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -44,7 +47,7 @@ class PrinterCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. ŘÁDEK: Lokalizovaný popisek "Název tiskárny:" + název
+            // 1. ŘÁDEK: Lokalizovaný popisek "Název tiskárny:" + tvé zadané jméno
             Row(
               children: [
                 Text(
@@ -57,9 +60,26 @@ class PrinterCard extends StatelessWidget {
                 ),
               ],
             ),
+            
+            // NOVÝ 2. ŘÁDEK: Lokalizovaný popisek "Sériové číslo:" + číslo (ukáže se jen když dorazí z MQTT)
+            if (serialNumber != '-') ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Text(
+                    '${AppLocalizations.of(context, 'label_serial_number')}: ',
+                    style: const TextStyle(fontSize: 14, color: Colors.grey),
+                  ),
+                  Text(
+                    serialNumber,
+                    style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             
-            // 2. ŘÁDEK: Lokalizovaný popisek "Stav:" + lokalizovaný stav + (procenta v závorce)
+            // 3. ŘÁDEK: Lokalizovaný popisek "Stav:" + lokalizovaný stav + (procenta v závorce)
             Row(
               children: [
                 Text(
@@ -68,11 +88,11 @@ class PrinterCard extends StatelessWidget {
                 ),
                 Text(
                   AppLocalizations.of(context, 'state_${gcodeState.toLowerCase()}') + 
-                  (isPrinting ? " ($percentText %)" : ""), // Přidá procenta jen při aktivním tisku
+                  (isPrinting ? " ($percentText %)" : ""),
                   style: TextStyle(
                     fontSize: 16, 
                     fontWeight: FontWeight.bold, 
-                    color: _getStateColor(gcodeState), // Barva poslouchá surový stav
+                    color: _getStateColor(gcodeState),
                   ),
                 ),
               ],
