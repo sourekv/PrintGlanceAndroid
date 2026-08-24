@@ -71,7 +71,7 @@ class _HomeScreenState extends State<HomeScreen> {
   double _progressValue = 0.0; 
   String? _printerName;
   String? _serialNumber; // TADY: Správně založená stavová proměnná
-  String? _subtaskName;
+  String? _taskName;
 
   bool _showSettings = true; 
   bool _isPrinting = false; 
@@ -222,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
              // TADY: Uložíme název tiskové úlohy, pokud ho zpráva obsahuje
              if (data['print'].containsKey('subtask_name')) {
-               _subtaskName = data['print']['subtask_name'];
+               _taskName = data['print']['subtask_name'];
              }
            });
               
@@ -330,7 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
             PrinterCard(
               printerName: _printerName ?? '-',
               serialNumber: _serialNumber ?? '-', 
-              subtaskName: _subtaskName ?? '-',
+              taskName: _taskName ?? '-',
               gcodeState: _rawGcodeState,
               isPrinting: _isPrinting,
               progressValue: _progressValue,

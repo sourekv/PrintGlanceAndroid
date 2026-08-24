@@ -4,7 +4,7 @@ import 'main.dart';
 class PrinterCard extends StatelessWidget {
   final String printerName;
   final String serialNumber;
-  final String subtaskName; // Název tiskové úlohy
+  final String taskName; // Název tiskové úlohy
   final String gcodeState;
   final bool isPrinting;
   final double progressValue;
@@ -14,7 +14,7 @@ class PrinterCard extends StatelessWidget {
     super.key,
     required this.printerName,
     required this.serialNumber,
-    required this.subtaskName,
+    required this.taskName,
     required this.gcodeState,
     required this.isPrinting,
     required this.progressValue,
@@ -80,7 +80,7 @@ class PrinterCard extends StatelessWidget {
             ],
 
             // NOVÝ 3. ŘÁDEK: Název tiskové úlohy (ukáže se jen při aktivním tisku)
-            if (isPrinting && subtaskName != '-') ...[
+            if (isPrinting && taskName != '-') ...[
               const SizedBox(height: 6),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,7 +91,7 @@ class PrinterCard extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      subtaskName,
+                      taskName,
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                       overflow: TextOverflow.ellipsis, // Pokud je název moc dlouhý, zkrátí ho třemi tečkami
                       maxLines: 1,
