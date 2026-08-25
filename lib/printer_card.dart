@@ -41,7 +41,6 @@ class PrinterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Center zarovná kartu na střed a IntrinsicWidth zajistí, že se karta smrskne podle obsahu
     return Center(
       child: IntrinsicWidth(
         child: Card(
@@ -52,7 +51,7 @@ class PrinterCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // LEVÁ STRANA: Texty (sloupec se zmenší podle nejdelšího řádku)
+                // LEVÁ STRANA: Texty
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,7 +96,7 @@ class PrinterCard extends StatelessWidget {
                           Text(
                             '${AppLocalizations.of(context, 'label_subtask_name')}: ',
                             style: const TextStyle(fontSize: 14, color: Colors.grey),
-                  ),
+                          ),
                           Text(
                             taskName, 
                             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
@@ -106,7 +105,7 @@ class PrinterCard extends StatelessWidget {
                       ),
                     ],
                     
-                    // 4. ŘÁDEK: Stav tiskárny
+                    // 4. ŘÁDEK: Stav tiskárny (UPRAVENO: Procenta v závorce jsou pryč)
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -115,8 +114,7 @@ class PrinterCard extends StatelessWidget {
                           style: const TextStyle(fontSize: 16, color: Colors.grey),
                         ),
                         Text(
-                          AppLocalizations.of(context, 'state_${gcodeState.toLowerCase()}') + 
-                          (isPrinting ? " ($percentText %)" : ""),
+                          AppLocalizations.of(context, 'state_${gcodeState.toLowerCase()}'),
                           style: TextStyle(
                             fontSize: 16, 
                             fontWeight: FontWeight.bold, 
@@ -128,18 +126,31 @@ class PrinterCard extends StatelessWidget {
                   ],
                 ),
 
-                // PRAVÁ STRANA: Kruhový graf blízko u textu
+                // PRAVÁ STRANA: Kruhový graf s procenty uvnitř
                 if (isPrinting) ...[
-                  const SizedBox(width: 24), // Přiměřená mezera mezi textem a kruhem
-                  SizedBox(
-                    width: 50,
-                    height: 50,
-                    child: CircularProgressIndicator(
-                      value: progressValue,
-                      backgroundColor: Colors.grey,
-                      color: Colors.green,
-                      strokeWidth: 6,
-                    ),
+                  const SizedBox(width: 24), 
+                  Stack(
+                    alignment: Alignment.center, // Vycentruje text přesně doprostřed kruhu
+                    children: [
+                      SizedBox(
+                        width: 55, // Mírně zvětšeno, aby se text hezky vešel
+                        height: 55,
+                        child: CircularProgressIndicator(
+                          value: progressValue,
+                          backgroundColor: Colors.grey[700],
+                          color: Colors.green,
+                          strokeWidth: 5,
+                        ),
+                      ),
+                      // Text s procenty uprostřed kruhu
+                      Text(
+                        '$percentText%',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ],
