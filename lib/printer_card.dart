@@ -24,18 +24,18 @@ class PrinterCard extends StatelessWidget {
   Color _getStateColor(String state) {
     switch (state.toUpperCase()) {
       case 'RUNNING':
-        return Colors.green;
+        return Colors.green;       // Jasně zelená pro probíhající tisk
       case 'FINISH':
-        return Colors.green;
+        return Colors.green;       // Zelená pro úspěšně dokončený tisk
       case 'PREPARE':
-        return Colors.teal;
+        return Colors.teal;        // Modrozelená (tyrkysová) pro zahřívání a přípravu
       case 'PAUSE':
-        return Colors.orange;
+        return Colors.orange;      // Oranžová pro pozastavený tisk
       case 'FAILED':
-        return Colors.red;
+        return Colors.red;         // Červená pro selhání tisku
       case 'IDLE':
       default:
-        return Colors.grey;
+        return Colors.grey;        // Klidná šedá, když tiskárna odpočívá
     }
   }
 
@@ -51,7 +51,7 @@ class PrinterCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // LEVÁ STRANA: Texty
+                // LEVÁ STRANA: Textové řádky
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,7 +105,7 @@ class PrinterCard extends StatelessWidget {
                       ),
                     ],
                     
-                    // 4. ŘÁDEK: Stav tiskárny (UPRAVENO: Procenta v závorce jsou pryč)
+                    // 4. ŘÁDEK: Stav tiskárny
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -126,28 +126,29 @@ class PrinterCard extends StatelessWidget {
                   ],
                 ),
 
-                // PRAVÁ STRANA: Kruhový graf s procenty uvnitř
+                // PRAVÁ STRANA: Kruhový graf s barevně sladěnými procenty uvnitř
                 if (isPrinting) ...[
                   const SizedBox(width: 24), 
                   Stack(
-                    alignment: Alignment.center, // Vycentruje text přesně doprostřed kruhu
+                    alignment: Alignment.center, 
                     children: [
                       SizedBox(
-                        width: 55, // Mírně zvětšeno, aby se text hezky vešel
+                        width: 55, 
                         height: 55,
                         child: CircularProgressIndicator(
                           value: progressValue,
-                          backgroundColor: Colors.grey[700],
-                          color: Colors.green,
+                          backgroundColor: Colors.grey,
+                          color: _getStateColor(gcodeState), // Kruh mění barvu podle stavu
                           strokeWidth: 5,
                         ),
                       ),
-                      // Text s procenty uprostřed kruhu
+                      // Text s procenty má teď naprosto stejnou barvu jako kruh navrchu
                       Text(
                         '$percentText%',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
+                          color: _getStateColor(gcodeState), // TADY: Sladění barev písma a kruhu
                         ),
                       ),
                     ],
