@@ -1,11 +1,9 @@
-import 'dart:convert';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:mqtt_client/mqtt_server_client.dart';
-import 'package:mqtt_client/mqtt_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:print_glance_android/printer_card.dart';
+import 'mqtt_service.dart';
 import 'l10n/cs.dart';
 import 'l10n/en.dart';
 import 'l10n/languages.dart';
@@ -17,13 +15,6 @@ void main() async {
   _HomeScreenState.currentOverrideLang = prefs.getString('app_language');
 
   runApp(const PrintGlanceApp());
-}
-
-enum MqttConnectionStateStatus {
-  disconnected,
-  connecting,
-  connected,
-  error,
 }
 
 class PrintGlanceApp extends StatefulWidget {
@@ -74,39 +65,45 @@ class _HomeScreenState extends State<HomeScreen> {
   final _codeController = TextEditingController();
   final _nameController = TextEditingController();
   
-  String _rawGcodeState = "IDLE"; 
-  double _progressValue = 0.0; 
+  final MqttService _mqttService = MqttService();
+  TelemetryData _telemetry = TelemetryData();
+
   String? _printerName;
-  String? _serialNumber; 
-  String? _taskName;
-
-  double _nozzleTemp = 0.0;
-  double _nozzleTargetTemp = 0.0;
-  double _bedTemp = 0.0;
-  double _bedTargetTemp = 0.0;
-
-  int _remainingMinutes = 0;
-
   bool _showSettings = true; 
-  bool _isPrinting = false; 
-
-  // Stav MQTT připojení
   MqttConnectionStateStatus _mqttStatus = MqttConnectionStateStatus.disconnected;
 
   static String? currentOverrideLang; 
 
-  MqttServerClient? client;
-  Timer? _updateTimer;
+  StreamSubscription? _statusSubscription;
+  StreamSubscription? _telemetrySubscription;
 
   @override
   void initState() {
     super.initState();
+    
+    _statusSubscription = _mqttService.statusStream.listen((status) {
+      setState(() {
+        _mqttStatus = status;
+        if (status == MqttConnectionStateStatus.connected) {
+          _showSettings = false;
+        }
+      });
+    });
+
+    _telemetrySubscription = _mqttService.telemetryStream.listen((telemetry) {
+      setState(() {
+        _telemetry = telemetry;
+      });
+    });
+
     _loadSavedData();
   }
 
   @override
   void dispose() {
-    _updateTimer?.cancel();
+    _statusSubscription?.cancel();
+    _telemetrySubscription?.cancel();
+    _mqttService.dispose();
     _ipController.dispose();
     _codeController.dispose();
     _nameController.dispose();
@@ -149,29 +146,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _requestImmediateUpdate() {
-    if (client == null || client!.connectionStatus!.state != MqttConnectionState.connected) return;
-
-    final Map<String, dynamic> requestJson = {
-      "pushing": {
-        "sequence_id": "0",
-        "command": "pushall"
-      }
-    };
-
-    final builder = MqttClientPayloadBuilder();
-    builder.addString(jsonEncode(requestJson));
-    
-    client!.publishMessage('device/request', MqttQos.atMostOnce, builder.payload!);
-  }
-
-  void _startUpdateTimer() {
-    _updateTimer?.cancel(); 
-    _updateTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
-      _requestImmediateUpdate();
-    });
-  }
-
   Future<void> _connectToBambu() async {
     final ip = _ipController.text.trim();
     final accessCode = _codeController.text.trim();
@@ -182,119 +156,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
     await _saveData(ip, accessCode);
 
-    setState(() {
-      _mqttStatus = MqttConnectionStateStatus.connecting;
-    });
-
-    client = MqttServerClient.withPort(ip, 'flutter_client', 8883);
-    client!.logging(on: true); 
-    client!.keepAlivePeriod = 20;
-    client!.connectTimeoutPeriod = 5000;
-
-    client!.secure = true;
-    client!.onBadCertificate = (dynamic certificate) => true;
-
-    // Callbacky pro udržování přehledu o stavu
-    client!.onConnected = () {
-      setState(() {
-        _mqttStatus = MqttConnectionStateStatus.connected;
-      });
-    };
-
-    client!.onDisconnected = () {
-      setState(() {
-        _mqttStatus = MqttConnectionStateStatus.disconnected;
-      });
-    };
-
-    final connMessage = MqttConnectMessage()
-        .withClientIdentifier('flutter_client')
-        .authenticateAs('bblp', accessCode)
-        .startClean();
-    client!.connectionMessage = connMessage;
-
-    try {
-      await client!.connect();
-      
-      setState(() {
-        _showSettings = false; 
-      });
-
-      const topic = 'device/+/report'; 
-      client!.subscribe(topic, MqttQos.atMostOnce);
-
-      Future.delayed(const Duration(milliseconds: 500), () {
-        _requestImmediateUpdate();
-        _startUpdateTimer();
-      });
-
-      client!.updates!.listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
-        if (c != null && c.isNotEmpty) {
-          final MqttPublishMessage recMess = c.first.payload as MqttPublishMessage;
-          final pt = MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
-
-          try {
-            final Map<String, dynamic> data = jsonDecode(pt);
-            
-            if (data.containsKey('print')) {
-              final printData = data['print'];
-
-            setState(() {
-                // Opraveno: odstranění nepravých 'mc_' předpon u teplot
-                if (printData.containsKey('nozzle_temper')) {
-                  _nozzleTemp = (printData['nozzle_temper'] as num).toDouble();
-                }
-                if (printData.containsKey('nozzle_target_temper')) {
-                  _nozzleTargetTemp = (printData['nozzle_target_temper'] as num).toDouble();
-                }
-                if (printData.containsKey('bed_temper')) {
-                  _bedTemp = (printData['bed_temper'] as num).toDouble();
-                }
-                if (printData.containsKey('bed_target_temper')) {
-                  _bedTargetTemp = (printData['bed_target_temper'] as num).toDouble();
-                }
-
-                if (printData.containsKey('mc_remaining_time')) {
-                  _remainingMinutes = printData['mc_remaining_time'] ?? 0;
-                }
-
-                if (printData.containsKey('mc_percent')) {
-                  final int percent = printData['mc_percent'];
-                  final String gcodeState = printData['gcode_state'] ?? "IDLE";
-
-                  String stateUpper = gcodeState.toUpperCase();
-                  bool currentlyPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");
-
-                  _progressValue = percent / 100.0; 
-                  _isPrinting = currentlyPrinting; 
-                  _rawGcodeState = stateUpper; 
-                  
-                  final String currentTopic = c.first.topic;
-                  final List<String> parts = currentTopic.split('/');
-                  if (parts.length > 1) {
-                    _serialNumber = parts[1]; 
-                  }
-
-                  if (printData.containsKey('subtask_name')) {
-                    _taskName = printData['subtask_name'];
-                  }
-                }
-              });
-            }
-          } catch (jsonError) {
-            // Ignorujeme
-          }
-        }
-      });
-
-    } catch (e) {
-      setState(() {
-        _showSettings = true; 
-        _mqttStatus = MqttConnectionStateStatus.error;
-      });
-      _updateTimer?.cancel(); 
-      client?.disconnect();
-    }
+    _mqttService.connect(
+      ip: ip,
+      accessCode: accessCode,
+      onError: () {
+        setState(() {
+          _showSettings = true;
+        });
+      },
+    );
   }
 
   @override
@@ -383,17 +253,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
             PrinterCard(
               printerName: _printerName ?? '-',
-              serialNumber: _serialNumber ?? '-',
-              taskName: _taskName ?? '-',
-              gcodeState: _rawGcodeState,
-              isPrinting: _isPrinting,
-              progressValue: _progressValue,
-              percentText: (_progressValue * 100).toInt().toString(),
-              nozzleTemp: _nozzleTemp,
-              nozzleTargetTemp: _nozzleTargetTemp,
-              bedTemp: _bedTemp,
-              bedTargetTemp: _bedTargetTemp,
-              remainingMinutes: _remainingMinutes,
+              serialNumber: _telemetry.serialNumber ?? '-',
+              taskName: _telemetry.taskName ?? '-',
+              gcodeState: _telemetry.rawGcodeState,
+              isPrinting: _telemetry.isPrinting,
+              progressValue: _telemetry.progressValue,
+              percentText: (_telemetry.progressValue * 100).toInt().toString(),
+              nozzleTemp: _telemetry.nozzleTemp,
+              nozzleTargetTemp: _telemetry.nozzleTargetTemp,
+              bedTemp: _telemetry.bedTemp,
+              bedTargetTemp: _telemetry.bedTargetTemp,
+              remainingMinutes: _telemetry.remainingMinutes,
               mqttStatus: _mqttStatus,
             ),
           ],

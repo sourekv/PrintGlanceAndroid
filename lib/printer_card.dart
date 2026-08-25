@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'mqtt_service.dart';
 import 'main.dart';
 
 class PrinterCard extends StatelessWidget {
@@ -62,7 +63,6 @@ class PrinterCard extends StatelessWidget {
       case MqttConnectionStateStatus.error:
         return Colors.red;
       case MqttConnectionStateStatus.disconnected:
-      default:
         return Colors.grey;
     }
   }
@@ -76,7 +76,6 @@ class PrinterCard extends StatelessWidget {
       case MqttConnectionStateStatus.error:
         return AppLocalizations.of(context, 'mqtt_status_error');
       case MqttConnectionStateStatus.disconnected:
-      default:
         return AppLocalizations.of(context, 'mqtt_status_disconnected');
     }
   }
