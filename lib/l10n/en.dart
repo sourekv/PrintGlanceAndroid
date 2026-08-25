@@ -31,4 +31,9 @@ const Map<String, String> enTranslations = {
   'label_remaining_time': 'Remaining',
   'unit_hours': 'h',
   'unit_minutes': 'm',
+  'label_mqtt_status': 'MQTT status',
+  'mqtt_status_connecting': 'Connecting...',
+  'mqtt_status_connected': 'Connected',
+  'mqtt_status_disconnected': 'Disconnected',
+  'mqtt_status_error': 'Connection error',
 };

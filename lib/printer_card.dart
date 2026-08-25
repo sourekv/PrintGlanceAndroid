@@ -16,6 +16,8 @@ class PrinterCard extends StatelessWidget {
   final double bedTargetTemp;
   final int remainingMinutes;
 
+  final MqttConnectionStateStatus mqttStatus;
+
   const PrinterCard({
     super.key,
     required this.printerName,
@@ -30,6 +32,7 @@ class PrinterCard extends StatelessWidget {
     required this.bedTemp,
     required this.bedTargetTemp,
     required this.remainingMinutes,
+    required this.mqttStatus,
   });
 
   Color _getStateColor(String state) {
@@ -47,6 +50,34 @@ class PrinterCard extends StatelessWidget {
       case 'IDLE':
       default:
         return Colors.grey;        
+    }
+  }
+
+  Color _getMqttStatusColor() {
+    switch (mqttStatus) {
+      case MqttConnectionStateStatus.connected:
+        return Colors.green;
+      case MqttConnectionStateStatus.connecting:
+        return Colors.orange;
+      case MqttConnectionStateStatus.error:
+        return Colors.red;
+      case MqttConnectionStateStatus.disconnected:
+      default:
+        return Colors.grey;
+    }
+  }
+
+  String _getMqttStatusText(BuildContext context) {
+    switch (mqttStatus) {
+      case MqttConnectionStateStatus.connected:
+        return AppLocalizations.of(context, 'mqtt_status_connected');
+      case MqttConnectionStateStatus.connecting:
+        return AppLocalizations.of(context, 'mqtt_status_connecting');
+      case MqttConnectionStateStatus.error:
+        return AppLocalizations.of(context, 'mqtt_status_error');
+      case MqttConnectionStateStatus.disconnected:
+      default:
+        return AppLocalizations.of(context, 'mqtt_status_disconnected');
     }
   }
 
@@ -82,6 +113,30 @@ class PrinterCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Indikátor MQTT připojení
+                    Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: _getMqttStatusColor(),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          _getMqttStatusText(context),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: _getMqttStatusColor(),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+
                     // Název tiskárny
                     Row(
                       children: [

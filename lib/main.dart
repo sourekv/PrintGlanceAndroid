@@ -19,6 +19,13 @@ void main() async {
   runApp(const PrintGlanceApp());
 }
 
+enum MqttConnectionStateStatus {
+  disconnected,
+  connecting,
+  connected,
+  error,
+}
+
 class PrintGlanceApp extends StatefulWidget {
   const PrintGlanceApp({super.key});
 
@@ -73,17 +80,18 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _serialNumber; 
   String? _taskName;
 
-  // Proměnné pro teploty
   double _nozzleTemp = 0.0;
   double _nozzleTargetTemp = 0.0;
   double _bedTemp = 0.0;
   double _bedTargetTemp = 0.0;
 
-  // Proměnná pro zbývající čas v minutách
   int _remainingMinutes = 0;
 
   bool _showSettings = true; 
   bool _isPrinting = false; 
+
+  // Stav MQTT připojení
+  MqttConnectionStateStatus _mqttStatus = MqttConnectionStateStatus.disconnected;
 
   static String? currentOverrideLang; 
 
@@ -174,6 +182,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
     await _saveData(ip, accessCode);
 
+    setState(() {
+      _mqttStatus = MqttConnectionStateStatus.connecting;
+    });
+
     client = MqttServerClient.withPort(ip, 'flutter_client', 8883);
     client!.logging(on: true); 
     client!.keepAlivePeriod = 20;
@@ -181,6 +193,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
     client!.secure = true;
     client!.onBadCertificate = (dynamic certificate) => true;
+
+    // Callbacky pro udržování přehledu o stavu
+    client!.onConnected = () {
+      setState(() {
+        _mqttStatus = MqttConnectionStateStatus.connected;
+      });
+    };
+
+    client!.onDisconnected = () {
+      setState(() {
+        _mqttStatus = MqttConnectionStateStatus.disconnected;
+      });
+    };
 
     final connMessage = MqttConnectMessage()
         .withClientIdentifier('flutter_client')
@@ -215,7 +240,6 @@ class _HomeScreenState extends State<HomeScreen> {
               final printData = data['print'];
 
               setState(() {
-                // Vyčtení teplot z MQTT
                 if (printData.containsKey('mc_nozzle_temper')) {
                   _nozzleTemp = (printData['mc_nozzle_temper'] as num).toDouble();
                 }
@@ -229,7 +253,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   _bedTargetTemp = (printData['mc_bed_target_temper'] as num).toDouble();
                 }
 
-                // Vyčtení zbývajícího času
                 if (printData.containsKey('mc_remaining_time')) {
                   _remainingMinutes = printData['mc_remaining_time'] ?? 0;
                 }
@@ -258,7 +281,7 @@ class _HomeScreenState extends State<HomeScreen> {
               });
             }
           } catch (jsonError) {
-            // Ignorujeme jiné zprávy
+            // Ignorujeme
           }
         }
       });
@@ -266,6 +289,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       setState(() {
         _showSettings = true; 
+        _mqttStatus = MqttConnectionStateStatus.error;
       });
       _updateTimer?.cancel(); 
       client?.disconnect();
@@ -369,6 +393,7 @@ class _HomeScreenState extends State<HomeScreen> {
               bedTemp: _bedTemp,
               bedTargetTemp: _bedTargetTemp,
               remainingMinutes: _remainingMinutes,
+              mqttStatus: _mqttStatus,
             ),
           ],
         ),
