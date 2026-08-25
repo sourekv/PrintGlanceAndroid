@@ -28,4 +28,7 @@ const Map<String, String> enTranslations = {
   'label_subtask_name': 'Printing task',
   'label_nozzle_temp': 'Nozzle',
   'label_bed_temp': 'Bed',
+  'label_remaining_time': 'Remaining',
+  'unit_hours': 'h',
+  'unit_minutes': 'm',
 };

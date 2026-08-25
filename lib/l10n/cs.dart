@@ -28,4 +28,7 @@ const Map<String, String> csTranslations = {
   'label_subtask_name': 'Tiskne se',
   'label_nozzle_temp': 'Tryska',
   'label_bed_temp': 'Podložka',
+  'label_remaining_time': 'Zbývá',
+  'unit_hours': 'h',
+  'unit_minutes': 'min',
 };

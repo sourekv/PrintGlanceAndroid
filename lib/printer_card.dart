@@ -14,6 +14,7 @@ class PrinterCard extends StatelessWidget {
   final double nozzleTargetTemp;
   final double bedTemp;
   final double bedTargetTemp;
+  final int remainingMinutes;
 
   const PrinterCard({
     super.key,
@@ -28,6 +29,7 @@ class PrinterCard extends StatelessWidget {
     required this.nozzleTargetTemp,
     required this.bedTemp,
     required this.bedTargetTemp,
+    required this.remainingMinutes,
   });
 
   Color _getStateColor(String state) {
@@ -45,6 +47,22 @@ class PrinterCard extends StatelessWidget {
       case 'IDLE':
       default:
         return Colors.grey;        
+    }
+  }
+
+  String _formatRemainingTime(BuildContext context, int totalMinutes) {
+    if (totalMinutes <= 0) return '-';
+    
+    final int hours = totalMinutes ~/ 60;
+    final int minutes = totalMinutes % 60;
+
+    final String hUnit = AppLocalizations.of(context, 'unit_hours');
+    final String mUnit = AppLocalizations.of(context, 'unit_minutes');
+
+    if (hours > 0) {
+      return '$hours $hUnit $minutes $mUnit';
+    } else {
+      return '$minutes $mUnit';
     }
   }
 
@@ -108,6 +126,25 @@ class PrinterCard extends StatelessWidget {
                           Text(
                             taskName, 
                             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                          ),
+                        ],
+                      ),
+                    ],
+
+                    // Zbývající čas tisku
+                    if (isPrinting && remainingMinutes > 0) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(Icons.timer_outlined, size: 16, color: Colors.grey),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${AppLocalizations.of(context, 'label_remaining_time')}: ',
+                            style: const TextStyle(fontSize: 14, color: Colors.grey),
+                          ),
+                          Text(
+                            _formatRemainingTime(context, remainingMinutes),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),

@@ -79,6 +79,9 @@ class _HomeScreenState extends State<HomeScreen> {
   double _bedTemp = 0.0;
   double _bedTargetTemp = 0.0;
 
+  // Proměnná pro zbývající čas v minutách
+  int _remainingMinutes = 0;
+
   bool _showSettings = true; 
   bool _isPrinting = false; 
 
@@ -226,6 +229,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   _bedTargetTemp = (printData['mc_bed_target_temper'] as num).toDouble();
                 }
 
+                // Vyčtení zbývajícího času
+                if (printData.containsKey('mc_remaining_time')) {
+                  _remainingMinutes = printData['mc_remaining_time'] ?? 0;
+                }
+
                 if (printData.containsKey('mc_percent')) {
                   final int percent = printData['mc_percent'];
                   final String gcodeState = printData['gcode_state'] ?? "IDLE";
@@ -360,6 +368,7 @@ class _HomeScreenState extends State<HomeScreen> {
               nozzleTargetTemp: _nozzleTargetTemp,
               bedTemp: _bedTemp,
               bedTargetTemp: _bedTargetTemp,
+              remainingMinutes: _remainingMinutes,
             ),
           ],
         ),
