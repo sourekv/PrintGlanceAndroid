@@ -239,18 +239,19 @@ class _HomeScreenState extends State<HomeScreen> {
             if (data.containsKey('print')) {
               final printData = data['print'];
 
-              setState(() {
-                if (printData.containsKey('mc_nozzle_temper')) {
-                  _nozzleTemp = (printData['mc_nozzle_temper'] as num).toDouble();
+            setState(() {
+                // Opraveno: odstranění nepravých 'mc_' předpon u teplot
+                if (printData.containsKey('nozzle_temper')) {
+                  _nozzleTemp = (printData['nozzle_temper'] as num).toDouble();
                 }
-                if (printData.containsKey('mc_nozzle_target_temper')) {
-                  _nozzleTargetTemp = (printData['mc_nozzle_target_temper'] as num).toDouble();
+                if (printData.containsKey('nozzle_target_temper')) {
+                  _nozzleTargetTemp = (printData['nozzle_target_temper'] as num).toDouble();
                 }
-                if (printData.containsKey('mc_bed_temper')) {
-                  _bedTemp = (printData['mc_bed_temper'] as num).toDouble();
+                if (printData.containsKey('bed_temper')) {
+                  _bedTemp = (printData['bed_temper'] as num).toDouble();
                 }
-                if (printData.containsKey('mc_bed_target_temper')) {
-                  _bedTargetTemp = (printData['mc_bed_target_temper'] as num).toDouble();
+                if (printData.containsKey('bed_target_temper')) {
+                  _bedTargetTemp = (printData['bed_target_temper'] as num).toDouble();
                 }
 
                 if (printData.containsKey('mc_remaining_time')) {
