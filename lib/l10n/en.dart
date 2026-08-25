@@ -26,4 +26,6 @@ const Map<String, String> enTranslations = {
   'settings_language': 'App Language',
   'label_serial_number': 'Serial number',
   'label_subtask_name': 'Printing task',
+  'label_nozzle_temp': 'Nozzle',
+  'label_bed_temp': 'Bed',
 };

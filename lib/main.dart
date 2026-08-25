@@ -5,7 +5,6 @@ import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-
 import 'package:print_glance_android/printer_card.dart';
 import 'l10n/cs.dart';
 import 'l10n/en.dart';
@@ -62,6 +61,7 @@ class HomeScreen extends StatefulWidget {
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
+
 class _HomeScreenState extends State<HomeScreen> {
   final _ipController = TextEditingController();
   final _codeController = TextEditingController();
@@ -70,8 +70,14 @@ class _HomeScreenState extends State<HomeScreen> {
   String _rawGcodeState = "IDLE"; 
   double _progressValue = 0.0; 
   String? _printerName;
-  String? _serialNumber; // TADY: Správně založená stavová proměnná
+  String? _serialNumber; 
   String? _taskName;
+
+  // Proměnné pro teploty
+  double _nozzleTemp = 0.0;
+  double _nozzleTargetTemp = 0.0;
+  double _bedTemp = 0.0;
+  double _bedTargetTemp = 0.0;
 
   bool _showSettings = true; 
   bool _isPrinting = false; 
@@ -202,30 +208,46 @@ class _HomeScreenState extends State<HomeScreen> {
           try {
             final Map<String, dynamic> data = jsonDecode(pt);
             
-            if (data.containsKey('print') && data['print'].containsKey('mc_percent')) {
-              final int percent = data['print']['mc_percent'];
-              final String gcodeState = data['print']['gcode_state'] ?? "IDLE";
+            if (data.containsKey('print')) {
+              final printData = data['print'];
 
-              String stateUpper = gcodeState.toUpperCase();
-              bool currentlyPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");
+              setState(() {
+                // Vyčtení teplot z MQTT
+                if (printData.containsKey('mc_nozzle_temper')) {
+                  _nozzleTemp = (printData['mc_nozzle_temper'] as num).toDouble();
+                }
+                if (printData.containsKey('mc_nozzle_target_temper')) {
+                  _nozzleTargetTemp = (printData['mc_nozzle_target_temper'] as num).toDouble();
+                }
+                if (printData.containsKey('mc_bed_temper')) {
+                  _bedTemp = (printData['mc_bed_temper'] as num).toDouble();
+                }
+                if (printData.containsKey('mc_bed_target_temper')) {
+                  _bedTargetTemp = (printData['mc_bed_target_temper'] as num).toDouble();
+                }
 
-               setState(() {
-             _progressValue = percent / 100.0; 
-             _isPrinting = currentlyPrinting; 
-             _rawGcodeState = stateUpper; 
+                if (printData.containsKey('mc_percent')) {
+                  final int percent = printData['mc_percent'];
+                  final String gcodeState = printData['gcode_state'] ?? "IDLE";
 
-             final String currentTopic = c.first.topic;
-             final List<String> parts = currentTopic.split('/');
-             if (parts.length > 1) {
-               _serialNumber = parts[1]; 
-             }
+                  String stateUpper = gcodeState.toUpperCase();
+                  bool currentlyPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");
 
-             // TADY: Uložíme název tiskové úlohy, pokud ho zpráva obsahuje
-             if (data['print'].containsKey('subtask_name')) {
-               _taskName = data['print']['subtask_name'];
-             }
-           });
-              
+                  _progressValue = percent / 100.0; 
+                  _isPrinting = currentlyPrinting; 
+                  _rawGcodeState = stateUpper; 
+                  
+                  final String currentTopic = c.first.topic;
+                  final List<String> parts = currentTopic.split('/');
+                  if (parts.length > 1) {
+                    _serialNumber = parts[1]; 
+                  }
+
+                  if (printData.containsKey('subtask_name')) {
+                    _taskName = printData['subtask_name'];
+                  }
+                }
+              });
             }
           } catch (jsonError) {
             // Ignorujeme jiné zprávy
@@ -302,7 +324,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24), 
 
               DropdownButtonFormField<String>(
-                initialValue: currentOverrideLang ?? Localizations.localeOf(context).languageCode,
+                value: currentOverrideLang ?? Localizations.localeOf(context).languageCode,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context, 'settings_language'),
                   border: const OutlineInputBorder(),
@@ -326,15 +348,18 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24),
             ],
-
             PrinterCard(
               printerName: _printerName ?? '-',
-              serialNumber: _serialNumber ?? '-', 
+              serialNumber: _serialNumber ?? '-',
               taskName: _taskName ?? '-',
               gcodeState: _rawGcodeState,
               isPrinting: _isPrinting,
               progressValue: _progressValue,
               percentText: (_progressValue * 100).toInt().toString(),
+              nozzleTemp: _nozzleTemp,
+              nozzleTargetTemp: _nozzleTargetTemp,
+              bedTemp: _bedTemp,
+              bedTargetTemp: _bedTargetTemp,
             ),
           ],
         ),
@@ -345,10 +370,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class AppLocalizations {
   static const Map<String, Map<String, String>> values = {
-    'en': enTranslations, 
-    'cs': csTranslations, 
+    'en': enTranslations,
+    'cs': csTranslations,
   };
-
   static String of(BuildContext context, String key) {
     final String lang = Localizations.localeOf(context).languageCode;
     final String finalLang = values.containsKey(lang) ? lang : 'en';

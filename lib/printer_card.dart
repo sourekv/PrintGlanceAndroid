@@ -9,6 +9,11 @@ class PrinterCard extends StatelessWidget {
   final bool isPrinting;
   final double progressValue;
   final String percentText;
+  
+  final double nozzleTemp;
+  final double nozzleTargetTemp;
+  final double bedTemp;
+  final double bedTargetTemp;
 
   const PrinterCard({
     super.key,
@@ -19,23 +24,27 @@ class PrinterCard extends StatelessWidget {
     required this.isPrinting,
     required this.progressValue,
     required this.percentText,
+    required this.nozzleTemp,
+    required this.nozzleTargetTemp,
+    required this.bedTemp,
+    required this.bedTargetTemp,
   });
 
   Color _getStateColor(String state) {
     switch (state.toUpperCase()) {
       case 'RUNNING':
-        return Colors.green;       // Jasně zelená pro probíhající tisk
+        return Colors.green;       
       case 'FINISH':
-        return Colors.green;       // Zelená pro úspěšně dokončený tisk
+        return Colors.green;       
       case 'PREPARE':
-        return Colors.teal;        // Modrozelená (tyrkysová) pro zahřívání a přípravu
+        return Colors.teal;        
       case 'PAUSE':
-        return Colors.orange;      // Oranžová pro pozastavený tisk
+        return Colors.orange;      
       case 'FAILED':
-        return Colors.red;         // Červená pro selhání tisku
+        return Colors.red;         
       case 'IDLE':
       default:
-        return Colors.grey;        // Klidná šedá, když tiskárna odpočívá
+        return Colors.grey;        
     }
   }
 
@@ -51,12 +60,11 @@ class PrinterCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                // LEVÁ STRANA: Textové řádky
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 1. ŘÁDEK: Uživatelský název tiskárny
+                    // Název tiskárny
                     Row(
                       children: [
                         Text(
@@ -70,7 +78,7 @@ class PrinterCard extends StatelessWidget {
                       ],
                     ),
                     
-                    // 2. ŘÁDEK: Sériové číslo
+                    // Sériové číslo
                     if (serialNumber != '-') ...[
                       const SizedBox(height: 8),
                       Row(
@@ -87,7 +95,7 @@ class PrinterCard extends StatelessWidget {
                       ),
                     ],
 
-                    // 3. ŘÁDEK: Název tiskové úlohy
+                    // Úloha / Soubor
                     if (isPrinting && taskName != '-') ...[
                       const SizedBox(height: 8),
                       Row(
@@ -104,8 +112,52 @@ class PrinterCard extends StatelessWidget {
                         ],
                       ),
                     ],
-                    
-                    // 4. ŘÁDEK: Stav tiskárny
+
+                    // Teplota trysky
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        const Icon(Icons.local_fire_department, size: 16, color: Colors.orangeAccent),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${AppLocalizations.of(context, 'label_nozzle_temp')}: ',
+                          style: const TextStyle(fontSize: 14, color: Colors.grey),
+                        ),
+                        Text(
+                          '${nozzleTemp.round()}°C',
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                        ),
+                        if (nozzleTargetTemp > 0)
+                          Text(
+                            ' / ${nozzleTargetTemp.round()}°C',
+                            style: const TextStyle(fontSize: 14, color: Colors.grey),
+                          ),
+                      ],
+                    ),
+
+                    // Teplota podložky
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.grid_on, size: 16, color: Colors.blueAccent),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${AppLocalizations.of(context, 'label_bed_temp')}: ',
+                          style: const TextStyle(fontSize: 14, color: Colors.grey),
+                        ),
+                        Text(
+                          '${bedTemp.round()}°C',
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                        ),
+                        if (bedTargetTemp > 0)
+                          Text(
+                            ' / ${bedTargetTemp.round()}°C',
+                            style: const TextStyle(fontSize: 14, color: Colors.grey),
+                          ),
+                      ],
+                    ),
+
+                    // Stav tiskárny
                     const SizedBox(height: 8),
                     Row(
                       children: [
@@ -125,8 +177,8 @@ class PrinterCard extends StatelessWidget {
                     ),
                   ],
                 ),
-
-                // PRAVÁ STRANA: Kruhový graf s barevně sladěnými procenty uvnitř
+                
+                // Kruhový graf s procenty
                 if (isPrinting) ...[
                   const SizedBox(width: 24), 
                   Stack(
@@ -138,17 +190,16 @@ class PrinterCard extends StatelessWidget {
                         child: CircularProgressIndicator(
                           value: progressValue,
                           backgroundColor: Colors.grey,
-                          color: _getStateColor(gcodeState), // Kruh mění barvu podle stavu
+                          color: _getStateColor(gcodeState), 
                           strokeWidth: 5,
                         ),
                       ),
-                      // Text s procenty má teď naprosto stejnou barvu jako kruh navrchu
                       Text(
                         '$percentText%',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: _getStateColor(gcodeState), // TADY: Sladění barev písma a kruhu
+                          color: _getStateColor(gcodeState), 
                         ),
                       ),
                     ],

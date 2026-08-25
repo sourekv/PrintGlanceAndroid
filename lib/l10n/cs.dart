@@ -26,4 +26,6 @@ const Map<String, String> csTranslations = {
   'settings_language': 'Jazyk aplikace',
   'label_serial_number': 'Sériové číslo',
   'label_subtask_name': 'Tiskne se',
+  'label_nozzle_temp': 'Tryska',
+  'label_bed_temp': 'Podložka',
 };
