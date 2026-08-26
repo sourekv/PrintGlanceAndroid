@@ -29,3 +29,7 @@ flutter run -d windows --release
 
 ## Acknowledgements
 This project is developed with the assistance of **Gemini AI**, which helps with architecture design, code refactoring, and localization implementation.
+
+## Credits & Attributions
+
+* 3D printer icon created by [Magnific - Flaticon](https://www.flaticon.com/free-icons/3d-printer)
