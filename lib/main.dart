@@ -227,7 +227,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 24), 
 
               DropdownButtonFormField<String>(
-                value: currentOverrideLang ?? Localizations.localeOf(context).languageCode,
+                initialValue: currentOverrideLang ?? Localizations.localeOf(context).languageCode,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context, 'settings_language'),
                   border: const OutlineInputBorder(),
