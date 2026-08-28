@@ -38,9 +38,9 @@ class _PrintGlanceAppState extends State<PrintGlanceApp> {
         primarySwatch: Colors.green,
         useMaterial3: true,
       ),
-      locale: _HomeScreenState.currentOverrideLang != null 
-          ? Locale(_HomeScreenState.currentOverrideLang!, '') 
-          : null,
+locale: _HomeScreenState.currentOverrideLang != null 
+    ? Locale(_HomeScreenState.currentOverrideLang!, '') 
+    : const Locale('en', ''),
       supportedLocales: supportedLanguages.map((lang) => Locale(lang.code, '')).toList(),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
