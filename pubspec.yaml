@@ -1,11 +1,11 @@
 name: print_glance_android
-description: "A new Flutter project."
+description: "Application for monitoring 3D printing."
 publish_to: 'none'
 
 version: 1.0.2+3
 
 environment:
-  sdk: ^3.13.1
+  sdk: '>=3.13.1 <4.0.0'
 
 dependencies:
   flutter:
