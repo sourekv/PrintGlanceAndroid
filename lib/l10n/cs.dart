@@ -2,7 +2,7 @@ const Map<String, String> csTranslations = {
   'title': 'PrintGlance',
   'ip_label': 'IP Adresa tiskárny',
   'ip_hint': 'např. 192.168.1.50',
-  'code_label': 'Přístupový kód (Access Code)',
+  'code_label': 'Přístupový kód',
   'btn_connect': 'Uložit a připojit',
   'status_title': 'Stav tisku:',
   'status_not_connected': 'Tiskárna nepřipojena',
