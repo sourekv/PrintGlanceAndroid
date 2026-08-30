@@ -70,6 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String? _printerName;
   bool _showSettings = true; 
+  bool _obscureCode = true;
   MqttConnectionStateStatus _mqttStatus = MqttConnectionStateStatus.disconnected;
 
   static String? currentOverrideLang; 
@@ -246,10 +247,20 @@ class _HomeScreenState extends State<HomeScreen> {
               
               TextField(
                 controller: _codeController,
-                obscureText: true,
+                obscureText: _obscureCode,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context, 'code_label'),
                   border: const OutlineInputBorder(),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscureCode ? Icons.visibility_off : Icons.visibility,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _obscureCode = !_obscureCode;
+                      });
+                    },
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
