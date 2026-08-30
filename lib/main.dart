@@ -228,6 +228,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
               DropdownButtonFormField<String>(
                 initialValue: currentOverrideLang ?? Localizations.localeOf(context).languageCode,
+                dropdownColor: Theme.of(context).cardColor,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context, 'settings_language'),
                   border: const OutlineInputBorder(),
