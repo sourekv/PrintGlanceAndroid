@@ -38,9 +38,9 @@ class _PrintGlanceAppState extends State<PrintGlanceApp> {
         primarySwatch: Colors.green,
         useMaterial3: true,
       ),
-locale: _HomeScreenState.currentOverrideLang != null 
-    ? Locale(_HomeScreenState.currentOverrideLang!, '') 
-    : const Locale('en', ''),
+      locale: _HomeScreenState.currentOverrideLang != null 
+          ? Locale(_HomeScreenState.currentOverrideLang!, '') 
+          : const Locale('en', ''),
       supportedLocales: supportedLanguages.map((lang) => Locale(lang.code, '')).toList(),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
@@ -167,8 +167,42 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _showLanguageDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(AppLocalizations.of(context, 'settings_language')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: supportedLanguages.map((AppLanguage lang) {
+              return ListTile(
+                title: Text(lang.nativeName),
+                onTap: () async {
+                  Navigator.pop(dialogContext);
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setString('app_language', lang.code);
+                  setState(() {
+                    currentOverrideLang = lang.code;
+                  });
+                  widget.onLanguageChanged();
+                },
+              );
+            }).toList(),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final currentLangCode = currentOverrideLang ?? Localizations.localeOf(context).languageCode;
+    final currentLang = supportedLanguages.firstWhere(
+      (lang) => lang.code == currentLangCode,
+      orElse: () => supportedLanguages.first,
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context, 'title')),
@@ -184,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -226,29 +260,22 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24), 
 
-              DropdownButtonFormField<String>(
-                initialValue: currentOverrideLang ?? Localizations.localeOf(context).languageCode,
-                dropdownColor: Theme.of(context).cardColor,
-                decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context, 'settings_language'),
-                  border: const OutlineInputBorder(),
+              InkWell(
+                onTap: () => _showLanguageDialog(context),
+                borderRadius: BorderRadius.circular(4.0),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context, 'settings_language'),
+                    border: const OutlineInputBorder(),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(currentLang.nativeName),
+                      const Icon(Icons.arrow_drop_down),
+                    ],
+                  ),
                 ),
-                items: supportedLanguages.map((AppLanguage lang) {
-                  return DropdownMenuItem<String>(
-                    value: lang.code,
-                    child: Text(lang.nativeName),
-                  );
-                }).toList(),
-                onChanged: (String? newValue) async {
-                  if (newValue != null) {
-                    final prefs = await SharedPreferences.getInstance();
-                    await prefs.setString('app_language', newValue);
-                    setState(() {
-                      currentOverrideLang = newValue;
-                    });
-                    widget.onLanguageChanged();
-                  }
-                },
               ),
               const SizedBox(height: 24),
             ],
