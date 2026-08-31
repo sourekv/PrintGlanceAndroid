@@ -1,8 +1,8 @@
-name: print_glance_android
+name: PrintGlance
 description: "Application for monitoring 3D printing."
 publish_to: 'none'
 
-version: 1.0.3+4
+version: 1.0.4+5
 
 environment:
   sdk: '>=3.13.1 <4.0.0'
