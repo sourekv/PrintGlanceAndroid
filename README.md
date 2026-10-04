@@ -48,7 +48,7 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 | `cdd61ba` | **Data request topic:** the "push all" request is sent to `device/<serial>/request` (serial taken from the report topic), with the old `device/request` as a fallback until the serial is known. |
 | `7817e42` | **Validation:** IPv4 address and access code are checked before connecting, with localized messages under the fields. |
 | `91dc8c9` | **Forget printer:** button with confirmation that disconnects and removes the saved IP, name and access code. |
-| `0cf4f37` | **Theme selector:** system / light / dark, saved in settings (dark remains the default). |
+| `0cf4f37` | **Theme selector:** system / light / dark, saved in settings; by default the app follows the system theme. |
 
 ### Known notes and ideas
 

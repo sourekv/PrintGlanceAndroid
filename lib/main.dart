@@ -85,8 +85,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static String? currentOverrideLang;
 
-  // Saved theme choice: 'system', 'light' or 'dark'. The app has always been
-  // dark, so that stays the default when nothing was saved.
+  // Saved theme choice: 'system', 'light' or 'dark'. Without a saved choice
+  // the app follows the system theme.
   static String? currentThemeMode;
 
   static ThemeMode themeModeFromName(String? name) {
@@ -95,8 +95,10 @@ class _HomeScreenState extends State<HomeScreen> {
         return ThemeMode.system;
       case 'light':
         return ThemeMode.light;
-      default:
+      case 'dark':
         return ThemeMode.dark;
+      default:
+        return ThemeMode.system;
     }
   }
 
