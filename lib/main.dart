@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:print_glance_android/printer_card.dart';
@@ -73,7 +74,13 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _obscureCode = true;
   MqttConnectionStateStatus _mqttStatus = MqttConnectionStateStatus.disconnected;
 
-  static String? currentOverrideLang; 
+  static String? currentOverrideLang;
+
+  // The printer access code is a credential, so it is kept in the platform's
+  // secure storage (Android Keystore / Windows Credential Locker) and not in
+  // plain shared_preferences.
+  static const _secureStorage = FlutterSecureStorage();
+  static const _accessCodeKey = 'bambu_code';
 
   StreamSubscription? _statusSubscription;
   StreamSubscription? _telemetrySubscription;
@@ -111,32 +118,64 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  /// Reads the access code from secure storage. A code saved by an older
+  /// version of the app (plain shared_preferences) is moved there once and
+  /// removed from shared_preferences.
+  Future<String> _loadAccessCode(SharedPreferences prefs) async {
+    try {
+      final stored = await _secureStorage.read(key: _accessCodeKey);
+      if (stored != null && stored.isNotEmpty) return stored;
+
+      final legacy = prefs.getString(_accessCodeKey);
+      if (legacy != null && legacy.isNotEmpty) {
+        await _secureStorage.write(key: _accessCodeKey, value: legacy);
+        await prefs.remove(_accessCodeKey);
+        return legacy;
+      }
+    } catch (_) {
+      // Secure storage can be unreadable (e.g. keystore reset after a restore);
+      // the user simply has to enter the access code again.
+    }
+    return '';
+  }
+
   Future<void> _loadSavedData() async {
     final prefs = await SharedPreferences.getInstance();
+    final accessCode = await _loadAccessCode(prefs);
+    if (!mounted) return;
+
     setState(() {
       _ipController.text = prefs.getString('bambu_ip') ?? '';
-      _codeController.text = prefs.getString('bambu_code') ?? '';
-      
+      _codeController.text = accessCode;
+
       final savedName = prefs.getString('bambu_name') ?? '';
       _nameController.text = savedName;
       if (savedName.isNotEmpty) {
         _printerName = savedName;
       }
-      
+
       currentOverrideLang = prefs.getString('app_language');
-      
+
       if (_ipController.text.isNotEmpty) {
-        _showSettings = false; 
-        _connectToBambu();     
+        _showSettings = false;
       }
     });
+
+    if (_ipController.text.isNotEmpty) {
+      _connectToBambu();
+    }
   }
 
   Future<void> _saveData(String ip, String code) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('bambu_ip', ip);
-    await prefs.setString('bambu_code', code);
-    
+    try {
+      await _secureStorage.write(key: _accessCodeKey, value: code);
+      await prefs.remove(_accessCodeKey); // drop any old plain-text copy
+    } catch (_) {
+      // Not being able to remember the code must not block connecting.
+    }
+
     final typedName = _nameController.text.trim();
     await prefs.setString('bambu_name', typedName);
     

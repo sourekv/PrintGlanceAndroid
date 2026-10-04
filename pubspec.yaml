@@ -14,6 +14,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   mqtt_client: ^10.11.11
   shared_preferences: ^2.5.5
+  flutter_secure_storage: ^11.2.0
   flutter_localizations:
     sdk: flutter
 
