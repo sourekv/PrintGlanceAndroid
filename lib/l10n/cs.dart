@@ -4,6 +4,8 @@ const Map<String, String> csTranslations = {
   'ip_hint': 'např. 192.168.1.50',
   'code_label': 'Přístupový kód',
   'btn_connect': 'Uložit a připojit',
+  'error_ip_invalid': 'Zadejte platnou IPv4 adresu, např. 192.168.1.50',
+  'error_code_required': 'Zadejte přístupový kód',
   'status_title': 'Stav tisku:',
   'status_not_connected': 'Tiskárna nepřipojena',
   'status_loaded': 'Údaje načteny z paměti. Připraveno.',

@@ -4,6 +4,8 @@ const Map<String, String> enTranslations = {
   'ip_hint': 'e.g. 192.168.1.50',
   'code_label': 'Access Code',
   'btn_connect': 'Save and connect',
+  'error_ip_invalid': 'Enter a valid IPv4 address, e.g. 192.168.1.50',
+  'error_code_required': 'Enter the access code',
   'status_title': 'Print Status:',
   'status_not_connected': 'Printer not connected',
   'status_loaded': 'Data loaded from memory. Ready.',

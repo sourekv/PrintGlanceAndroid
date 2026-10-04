@@ -72,6 +72,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _printerName;
   bool _showSettings = true; 
   bool _obscureCode = true;
+  String? _ipErrorKey;   // localization key of the IP field error, if any
+  String? _codeErrorKey; // localization key of the access code field error, if any
   MqttConnectionStateStatus _mqttStatus = MqttConnectionStateStatus.disconnected;
 
   static String? currentOverrideLang;
@@ -186,11 +188,29 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  static bool _isValidIpv4(String value) {
+    final parts = value.split('.');
+    if (parts.length != 4) return false;
+    final digitsOnly = RegExp(r'^\d{1,3}$');
+    return parts.every((part) {
+      if (!digitsOnly.hasMatch(part)) return false;
+      return int.parse(part) <= 255;
+    });
+  }
+
   Future<void> _connectToBambu() async {
     final ip = _ipController.text.trim();
     final accessCode = _codeController.text.trim();
 
-    if (ip.isEmpty || accessCode.isEmpty) {
+    final ipErrorKey = _isValidIpv4(ip) ? null : 'error_ip_invalid';
+    final codeErrorKey = accessCode.isEmpty ? 'error_code_required' : null;
+    if (ipErrorKey != null || codeErrorKey != null) {
+      if (!mounted) return;
+      setState(() {
+        _ipErrorKey = ipErrorKey;
+        _codeErrorKey = codeErrorKey;
+        _showSettings = true; // let the user fix the values
+      });
       return;
     }
 
@@ -282,9 +302,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
               TextField(
                 controller: _ipController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                onChanged: (_) {
+                  if (_ipErrorKey != null) setState(() => _ipErrorKey = null);
+                },
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context, 'ip_label'),
                   hintText: AppLocalizations.of(context, 'ip_hint'),
+                  errorText: _ipErrorKey == null
+                      ? null
+                      : AppLocalizations.of(context, _ipErrorKey!),
                   border: const OutlineInputBorder(),
                 ),
               ),
@@ -293,8 +320,14 @@ class _HomeScreenState extends State<HomeScreen> {
               TextField(
                 controller: _codeController,
                 obscureText: _obscureCode,
+                onChanged: (_) {
+                  if (_codeErrorKey != null) setState(() => _codeErrorKey = null);
+                },
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context, 'code_label'),
+                  errorText: _codeErrorKey == null
+                      ? null
+                      : AppLocalizations.of(context, _codeErrorKey!),
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
                     icon: Icon(
