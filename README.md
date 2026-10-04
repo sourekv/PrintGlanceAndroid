@@ -46,8 +46,8 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 
 ### Known notes and ideas
 
-- The changes were reviewed by reading the code and were not compiled by the assistant; run `flutter analyze` and test against a real printer.
-- The `device/<serial>/request` topic follows the Bambu LAN protocol but was not tested against a real printer. Before the first report arrives the serial number is unknown, so models that only send data after a request may need a moment (or an extra reconnect) to show data.
+- The assistant could not compile or run the code; the changes were built and tested by the author on a **Bambu Lab X1E** with an Android phone, where the app works. Other printer models have not been tested.
+- The `device/<serial>/request` topic follows the Bambu LAN protocol. Before the first report arrives the serial number is unknown, so models that only send data after a request may need a moment (or an extra reconnect) to show data; this was not tested on models other than the X1E.
 - The IP field accepts only IPv4 addresses, host names are rejected.
 - Not done yet: support for more than one printer.
 
