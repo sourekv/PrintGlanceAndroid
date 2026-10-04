@@ -280,7 +280,7 @@ Stav se zobrazí jako `state_<hodnota malými písmeny>` z lokalizačního slovn
 | `error_connect_failed` | K tiskárně se nepodařilo připojit. Zkontrolujte IP adresu a přístupový kód a že jste ve stejné síti jako tiskárna. | Could not connect to the printer. Check the IP address and access code, and that you are on the same network as the printer. |
 | `forget_confirm` | Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód? | Remove the saved printer and its access code from this device? |
 
-Slovníky obsahují také klíče, které kód nepoužívá (`status_*` a `label_mqtt_status`), viz [Známá omezení](#11-známá-omezení).
+Slovníky obsahují 35 klíčů, v obou jazycích shodných, a každý se v kódu používá (klíče `state_*` se skládají dynamicky z `gcode_state`).
 
 ## 10. Nefunkční požadavky a bezpečnost
 
@@ -303,10 +303,9 @@ Seznam vychází z kódu a nejde o vady, které by byly ověřeny na zařízení
 6. **Prázdný název neruší zobrazený název.** Uložením prázdného názvu se hodnota ve `shared_preferences` vymaže, ale název na kartě zůstane do příštího spuštění. Úplné vymazání provede až **Zapomenout tiskárnu**.
 7. **Sériové číslo před první zprávou.** Dokud tiskárna nepošle první zprávu, žádost o data míří na záložní téma `device/request`. U modelů, které posílají data až po žádosti, se tak mohou první údaje objevit později.
 8. **Výchozí jazyk.** Bez uložené volby je jazyk angličtina, nikoli jazyk systému.
-9. **Nepoužité texty.** Klíče `status_title`, `status_not_connected`, `status_loaded`, `status_connecting`, `status_connected`, `status_error_empty`, `status_error_fail`, `status_state`, `status_done`, `status_printer_data`, `status_printer_name` a `label_mqtt_status` se v kódu nepoužívají (zbytek dřívějšího rozhraní).
-10. **Název okna aplikace.** Titulek `MaterialApp` je `PrintGlance Android`, název v nadpisu a systému `PrintGlance`.
-11. **Automatické testy.** Soubor `test/widget_test.dart` je šablonový test čítače z generátoru Flutteru a s touto aplikací nesouvisí. Aplikace nemá vlastní automatické testy.
-12. **Bez upozornění.** Aplikace neupozorní na dokončení ani selhání tisku.
+9. **Název okna aplikace.** Titulek `MaterialApp` je `PrintGlance Android`, název v nadpisu a systému `PrintGlance`.
+10. **Automatické testy.** Soubor `test/widget_test.dart` je šablonový test čítače z generátoru Flutteru a s touto aplikací nesouvisí. Aplikace nemá vlastní automatické testy.
+11. **Bez upozornění.** Aplikace neupozorní na dokončení ani selhání tisku.
 
 ## 12. Stav ověření
 
