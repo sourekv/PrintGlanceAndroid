@@ -33,3 +33,25 @@ This project is developed with the assistance of **Gemini AI**, which helps with
 ## Credits & Attributions
 
 * 3D printer icon created by [Magnific - Flaticon](https://www.flaticon.com/free-icons/3d-printer)
+
+## Code Review with Claude Code
+
+Besides Gemini AI (see above), the code was reviewed and improved with [Claude Code](https://claude.com/claude-code). The review covered `lib/main.dart`, `lib/mqtt_service.dart` and `lib/printer_card.dart` and focused on security and robustness. The changes were made directly on `main`, one commit per topic, so the history doubles as a changelog.
+
+### Changes from the review
+
+| Commit | Change |
+|--------|--------|
+| `eec80f8` | **MQTT service hardening:** logging only in debug builds, a unique MQTT client ID per app instance (several devices can be connected at once), type-checked parsing of printer telemetry, every message of a batch is processed, old client/timer/listener are cleaned up on reconnect and dispose. |
+| `c1bf51e` | **Access code in secure storage:** the code is stored with `flutter_secure_storage` instead of plain `shared_preferences`; a code saved by an older version is migrated once and then removed. Run `flutter pub get` after pulling. |
+| `5d52840` | **Auto-reconnect and error message:** the app reconnects by itself after a dropped connection, and a localized (cs/en) message is shown when the first connection fails. |
+
+### Known notes and ideas
+
+- The changes were reviewed by reading the code and were not compiled by the assistant; run `flutter analyze` and test against a real printer.
+- The "push all" request is sent to `device/request`; Bambu printers may expect `device/<serial>/request` (some models only send full data after such a request). Not verified.
+- Not done yet: "forget printer" button, IP address validation, light/dark theme switch, support for more than one printer.
+
+### Using Claude Code for a review
+
+Open the project folder in Claude Code and ask for a review of the current state of the code, for example "review the code for security and robustness issues and list what you would change". Ask it to commit each change separately with a descriptive message; the list above can then be kept up to date from `git log`.
