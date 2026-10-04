@@ -100,7 +100,13 @@ class MqttService {
     final builder = MqttClientPayloadBuilder();
     builder.addString(jsonEncode(requestJson));
     
-    client!.publishMessage('device/request', MqttQos.atMostOnce, builder.payload!);
+    // Bambu printers listen on device/<serial>/request. The serial number is
+    // learned from the topic of the first report we receive; until then we
+    // fall back to the generic topic.
+    final serial = _telemetry.serialNumber;
+    final requestTopic = serial != null ? 'device/$serial/request' : 'device/request';
+
+    client!.publishMessage(requestTopic, MqttQos.atMostOnce, builder.payload!);
   }
 
   void startUpdateTimer() {
@@ -232,6 +238,12 @@ class MqttService {
     String? serialNumber = _telemetry.serialNumber;
     String? taskName = _telemetry.taskName;
 
+    // Report topics look like device/<serial>/report.
+    final List<String> topicParts = topic.split('/');
+    if (topicParts.length > 1 && topicParts[1].isNotEmpty) {
+      serialNumber = topicParts[1];
+    }
+
     final int? percent = _asInt(printData['mc_percent']);
     if (percent != null) {
       final gcodeState = printData['gcode_state'];
@@ -240,11 +252,6 @@ class MqttService {
       progressValue = percent / 100.0;
       isPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");
       rawGcodeState = stateUpper;
-
-      final List<String> parts = topic.split('/');
-      if (parts.length > 1) {
-        serialNumber = parts[1];
-      }
 
       final subtaskName = printData['subtask_name'];
       if (subtaskName is String) {
