@@ -4,7 +4,7 @@ A lightweight, modern application built with Flutter to monitor the live printin
 
 ## Features
 - **Live Status Monitoring:** Real-time data including printer model name, active printing state, and percentage done.
-- **Persistent Memory:** Automatically saves the printer's IP address and Access Code using `shared_preferences` so you never have to re-type them.
+- **Persistent Memory:** Automatically saves the printer's IP address and name using `shared_preferences`, and the Access Code in the platform's secure storage (`flutter_secure_storage`), so you never have to re-type them.
 - **Full Localization:** Native support for both English and Czech, neatly separated into localized dictionaries (`lib/l10n/`).
 - **Visual Progress Bar:** A smooth, graphical progress indicator that fills up dynamically as your print job progresses.
 
