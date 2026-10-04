@@ -22,6 +22,8 @@ This project is a port and rewrite of the original **PrintGlance** macOS script,
 ## Acknowledgements
 This project is developed with the assistance of **Gemini AI**, which helps with architecture design, code refactoring, and localization implementation.
 
+The code was later reviewed and extended with **Claude** (Anthropic), used through [Claude Code](https://claude.com/claude-code): security and robustness fixes in the MQTT service, secure storage of the access code, automatic reconnect, input validation, the "Forget printer" button, the theme selector, the Android release fix (INTERNET permission) and the dependency cleanup. See the "Code Review with Claude Code" section below for the list of changes.
+
 ## Credits & Attributions
 
 * 3D printer icon created by [Magnific - Flaticon](https://www.flaticon.com/free-icons/3d-printer)
