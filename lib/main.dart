@@ -198,6 +198,53 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  Future<void> _forgetPrinter() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: Text(AppLocalizations.of(dialogContext, 'btn_forget')),
+          content: Text(AppLocalizations.of(dialogContext, 'forget_confirm')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(AppLocalizations.of(dialogContext, 'btn_cancel')),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(AppLocalizations.of(dialogContext, 'btn_forget')),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true) return;
+
+    _mqttService.disconnect();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('bambu_ip');
+    await prefs.remove('bambu_name');
+    await prefs.remove(_accessCodeKey); // legacy plain-text copy, if any
+    try {
+      await _secureStorage.delete(key: _accessCodeKey);
+    } catch (_) {
+      // Nothing more we can do; the code is no longer used by the app.
+    }
+    if (!mounted) return;
+
+    setState(() {
+      _ipController.clear();
+      _codeController.clear();
+      _nameController.clear();
+      _printerName = null;
+      _telemetry = TelemetryData();
+      _ipErrorKey = null;
+      _codeErrorKey = null;
+      _showSettings = true;
+    });
+  }
+
   Future<void> _connectToBambu() async {
     final ip = _ipController.text.trim();
     final accessCode = _codeController.text.trim();
@@ -346,6 +393,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ElevatedButton(
                 onPressed: _connectToBambu, 
                 child: Text(AppLocalizations.of(context, 'btn_connect')),
+              ),
+              const SizedBox(height: 12),
+
+              OutlinedButton(
+                onPressed: _forgetPrinter,
+                child: Text(AppLocalizations.of(context, 'btn_forget')),
               ),
               const SizedBox(height: 24), 
 

@@ -275,6 +275,14 @@ class MqttService {
     _telemetryController.add(_telemetry);
   }
 
+  /// Disconnects and forgets everything received so far.
+  void disconnect() {
+    _teardownClient();
+    _telemetry = TelemetryData();
+    _telemetryController.add(_telemetry);
+    _statusController.add(MqttConnectionStateStatus.disconnected);
+  }
+
   void dispose() {
     _teardownClient();
     _statusController.close();
