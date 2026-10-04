@@ -20,13 +20,6 @@ This project is a port and rewrite of the original **PrintGlance** macOS script,
 
 ---
 
-## How to Run
-
-To run the optimized production release version on Windows, use the following terminal command:
-```powershell
-flutter run -d windows --release
-```
-
 ## Acknowledgements
 This project is developed with the assistance of **Gemini AI**, which helps with architecture design, code refactoring, and localization implementation.
 
