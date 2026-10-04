@@ -14,6 +14,7 @@ void main() async {
   
   final prefs = await SharedPreferences.getInstance();
   _HomeScreenState.currentOverrideLang = prefs.getString('app_language');
+  _HomeScreenState.currentThemeMode = prefs.getString('app_theme');
 
   runApp(const PrintGlanceApp());
 }
@@ -35,10 +36,16 @@ class _PrintGlanceAppState extends State<PrintGlanceApp> {
     return MaterialApp(
       title: 'PrintGlance Android',
       theme: ThemeData(
+        brightness: Brightness.light,
+        primarySwatch: Colors.green,
+        useMaterial3: true,
+      ),
+      darkTheme: ThemeData(
         brightness: Brightness.dark,
         primarySwatch: Colors.green,
         useMaterial3: true,
       ),
+      themeMode: _HomeScreenState.themeModeFromName(_HomeScreenState.currentThemeMode),
       locale: _HomeScreenState.currentOverrideLang != null 
           ? Locale(_HomeScreenState.currentOverrideLang!, '') 
           : const Locale('en', ''),
@@ -77,6 +84,21 @@ class _HomeScreenState extends State<HomeScreen> {
   MqttConnectionStateStatus _mqttStatus = MqttConnectionStateStatus.disconnected;
 
   static String? currentOverrideLang;
+
+  // Saved theme choice: 'system', 'light' or 'dark'. The app has always been
+  // dark, so that stays the default when nothing was saved.
+  static String? currentThemeMode;
+
+  static ThemeMode themeModeFromName(String? name) {
+    switch (name) {
+      case 'system':
+        return ThemeMode.system;
+      case 'light':
+        return ThemeMode.light;
+      default:
+        return ThemeMode.dark;
+    }
+  }
 
   // The printer access code is a credential, so it is kept in the platform's
   // secure storage (Android Keystore / Windows Credential Locker) and not in
@@ -280,6 +302,17 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _setThemeMode(ThemeMode mode) async {
+    final name = mode.name; // 'system' | 'light' | 'dark'
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('app_theme', name);
+    if (!mounted) return;
+    setState(() {
+      currentThemeMode = name;
+    });
+    widget.onLanguageChanged(); // rebuilds MaterialApp, which applies the theme
+  }
+
   void _showLanguageDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -416,6 +449,36 @@ class _HomeScreenState extends State<HomeScreen> {
                       Text(currentLang.nativeName),
                       const Icon(Icons.arrow_drop_down),
                     ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              InputDecorator(
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context, 'settings_theme'),
+                  border: const OutlineInputBorder(),
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<ThemeMode>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(
+                        value: ThemeMode.system,
+                        label: Text(AppLocalizations.of(context, 'theme_system')),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.light,
+                        label: Text(AppLocalizations.of(context, 'theme_light')),
+                      ),
+                      ButtonSegment(
+                        value: ThemeMode.dark,
+                        label: Text(AppLocalizations.of(context, 'theme_dark')),
+                      ),
+                    ],
+                    selected: {themeModeFromName(currentThemeMode)},
+                    onSelectionChanged: (selection) => _setThemeMode(selection.first),
                   ),
                 ),
               ),

@@ -101,7 +101,10 @@ class PrinterCard extends StatelessWidget {
     return Center(
       child: IntrinsicWidth(
         child: Card(
-          color: const Color(0xFF2C2C2C),
+          // Dark card in the dark theme; the theme's default card color otherwise.
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF2C2C2C)
+              : null,
           child: Padding(
             padding: const EdgeInsets.all(20.0),
             child: Row(
