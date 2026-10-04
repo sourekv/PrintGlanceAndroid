@@ -45,12 +45,17 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 | `eec80f8` | **MQTT service hardening:** logging only in debug builds, a unique MQTT client ID per app instance (several devices can be connected at once), type-checked parsing of printer telemetry, every message of a batch is processed, old client/timer/listener are cleaned up on reconnect and dispose. |
 | `c1bf51e` | **Access code in secure storage:** the code is stored with `flutter_secure_storage` instead of plain `shared_preferences`; a code saved by an older version is migrated once and then removed. Run `flutter pub get` after pulling. |
 | `5d52840` | **Auto-reconnect and error message:** the app reconnects by itself after a dropped connection, and a localized (cs/en) message is shown when the first connection fails. |
+| `cdd61ba` | **Data request topic:** the "push all" request is sent to `device/<serial>/request` (serial taken from the report topic), with the old `device/request` as a fallback until the serial is known. |
+| `7817e42` | **Validation:** IPv4 address and access code are checked before connecting, with localized messages under the fields. |
+| `91dc8c9` | **Forget printer:** button with confirmation that disconnects and removes the saved IP, name and access code. |
+| `0cf4f37` | **Theme selector:** system / light / dark, saved in settings (dark remains the default). |
 
 ### Known notes and ideas
 
 - The changes were reviewed by reading the code and were not compiled by the assistant; run `flutter analyze` and test against a real printer.
-- The "push all" request is sent to `device/request`; Bambu printers may expect `device/<serial>/request` (some models only send full data after such a request). Not verified.
-- Not done yet: "forget printer" button, IP address validation, light/dark theme switch, support for more than one printer.
+- The `device/<serial>/request` topic follows the Bambu LAN protocol but was not tested against a real printer. Before the first report arrives the serial number is unknown, so models that only send data after a request may need a moment (or an extra reconnect) to show data.
+- The IP field accepts only IPv4 addresses, host names are rejected.
+- Not done yet: support for more than one printer.
 
 ### Using Claude Code for a review
 
