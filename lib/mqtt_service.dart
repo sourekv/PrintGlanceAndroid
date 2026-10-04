@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 
@@ -65,6 +67,12 @@ class TelemetryData {
 class MqttService {
   MqttServerClient? client;
   Timer? updateTimer;
+  StreamSubscription<List<MqttReceivedMessage<MqttMessage?>>>? _messagesSubscription;
+
+  // Unique per app instance, so that e.g. phone and PC can be connected at
+  // the same time without the broker kicking one of them out.
+  final String _clientId =
+      'printglance_${Random().nextInt(1 << 32).toRadixString(16)}';
 
   final StreamController<MqttConnectionStateStatus> _statusController =
       StreamController<MqttConnectionStateStatus>.broadcast();
@@ -76,8 +84,11 @@ class MqttService {
 
   TelemetryData _telemetry = TelemetryData();
 
+  static double? _asDouble(dynamic value) => value is num ? value.toDouble() : null;
+  static int? _asInt(dynamic value) => value is num ? value.toInt() : null;
+
   void requestImmediateUpdate() {
-    if (client == null || client!.connectionStatus!.state != MqttConnectionState.connected) return;
+    if (client?.connectionStatus?.state != MqttConnectionState.connected) return;
 
     final Map<String, dynamic> requestJson = {
       "pushing": {
@@ -99,137 +110,152 @@ class MqttService {
     });
   }
 
+  /// Stops the timer and drops the current client, so that a new connect()
+  /// never leaves an old client, timer or message listener running.
+  void _teardownClient() {
+    updateTimer?.cancel();
+    updateTimer = null;
+    _messagesSubscription?.cancel();
+    _messagesSubscription = null;
+    final oldClient = client;
+    client = null;
+    if (oldClient != null) {
+      oldClient.onConnected = null;
+      oldClient.onDisconnected = null;
+      oldClient.disconnect();
+    }
+  }
+
   Future<void> connect({required String ip, required String accessCode, required Function onError}) async {
     if (ip.isEmpty || accessCode.isEmpty) return;
 
+    _teardownClient();
     _statusController.add(MqttConnectionStateStatus.connecting);
 
-    client = MqttServerClient.withPort(ip, 'flutter_client', 8883);
-    client!.logging(on: true); 
-    client!.keepAlivePeriod = 20;
-    client!.connectTimeoutPeriod = 5000;
+    final newClient = MqttServerClient.withPort(ip, _clientId, 8883);
+    client = newClient;
+    newClient.logging(on: kDebugMode);
+    newClient.keepAlivePeriod = 20;
+    newClient.connectTimeoutPeriod = 5000;
 
-    client!.secure = true;
-    client!.onBadCertificate = (dynamic certificate) => true;
+    // Bambu printers use a self-signed certificate on the local network.
+    newClient.secure = true;
+    newClient.onBadCertificate = (dynamic certificate) => true;
 
-    client!.onConnected = () {
+    newClient.onConnected = () {
       _statusController.add(MqttConnectionStateStatus.connected);
     };
 
-    client!.onDisconnected = () {
+    newClient.onDisconnected = () {
       _statusController.add(MqttConnectionStateStatus.disconnected);
     };
 
     final connMessage = MqttConnectMessage()
-        .withClientIdentifier('flutter_client')
+        .withClientIdentifier(_clientId)
         .authenticateAs('bblp', accessCode)
         .startClean();
-    client!.connectionMessage = connMessage;
+    newClient.connectionMessage = connMessage;
 
     try {
-      await client!.connect();
+      await newClient.connect();
 
-      const topic = 'device/+/report'; 
-      client!.subscribe(topic, MqttQos.atMostOnce);
+      // connect() was superseded by a newer connect() or dispose() meanwhile.
+      if (!identical(client, newClient)) return;
 
-      Future.delayed(const Duration(milliseconds: 500), () {
-        requestImmediateUpdate();
-        startUpdateTimer();
-      });
-
-      client!.updates!.listen((List<MqttReceivedMessage<MqttMessage?>>? c) {
-        if (c != null && c.isNotEmpty) {
-          final MqttPublishMessage recMess = c.first.payload as MqttPublishMessage;
-          final pt = MqttPublishPayload.bytesToStringAsString(recMess.payload.message);
-
-          try {
-            final Map<String, dynamic> data = jsonDecode(pt);
-            
-            if (data.containsKey('print')) {
-              final printData = data['print'];
-
-              double nozzleTemp = _telemetry.nozzleTemp;
-              double nozzleTargetTemp = _telemetry.nozzleTargetTemp;
-              double bedTemp = _telemetry.bedTemp;
-              double bedTargetTemp = _telemetry.bedTargetTemp;
-              int remainingMinutes = _telemetry.remainingMinutes;
-              double progressValue = _telemetry.progressValue;
-              bool isPrinting = _telemetry.isPrinting;
-              String rawGcodeState = _telemetry.rawGcodeState;
-              String? serialNumber = _telemetry.serialNumber;
-              String? taskName = _telemetry.taskName;
-
-              if (printData.containsKey('nozzle_temper')) {
-                nozzleTemp = (printData['nozzle_temper'] as num).toDouble();
-              }
-              if (printData.containsKey('nozzle_target_temper')) {
-                nozzleTargetTemp = (printData['nozzle_target_temper'] as num).toDouble();
-              }
-              if (printData.containsKey('bed_temper')) {
-                bedTemp = (printData['bed_temper'] as num).toDouble();
-              }
-              if (printData.containsKey('bed_target_temper')) {
-                bedTargetTemp = (printData['bed_target_temper'] as num).toDouble();
-              }
-
-              if (printData.containsKey('mc_remaining_time')) {
-                remainingMinutes = printData['mc_remaining_time'] ?? 0;
-              }
-
-              if (printData.containsKey('mc_percent')) {
-                final int percent = printData['mc_percent'];
-                final String gcodeState = printData['gcode_state'] ?? "IDLE";
-
-                String stateUpper = gcodeState.toUpperCase();
-                bool currentlyPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");
-
-                progressValue = percent / 100.0; 
-                isPrinting = currentlyPrinting; 
-                rawGcodeState = stateUpper; 
-                
-                final String currentTopic = c.first.topic;
-                final List<String> parts = currentTopic.split('/');
-                if (parts.length > 1) {
-                  serialNumber = parts[1]; 
-                }
-
-                if (printData.containsKey('subtask_name')) {
-                  taskName = printData['subtask_name'];
-                }
-              }
-
-              _telemetry = _telemetry.copyWith(
-                nozzleTemp: nozzleTemp,
-                nozzleTargetTemp: nozzleTargetTemp,
-                bedTemp: bedTemp,
-                bedTargetTemp: bedTargetTemp,
-                remainingMinutes: remainingMinutes,
-                progressValue: progressValue,
-                isPrinting: isPrinting,
-                rawGcodeState: rawGcodeState,
-                serialNumber: serialNumber,
-                taskName: taskName,
-              );
-
-              _telemetryController.add(_telemetry);
-            }
-          } catch (jsonError) {
-            // Ignorujeme
-          }
+      _messagesSubscription = newClient.updates!.listen((messages) {
+        for (final message in messages) {
+          final payload = message.payload;
+          if (payload is! MqttPublishMessage) continue;
+          _handleMessage(
+            message.topic,
+            MqttPublishPayload.bytesToStringAsString(payload.payload.message),
+          );
         }
       });
 
+      newClient.subscribe('device/+/report', MqttQos.atMostOnce);
+
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (!identical(client, newClient)) return;
+        requestImmediateUpdate();
+        startUpdateTimer();
+      });
     } catch (e) {
+      if (!identical(client, newClient)) return;
       _statusController.add(MqttConnectionStateStatus.error);
-      updateTimer?.cancel(); 
-      client?.disconnect();
+      _teardownClient();
       onError();
     }
   }
 
+  void _handleMessage(String topic, String payload) {
+    dynamic data;
+    try {
+      data = jsonDecode(payload);
+    } catch (_) {
+      return; // not JSON, ignore
+    }
+
+    if (data is! Map<String, dynamic>) return;
+    final printData = data['print'];
+    if (printData is! Map<String, dynamic>) return;
+
+    double nozzleTemp = _asDouble(printData['nozzle_temper']) ?? _telemetry.nozzleTemp;
+    double nozzleTargetTemp =
+        _asDouble(printData['nozzle_target_temper']) ?? _telemetry.nozzleTargetTemp;
+    double bedTemp = _asDouble(printData['bed_temper']) ?? _telemetry.bedTemp;
+    double bedTargetTemp =
+        _asDouble(printData['bed_target_temper']) ?? _telemetry.bedTargetTemp;
+
+    int remainingMinutes = _telemetry.remainingMinutes;
+    if (printData.containsKey('mc_remaining_time')) {
+      remainingMinutes = _asInt(printData['mc_remaining_time']) ?? 0;
+    }
+
+    double progressValue = _telemetry.progressValue;
+    bool isPrinting = _telemetry.isPrinting;
+    String rawGcodeState = _telemetry.rawGcodeState;
+    String? serialNumber = _telemetry.serialNumber;
+    String? taskName = _telemetry.taskName;
+
+    final int? percent = _asInt(printData['mc_percent']);
+    if (percent != null) {
+      final gcodeState = printData['gcode_state'];
+      final String stateUpper = gcodeState is String ? gcodeState.toUpperCase() : "IDLE";
+
+      progressValue = percent / 100.0;
+      isPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");
+      rawGcodeState = stateUpper;
+
+      final List<String> parts = topic.split('/');
+      if (parts.length > 1) {
+        serialNumber = parts[1];
+      }
+
+      final subtaskName = printData['subtask_name'];
+      if (subtaskName is String) {
+        taskName = subtaskName;
+      }
+    }
+
+    _telemetry = _telemetry.copyWith(
+      nozzleTemp: nozzleTemp,
+      nozzleTargetTemp: nozzleTargetTemp,
+      bedTemp: bedTemp,
+      bedTargetTemp: bedTargetTemp,
+      remainingMinutes: remainingMinutes,
+      progressValue: progressValue,
+      isPrinting: isPrinting,
+      rawGcodeState: rawGcodeState,
+      serialNumber: serialNumber,
+      taskName: taskName,
+    );
+
+    _telemetryController.add(_telemetry);
+  }
+
   void dispose() {
-    updateTimer?.cancel();
-    client?.disconnect();
+    _teardownClient();
     _statusController.close();
     _telemetryController.close();
   }
