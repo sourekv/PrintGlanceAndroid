@@ -8,6 +8,9 @@ A lightweight, modern application built with Flutter to monitor the live printin
 - **Full Localization:** Native support for both English and Czech, neatly separated into localized dictionaries (`lib/l10n/`).
 - **Visual Progress Bar:** A smooth, graphical progress indicator that fills up dynamically as your print job progresses.
 
+## Documentation
+- [Functional specification](docs/functional-specification.md) (in Czech): what the app does, screens, communication with the printer, data model, known limitations and verification status.
+
 ---
 
 ## Original Origin & Credits
