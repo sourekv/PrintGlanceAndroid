@@ -36,4 +36,5 @@ const Map<String, String> csTranslations = {
   'mqtt_status_connected': 'Připojeno',
   'mqtt_status_disconnected': 'Odpojeno',
   'mqtt_status_error': 'Chyba připojení',
+  'error_connect_failed': 'K tiskárně se nepodařilo připojit. Zkontrolujte IP adresu a přístupový kód a že jste ve stejné síti jako tiskárna.',
 };

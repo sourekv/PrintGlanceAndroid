@@ -200,9 +200,15 @@ class _HomeScreenState extends State<HomeScreen> {
       ip: ip,
       accessCode: accessCode,
       onError: () {
+        if (!mounted) return;
         setState(() {
           _showSettings = true;
         });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(AppLocalizations.of(context, 'error_connect_failed')),
+          ),
+        );
       },
     );
   }

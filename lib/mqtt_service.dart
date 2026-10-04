@@ -122,6 +122,8 @@ class MqttService {
     if (oldClient != null) {
       oldClient.onConnected = null;
       oldClient.onDisconnected = null;
+      oldClient.onAutoReconnect = null;
+      oldClient.onAutoReconnected = null;
       oldClient.disconnect();
     }
   }
@@ -137,6 +139,18 @@ class MqttService {
     newClient.logging(on: kDebugMode);
     newClient.keepAlivePeriod = 20;
     newClient.connectTimeoutPeriod = 5000;
+
+    // Reconnect by itself after the connection drops (printer rebooted, Wi-Fi
+    // hiccup, phone woke up from sleep). Subscriptions are restored by the
+    // library; we only mirror the state and ask for fresh data.
+    newClient.autoReconnect = true;
+    newClient.onAutoReconnect = () {
+      _statusController.add(MqttConnectionStateStatus.connecting);
+    };
+    newClient.onAutoReconnected = () {
+      _statusController.add(MqttConnectionStateStatus.connected);
+      requestImmediateUpdate();
+    };
 
     // Bambu printers use a self-signed certificate on the local network.
     newClient.secure = true;
