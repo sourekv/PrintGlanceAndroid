@@ -1,6 +1,6 @@
 # PrintGlance – funkční specifikace
 
-Verze dokumentu: odpovídá aplikaci **1.1.0+6** (stav `main` k 4. 10. 2026).
+Verze dokumentu: odpovídá aplikaci **1.1.0+6** a změnám po ní, které ještě nejsou vydané (stav `main` k 5. 10. 2026, viz [CHANGELOG](../CHANGELOG.md)).
 
 Dokument popisuje, co aplikace dělá a jak se chová podle zdrojového kódu. Není to popis ověřeného chování: co bylo vyzkoušeno na reálném zařízení, je shrnuto v kapitole [Stav ověření](#12-stav-ověření). Klíče, názvy polí a hodnoty uvedené níže odpovídají kódu v `lib/`.
 
@@ -61,7 +61,7 @@ Projekt obsahuje i složku `windows/` z původní šablony Flutteru. Nejde o pod
 | S1 | První spuštění | Uživatel vyplní název (nepovinný), IP adresu a přístupový kód tiskárny a stiskne **Uložit a připojit**. Po úspěšném připojení se formulář skryje a zobrazí se karta tiskárny. |
 | S2 | Další spuštění | Aplikace načte uložené údaje a připojí se automaticky. Formulář zůstane skrytý. |
 | S3 | Sledování tisku | Uživatel otevře aplikaci a na kartě vidí stav, procenta, zbývající čas, název úlohy a teploty. |
-| S4 | Výpadek spojení | Spojení se přeruší. Aplikace se pokusí připojit sama a stav připojení se odpovídajícím způsobem mění. |
+| S4 | Výpadek spojení | Spojení se přeruší. Aplikace se pět krát pokusí připojit sama (zhruba minutu), stav je po tu dobu „Připojování…“. Když se to nepodaří, stav se změní na „Chyba připojení“, data z karty zmizí a uživatel může stisknout **Zkusit znovu**. |
 | S5 | Špatné údaje | Pole se zvýrazní chybovou hláškou, případně se po neúspěšném připojení zobrazí formulář a upozornění. |
 | S6 | Změna tiskárny nebo kódu | Uživatel otevře nastavení (ikona ozubeného kola), změní údaje a znovu stiskne **Uložit a připojit**. |
 | S7 | Zapomenutí tiskárny | Uživatel v nastavení stiskne **Zapomenout tiskárnu** a potvrdí. Údaje se smažou. |
@@ -87,6 +87,7 @@ Pořadí prvků shora dolů:
 | Přístupový kód | Textové pole, výchozí stav skrytý. Ikona oka přepíná zobrazení. Zobrazuje chybu `error_code_required`. |
 | Uložit a připojit | Primární tlačítko. |
 | Zapomenout tiskárnu | Sekundární tlačítko s potvrzovacím dialogem (**Zrušit** / **Zapomenout tiskárnu**). |
+| Sériové číslo | Jen informativní, vybratelný text (lze zkopírovat). Zobrazí se až poté, co tiskárna poslala první zprávu; do té doby chybí. |
 | Jazyk aplikace | Výběr z dialogu: Čeština, English. |
 | Vzhled | Přepínač tří hodnot: Systém, Světlý, Tmavý. |
 
@@ -100,12 +101,12 @@ Zobrazuje se vždy (i bez připojení) pod formulářem. Obsahuje zleva doprava 
 |------|--------------------|-------|
 | Stav připojení | vždy | barevná tečka a text: Připojování… (oranžová), Připojeno (zelená), Odpojeno (šedá), Chyba připojení (červená) |
 | Název tiskárny | vždy | zadaný název, jinak `-` |
-| Sériové číslo | je-li známé | sériové číslo z témat zpráv tiskárny |
 | Tiskne se | tiskne se a známe název úlohy | `subtask_name` z tiskárny |
 | Zbývá | tiskne se a zbývá více než 0 minut | např. `2 h 15 min`, nebo `45 min` |
 | Tryska | vždy | aktuální teplota v °C, za lomítkem cílová teplota, je-li větší než 0 |
 | Podložka | vždy | aktuální teplota v °C, za lomítkem cílová teplota, je-li větší než 0 |
 | Stav | vždy | lokalizovaný stav tiskárny, barevně podle stavu (viz [kapitola 8](#8-stavy-tiskárny)) |
+| Zkusit znovu | stav připojení je „Chyba připojení“ | tlačítko, které znovu spustí připojení se zadanými údaji (včetně kontroly vstupu, viz FR-2) |
 | Kruhový ukazatel | tiskne se | průběh a procenta uprostřed, barva podle stavu |
 
 Teploty se zaokrouhlují na celá čísla. Jednotky zbývajícího času: `h` a `min` (česky), `h` a `m` (anglicky).
@@ -145,7 +146,7 @@ Teploty se zaokrouhlují na celá čísla. Jednotky zbývajícího času: `h` a 
 - Parametry spojení jsou popsány v [kapitole 6](#6-komunikace-s-tiskárnou).
 - Při novém volání připojení se nejdříve ukončí předchozí klient, časovač i příjem zpráv, aby nezůstalo běžet nic ze starého spojení.
 - Po úspěšném připojení se formulář nastavení skryje.
-- Při neúspěšném připojení: stav připojení je „Chyba připojení“, zobrazí se formulář nastavení a v dolní části obrazovky hláška `error_connect_failed` (viz [kapitola 9](#9-lokalizace)).
+- Při neúspěšném **prvním** připojení (po spuštění nebo po stisku **Uložit a připojit**): stav připojení je „Chyba připojení“, zobrazí se formulář nastavení a v dolní části obrazovky hláška `error_connect_failed` (viz [kapitola 9](#9-lokalizace)). Aplikace se v tom případě sama znovu nepokouší, protože nejčastější příčinou jsou chybné údaje; uživatel může stisknout **Zkusit znovu** nebo údaje opravit.
 
 ### FR-5 Příjem a zpracování dat
 
@@ -157,7 +158,7 @@ Teploty se zaokrouhlují na celá čísla. Jednotky zbývajícího času: `h` a 
 
 ### FR-6 Zobrazení stavu
 
-Karta (viz [4.3](#43-karta-tiskárny)) se aktualizuje při každé nové zprávě. Při ztrátě spojení **zůstanou zobrazeny poslední známé hodnoty**, mění se pouze indikátor připojení.
+Karta (viz [4.3](#43-karta-tiskárny)) se aktualizuje při každé nové zprávě. Při ztrátě spojení **zůstanou po dobu automatických pokusů o připojení (FR-8) zobrazeny poslední známé hodnoty**, mění se pouze indikátor připojení. Když se pokusy vyčerpají, přijatá data se vymažou a karta se vrátí do výchozího stavu (název tiskárny zůstane).
 
 ### FR-7 Aktualizace dat
 
@@ -166,9 +167,12 @@ Karta (viz [4.3](#43-karta-tiskárny)) se aktualizuje při každé nové zpráv�
 
 ### FR-8 Automatické opětovné připojení
 
-- Klient má zapnuté automatické opětovné připojení knihovny `mqtt_client`. Při jeho spuštění se stav připojení změní na „Připojování…“, po úspěchu na „Připojeno“ a aplikace si vyžádá čerstvá data.
-- Obnovení odběru témat zajišťuje knihovna. Parametry opakování (intervaly, počet pokusů) jsou výchozí podle knihovny a aplikace je nenastavuje.
-- Při odpojení vyvolaném aplikací (zapomenutí tiskárny, nové připojení) aplikace ruší obslužné funkce klienta a volá `disconnect()`. Předpokládá se, že knihovna v takovém případě znovu nepřipojuje; toto chování nebylo ověřeno.
+- Opakování řídí aplikace sama (automatické opětovné připojení knihovny `mqtt_client` je vypnuté, protože u něj nelze počet pokusů omezit).
+- Zahájí se, když se **již navázané** spojení neočekávaně přeruší (vypnutá tiskárna, výpadek Wi-Fi, uspání telefonu).
+- Pokusů je **5**, s pauzou před každým z nich **2 s, 4 s, 8 s, 16 s a 30 s** (pauzy dohromady 60 s; protože jeden pokus trvá nejvýše 5 s, vyčerpání všech pokusů trvá nejvýše zhruba 85 s). Mezi pokusy i během nich je stav „Připojování…“.
+- Úspěšný pokus: stav „Připojeno“, obnoví se odběr témat a aplikace si vyžádá čerstvá data. Počet pokusů se vynuluje po přijetí první zprávy z tiskárny; samotné navázání spojení ho nenuluje, takže spojení, které se ihned zase přeruší, nemůže opakovat pokusy donekonečna.
+- Vyčerpání pokusů: stav „Chyba připojení“, přijatá data se vymažou a na kartě se objeví tlačítko **Zkusit znovu**. Další pokusy aplikace sama už nedělá.
+- Při odpojení vyvolaném aplikací (zapomenutí tiskárny, nové připojení) aplikace ruší obslužné funkce klienta, zastaví plánované pokusy a volá `disconnect()`, takže se nic znovu nepřipojuje.
 
 ### FR-9 Zapomenutí tiskárny
 
@@ -205,7 +209,8 @@ Aplikace používá lokální MQTT rozhraní tiskárny.
 | ID klienta | `printglance_<náhodné hexadecimální číslo>`, nové při každém spuštění aplikace, aby se mohlo připojit více zařízení současně |
 | Čisté sezení | ano (`startClean`) |
 | Keep-alive | 20 s |
-| Časový limit připojení | 5 s |
+| Časový limit jednoho pokusu o připojení | 5 s |
+| Automatické opakování po výpadku | 5 pokusů, pauzy 2, 4, 8, 16, 30 s (viz FR-8) |
 | Ověření certifikátu | **neprobíhá** (viz [kapitola 10](#10-nefunkční-požadavky-a-bezpečnost)) |
 | Protokolování knihovny | zapnuto pouze v ladicím buildu |
 
@@ -243,10 +248,11 @@ Hodnoty: `disconnected` (výchozí), `connecting`, `connected`, `error`.
 |---------|-----------|
 | zahájení připojení | `connecting` |
 | spojení navázáno | `connected` |
-| spojení ukončeno | `disconnected` |
 | neúspěch připojení | `error` |
-| začátek automatického opětovného připojení | `connecting` |
+| neočekávané přerušení spojení (začíná opakování) | `connecting` |
+| další automatický pokus | `connecting` |
 | automatické připojení úspěšné | `connected` |
+| vyčerpání automatických pokusů | `error` (a vymazání telemetrie) |
 | odpojení vyvolané uživatelem (zapomenutí tiskárny) | `disconnected` |
 
 ## 8. Stavy tiskárny
@@ -278,9 +284,10 @@ Stav se zobrazí jako `state_<hodnota malými písmeny>` z lokalizačního slovn
 | `error_ip_invalid` | Zadejte platnou IPv4 adresu, např. 192.168.1.50 | Enter a valid IPv4 address, e.g. 192.168.1.50 |
 | `error_code_required` | Zadejte přístupový kód | Enter the access code |
 | `error_connect_failed` | K tiskárně se nepodařilo připojit. Zkontrolujte IP adresu a přístupový kód a že jste ve stejné síti jako tiskárna. | Could not connect to the printer. Check the IP address and access code, and that you are on the same network as the printer. |
+| `btn_retry` | Zkusit znovu | Try again |
 | `forget_confirm` | Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód? | Remove the saved printer and its access code from this device? |
 
-Slovníky obsahují 35 klíčů, v obou jazycích shodných, a každý se v kódu používá (klíče `state_*` se skládají dynamicky z `gcode_state`).
+Slovníky obsahují 36 klíčů, v obou jazycích shodných, a každý se v kódu používá (klíče `state_*` se skládají dynamicky z `gcode_state`).
 
 ## 10. Nefunkční požadavky a bezpečnost
 
@@ -299,17 +306,22 @@ Seznam vychází z kódu a nejde o vady, které by byly ověřeny na zařízení
 2. **Jen IPv4.** Názvy hostitelů ani IPv6 adresy validace nepropustí.
 3. **Neověřený certifikát** (viz [kapitola 10](#10-nefunkční-požadavky-a-bezpečnost)).
 4. **Neznámý stav tiskárny.** Pro `gcode_state`, který slovník nezná, se uživateli zobrazí technický klíč místo přeloženého textu.
-5. **Zastaralá data po odpojení.** Karta po ztrátě spojení ukazuje poslední známé hodnoty, rozlišuje je jen indikátor připojení.
+5. **Data během opakování.** Po dobu automatických pokusů (zhruba minutu) karta ukazuje poslední známé hodnoty a rozlišuje je jen indikátor připojení „Připojování…“.
 6. **Prázdný název neruší zobrazený název.** Uložením prázdného názvu se hodnota ve `shared_preferences` vymaže, ale název na kartě zůstane do příštího spuštění. Úplné vymazání provede až **Zapomenout tiskárnu**.
 7. **Sériové číslo před první zprávou.** Dokud tiskárna nepošle první zprávu, žádost o data míří na záložní téma `device/request`. U modelů, které posílají data až po žádosti, se tak mohou první údaje objevit později.
 8. **Výchozí jazyk.** Bez uložené volby je jazyk angličtina, nikoli jazyk systému.
 9. **Název okna aplikace.** Titulek `MaterialApp` je `PrintGlance Android`, název v nadpisu a systému `PrintGlance`.
 10. **Automatické testy.** Soubor `test/widget_test.dart` je šablonový test čítače z generátoru Flutteru a s touto aplikací nesouvisí. Aplikace nemá vlastní automatické testy.
 11. **Bez upozornění.** Aplikace neupozorní na dokončení ani selhání tisku.
+12. **Jedna chybová hláška.** „Chyba připojení“ nerozlišuje příčinu (špatný kód, vypnutá tiskárna, jiná síť).
+13. **Připojeno bez dat.** Když se spojení naváže, ale tiskárna nepošle žádnou zprávu, aplikace to nijak nehlásí a karta zůstane prázdná.
+14. **Po vyčerpání pokusů ručně.** Po minutě neúspěšných pokusů už se aplikace sama nepřipojuje, dokud uživatel nestiskne **Zkusit znovu** (nebo aplikaci nespustí znovu).
 
 ## 12. Stav ověření
 
 - Aplikace verze 1.1.0 byla sestavena a vyzkoušena autorem na tiskárně **Bambu Lab X1E** s telefonem s Androidem. Aplikace se připojila a funguje.
+- Pozorování autora: dřívější verze se po zmizení tiskárny (vypnutí, jiná síť) připojovala bez omezení a stav zůstal „Připojování…“. Tuto chybu popisují změny v CHANGELOGu.
+- Změny po verzi 1.1.0 (omezené opakování připojení, tlačítko **Zkusit znovu**, přesun sériového čísla do nastavení) **nebyly přeloženy ani vyzkoušeny**; je potřeba je sestavit a vyzkoušet na tiskárně (zejména vypnutí tiskárny, její opětovné zapnutí a stisk **Zkusit znovu**).
 - Jednotlivé funkce (automatické opětovné připojení po výpadku, zapomenutí tiskárny, přepínání vzhledu, chování validace, migrace starého kódu) nebyly samostatně a systematicky ověřeny.
 - Jiné modely tiskárn nebyly vyzkoušeny.
 - Změny od verze 1.0.4 vznikly s pomocí Claude Code bez možnosti kód přeložit nebo spustit. Přehled změn je v [README](../README.md).
@@ -319,7 +331,7 @@ Seznam vychází z kódu a nejde o vady, které by byly ověřeny na zařízení
 | Soubor | Obsah |
 |--------|-------|
 | `lib/main.dart` | spuštění aplikace, motiv a jazyk, obrazovka `HomeScreen` (formulář, ukládání, validace, zapomenutí tiskárny), třída `AppLocalizations` |
-| `lib/mqtt_service.dart` | třída `MqttService` (připojení, odběr, žádosti o data, zpracování zpráv), `TelemetryData`, výčet `MqttConnectionStateStatus` |
+| `lib/mqtt_service.dart` | třída `MqttService` (připojení, opakování po výpadku, odběr, žádosti o data, zpracování zpráv), `TelemetryData`, výčet `MqttConnectionStateStatus` |
 | `lib/printer_card.dart` | widget `PrinterCard` s kartou tiskárny |
 | `lib/l10n/cs.dart`, `lib/l10n/en.dart` | slovníky textů |
 | `lib/l10n/languages.dart` | seznam podporovaných jazyků |

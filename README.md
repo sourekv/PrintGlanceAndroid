@@ -25,7 +25,7 @@ This project is a port and rewrite of the original **PrintGlance** macOS script,
 ## Acknowledgements
 This project is developed with the assistance of **Gemini AI**, which helps with architecture design, code refactoring, and localization implementation.
 
-The code was later reviewed and extended with **Claude** (Anthropic), used through [Claude Code](https://claude.com/claude-code): security and robustness fixes in the MQTT service, secure storage of the access code, automatic reconnect, input validation, the "Forget printer" button, the theme selector, the Android release fix (INTERNET permission) and the dependency cleanup. See the "Code Review with Claude Code" section below for the list of changes.
+The code was later reviewed and extended with **Claude** (Anthropic), used through [Claude Code](https://claude.com/claude-code): security and robustness fixes in the MQTT service, secure storage of the access code, automatic reconnect, input validation, the "Forget printer" button, the theme selector, the Android release fix (INTERNET permission) and the dependency cleanup. See the "Code Review with Claude Code" section below for the list of changes and [CHANGELOG.md](CHANGELOG.md) for what changed per version.
 
 ## Credits & Attributions
 
@@ -46,12 +46,14 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 | `7817e42` | **Validation:** IPv4 address and access code are checked before connecting, with localized messages under the fields. |
 | `91dc8c9` | **Forget printer:** button with confirmation that disconnects and removes the saved IP, name and access code. |
 | `0cf4f37` | **Theme selector:** system / light / dark, saved in settings; by default the app follows the system theme. |
+| `c74444e` | **Limited reconnect:** after a lost connection the app retries 5 times (about a minute), then shows a connection error, clears the stale data and offers a "Try again" button; the serial number moved from the card to the settings. Not released yet, see [CHANGELOG.md](CHANGELOG.md). |
 
 ### Known notes and ideas
 
 - The assistant could not compile or run the code; the changes were built and tested by the author on a **Bambu Lab X1E** with an Android phone, where the app works. Other printer models have not been tested.
 - The `device/<serial>/request` topic follows the Bambu LAN protocol. Before the first report arrives the serial number is unknown, so models that only send data after a request may need a moment (or an extra reconnect) to show data; this was not tested on models other than the X1E.
 - The IP field accepts only IPv4 addresses, host names are rejected.
+- The reconnect limit and the "Try again" button (`c74444e`) were written without compiling and have not been tested on a printer yet.
 - Not done yet: support for more than one printer.
 
 ### Using Claude Code for a review
