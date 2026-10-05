@@ -6,7 +6,7 @@ Commit hashes refer to the history on `main`.
 ## 1.2.1
 
 Release `v1.2.1` (build `1.2.1+8`), 5 October 2026. The assistant could not
-compile or run the code.
+compile or run the code; the author built the APK and reported that it works.
 
 ### Added
 - **Disclaimer in the app** (`811d821`): the settings now end with a notice that

@@ -326,7 +326,7 @@ Seznam vychází z kódu a nejde o vady, které by byly ověřeny na zařízení
 - Aplikace verze 1.1.0 byla sestavena a vyzkoušena autorem na tiskárně **Bambu Lab X1E** s telefonem s Androidem. Aplikace se připojila a funguje.
 - Pozorování autora: dřívější verze se po zmizení tiskárny (vypnutí, jiná síť) připojovala bez omezení a stav zůstal „Připojování…“. Tuto chybu popisují změny v CHANGELOGu.
 - Změny ve verzi 1.2.0 (omezené opakování připojení, tlačítko **Zkusit znovu**, přesun sériového čísla do nastavení) sestavil a vyzkoušel autor na tiskárně **Bambu Lab X1E** s telefonem s Androidem. Jednotlivé scénáře nejsou samostatně popsány.
-- Upozornění v nastavení (verze 1.2.1) vzniklo bez možnosti kód přeložit a v době psaní tohoto dokumentu nebylo vyzkoušeno na zařízení.
+- Verzi 1.2.1 (upozornění v nastavení) sestavil autor a potvrdil, že APK funguje. Kód vznikl bez možnosti ho přeložit nebo spustit; jednotlivé scénáře nejsou samostatně popsány.
 - Jednotlivé funkce (zapomenutí tiskárny, přepínání vzhledu, chování validace, migrace starého kódu) nebyly samostatně a systematicky ověřeny.
 - Jiné modely tiskárn nebyly vyzkoušeny.
 - Změny od verze 1.0.4 vznikly s pomocí Claude Code bez možnosti kód přeložit nebo spustit. Přehled změn je v [README](../README.md).
