@@ -238,7 +238,7 @@ Until the serial number is known (before the first received message), the reques
 | `bedTargetTemp` | `bed_target_temper` | number | 0 | target bed temperature |
 | `remainingMinutes` | `mc_remaining_time` | integer | 0 | understood as minutes; an invalid value is set to 0 |
 | `progressValue` | `mc_percent` | 0.0 to 1.0 | 0.0 | percent / 100; updated only in messages that contain `mc_percent` |
-| `rawGcodeState` | `gcode_state` | text, upper case | `IDLE` | updated together with `mc_percent`; if it is not text, `IDLE` is used |
+| `rawGcodeState` | `gcode_state` | text, upper case | `UNKNOWN` | updated together with `mc_percent`; if the message has no `gcode_state` or it is not text, the previous value is kept |
 | `isPrinting` | derived from `gcode_state` | yes/no | no | yes only for `RUNNING` and `PREPARE` |
 | `taskName` | `subtask_name` | text | none | updated together with `mc_percent` |
 | `serialNumber` | message topic | text | none | from every received message |
@@ -270,7 +270,10 @@ The state is shown as `state_<value in lower case>` from the localization dictio
 | `FINISH` | Dokončeno | Finished | green | no |
 | `FAILED` | Chyba tisku | Failed | red | no |
 | `IDLE` | Nečinná | Idle | grey | no |
+| `UNKNOWN` | Neznámý | Unknown | grey | no |
 | other | the key `state_<value>` is shown | – | grey | no |
+
+`UNKNOWN` is not a value sent by the printer. It is the app's own value used until the printer has reported a state, and again after the received data has been cleared (for example after the automatic attempts are used up). A real `IDLE` reported by the printer is shown as "Idle".
 
 The **Printing task** row, the **Remaining** row and the circular indicator are shown only when `isPrinting` is true, that is in the states `RUNNING` and `PREPARE`.
 
@@ -291,7 +294,7 @@ The **Printing task** row, the **Remaining** row and the circular indicator are 
 | `disclaimer` | PrintGlance je nezávislá, neoficiální aplikace. Není oficiální aplikací Bambu Lab a není s touto firmou spojena, ani ji firma neschvaluje či nesponzoruje. | PrintGlance is an independent, unofficial app. It is not an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. |
 | `forget_confirm` | Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód? | Remove the saved printer and its access code from this device? |
 
-The dictionaries contain 37 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
+The dictionaries contain 38 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
 
 ## 10. Non-functional requirements and security
 

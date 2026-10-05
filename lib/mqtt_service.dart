@@ -25,7 +25,7 @@ class TelemetryData {
   final bool isPrinting;
 
   TelemetryData({
-    this.rawGcodeState = "IDLE",
+    this.rawGcodeState = "UNKNOWN", // until the printer reports a state
     this.progressValue = 0.0,
     this.serialNumber,
     this.taskName,
@@ -304,7 +304,9 @@ class MqttService {
     final int? percent = _asInt(printData['mc_percent']);
     if (percent != null) {
       final gcodeState = printData['gcode_state'];
-      final String stateUpper = gcodeState is String ? gcodeState.toUpperCase() : "IDLE";
+      // A message without a usable gcode_state keeps the previous state.
+      final String stateUpper =
+          gcodeState is String ? gcodeState.toUpperCase() : rawGcodeState;
 
       progressValue = percent / 100.0;
       isPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");

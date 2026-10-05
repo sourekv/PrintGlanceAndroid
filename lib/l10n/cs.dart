@@ -16,6 +16,7 @@ const Map<String, String> csTranslations = {
   'state_pause': 'Pozastaveno',
   'state_failed': 'Chyba tisku',
   'state_idle': 'Nečinná',
+  'state_unknown': 'Neznámý',
   'label_printer_name': 'Název tiskárny',
   'label_printer_status': 'Stav',
   'settings_language': 'Jazyk aplikace',

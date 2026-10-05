@@ -5,6 +5,13 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
+### Changed
+- **Unknown printer state.** Before the printer has reported a state, and after
+  the data has been cleared, the card shows "Unknown" instead of "Idle". The
+  initial state is `UNKNOWN`; a message without a usable `gcode_state` now keeps
+  the previous state instead of switching to `IDLE`. New translation key
+  `state_unknown` (cs/en); the dictionaries have 38 keys.
+
 ### Documentation
 - The texts of the GitHub releases are kept in `release-notes/`, one file per
   version; README and the specification mention it.

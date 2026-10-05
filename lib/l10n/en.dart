@@ -16,6 +16,7 @@ const Map<String, String> enTranslations = {
   'state_pause': 'Paused',
   'state_failed': 'Failed',
   'state_idle': 'Idle',
+  'state_unknown': 'Unknown',
   'label_printer_name': 'Printer Name',
   'label_printer_status': 'Status',
   'settings_language': 'App Language',
