@@ -35,4 +35,5 @@ const Map<String, String> enTranslations = {
   'mqtt_status_disconnected': 'Disconnected',
   'mqtt_status_error': 'Connection error',
   'error_connect_failed': 'Could not connect to the printer. Check the IP address and access code, and that you are on the same network as the printer.',
+  'disclaimer': 'PrintGlance is an independent, unofficial app. It is not an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab.',
 };

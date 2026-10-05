@@ -498,6 +498,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+
+              Text(
+                AppLocalizations.of(context, 'disclaimer'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 24),
             ],
             PrinterCard(
               printerName: _printerName ?? '-',

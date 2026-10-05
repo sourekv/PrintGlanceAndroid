@@ -35,4 +35,5 @@ const Map<String, String> csTranslations = {
   'mqtt_status_disconnected': 'Odpojeno',
   'mqtt_status_error': 'Chyba připojení',
   'error_connect_failed': 'K tiskárně se nepodařilo připojit. Zkontrolujte IP adresu a přístupový kód a že jste ve stejné síti jako tiskárna.',
+  'disclaimer': 'PrintGlance je nezávislá, neoficiální aplikace. Není oficiální aplikací Bambu Lab a není s touto firmou spojena, ani ji firma neschvaluje či nesponzoruje.',
 };
