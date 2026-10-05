@@ -6,7 +6,7 @@ class PrinterCard extends StatelessWidget {
   final String printerName;
   final String taskName; 
   final String gcodeState;
-  final bool isPrinting;
+  final bool hasJob;
   final double progressValue;
   final String percentText;
   
@@ -25,7 +25,7 @@ class PrinterCard extends StatelessWidget {
     required this.printerName,
     required this.taskName, 
     required this.gcodeState,
-    required this.isPrinting,
+    required this.hasJob,
     required this.progressValue,
     required this.percentText,
     required this.nozzleTemp,
@@ -175,7 +175,7 @@ class PrinterCard extends StatelessWidget {
                 ),
                 
                 // Úloha / Soubor
-                if (isPrinting && taskName != '-') ...[
+                if (hasJob && taskName != '-') ...[
                   const SizedBox(height: 8),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,7 +263,7 @@ class PrinterCard extends StatelessWidget {
 
                 // Průběh tisku: pruh přes celou šířku karty, pod ním procenta a
                 // zbývající čas.
-                if (isPrinting) ...[
+                if (hasJob) ...[
                   const SizedBox(height: 12),
                   Row(children: [Expanded(child: _buildProgressBar())]),
                   const SizedBox(height: 6),
@@ -277,7 +277,10 @@ class PrinterCard extends StatelessWidget {
                           color: _getStateColor(gcodeState),
                         ),
                       ),
-                      if (remainingMinutes > 0) ...[
+                      // The remaining time is only meaningful while the print is
+                      // actually running.
+                      if (remainingMinutes > 0 &&
+                          (gcodeState == 'RUNNING' || gcodeState == 'PREPARE')) ...[
                         const Text(' · ', style: TextStyle(fontSize: 14, color: Colors.grey)),
                         const Icon(Icons.timer_outlined, size: 16, color: Colors.grey),
                         const SizedBox(width: 4),

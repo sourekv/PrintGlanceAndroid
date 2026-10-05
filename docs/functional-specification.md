@@ -104,12 +104,12 @@ It is shown whenever the settings are hidden (also without a connection). It is 
 |------|------------|---------|
 | Connection status | always | a coloured dot and text: Connecting... (orange), Connected (green), Disconnected (grey), Connection error (red) |
 | Printer Name | always | the entered name, otherwise `-` |
-| Task | printing and the job name is known | `subtask_name` from the printer; a long name wraps to at most two lines and then ends with `...`, so it never widens the card beyond the screen |
+| Task | a job is shown (see [chapter 8](#8-printer-states)) and its name is known | `subtask_name` from the printer; a long name wraps to at most two lines and then ends with `...`, so it never widens the card beyond the screen |
 | Nozzle | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Bed | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Status | always | the localized printer state, coloured by state (see [chapter 8](#8-printer-states)) |
 | Try again | the connection status is "Connection error" | a button that starts the connection again with the entered details (including the input check, see FR-2) |
-| Progress bar | printing | a bar over the full width of the card, filled according to the progress, colour by state; under it the percentage and, if more than 0 minutes remain, the remaining time after a dot, e.g. `42% · Remaining: 2 h 15 m` (`45 m` in English when less than an hour, `45 min` in Czech) |
+| Progress bar | a job is shown (see [chapter 8](#8-printer-states)) | a bar over the full width of the card, filled according to the progress, colour by state; under it the percentage and, if more than 0 minutes remain and the state is `RUNNING` or `PREPARE`, the remaining time after a dot, e.g. `42% · Remaining: 2 h 15 m` (`45 m` in English when less than an hour, `45 min` in Czech) |
 
 Temperatures are rounded to whole numbers. Units of the remaining time: `h` and `min` (Czech), `h` and `m` (English).
 
@@ -238,7 +238,7 @@ Until the serial number is known (before the first received message), the reques
 | `remainingMinutes` | `mc_remaining_time` | integer | 0 | understood as minutes; an invalid value is set to 0 |
 | `progressValue` | `mc_percent` | 0.0 to 1.0 | 0.0 | percent / 100; updated by any message that contains `mc_percent` |
 | `rawGcodeState` | `gcode_state` | text, upper case | `UNKNOWN` | updated by any message that contains a non-empty `gcode_state`; if the message has no `gcode_state`, or it is not text or is empty, the previous value is kept |
-| `isPrinting` | derived from `rawGcodeState` | yes/no | no | yes only for `RUNNING` and `PREPARE`; recomputed from the current state on every message |
+| `hasJob` | derived from `rawGcodeState` | yes/no | no | yes for `RUNNING`, `PREPARE`, `PAUSE`, `FAILED` and `FINISH`, that is while a job exists (being printed, paused, failed or finished); recomputed from the current state on every message |
 | `taskName` | `subtask_name` | text | none | updated by any message that contains `subtask_name` as text |
 | `serialNumber` | message topic | text | none | from every received message |
 | `hasData` | derived | yes/no | no | becomes yes after the first processed message with a `print` object; no again when the data is cleared. While it is no, the card shows `-` for the temperatures |
@@ -262,20 +262,20 @@ Values: `disconnected` (default), `connecting`, `connected`, `error`.
 
 The state is shown as `state_<value in lower case>` from the localization dictionary and is coloured.
 
-| `gcode_state` | Czech | English | Colour | Counts as printing (`isPrinting`) |
+| `gcode_state` | Czech | English | Colour | The card shows the job (`hasJob`) |
 |---------------|-------|---------|--------|-----------------------------------|
 | `RUNNING` | Tiskne | Printing | green | yes |
 | `PREPARE` | Příprava | Preparing | teal | yes |
-| `PAUSE` | Pozastaveno | Paused | orange | no |
-| `FINISH` | Dokončeno | Finished | green | no |
-| `FAILED` | Chyba tisku | Failed | red | no |
+| `PAUSE` | Pozastaveno | Paused | orange | yes |
+| `FINISH` | Dokončeno | Finished | green | yes |
+| `FAILED` | Chyba tisku | Failed | red | yes |
 | `IDLE` | Nečinná | Idle | grey | no |
 | `UNKNOWN` | Neznámý | Unknown | grey | no |
 | other | the key `state_<value>` is shown | – | grey | no |
 
 `UNKNOWN` is not a value sent by the printer. It is the app's own value used until the printer has reported a state, and again after the received data has been cleared (for example after the automatic attempts are used up). A real `IDLE` reported by the printer is shown as "Idle".
 
-The **Task** row and the progress bar with the percentage and the remaining time are shown only when `isPrinting` is true, that is in the states `RUNNING` and `PREPARE`.
+The **Task** row and the progress bar with the percentage are shown only when `hasJob` is true, that is in the states `RUNNING`, `PREPARE`, `PAUSE`, `FAILED` and `FINISH`: the card shows the job that is being printed, is paused, has failed (the bar stays at the point where it stopped) or has finished (the bar is full). The remaining time next to the percentage is shown only in the states `RUNNING` and `PREPARE`, because it does not count down in the other states. In `IDLE`, `UNKNOWN` and other states no job is shown. The bar has the colour of the state (orange when paused, red when failed). How the X1E fills `mc_percent`, `subtask_name` and `mc_remaining_time` in the states `PAUSE`, `FAILED` and `FINISH` has not been verified; the app shows the last values it received.
 
 ## 9. Localization
 

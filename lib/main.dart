@@ -517,7 +517,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 printerName: _printerName ?? '-',
                 taskName: _telemetry.taskName ?? '-',
                 gcodeState: _telemetry.rawGcodeState,
-                isPrinting: _telemetry.isPrinting,
+                hasJob: _telemetry.hasJob,
                 progressValue: _telemetry.progressValue,
                 percentText: (_telemetry.progressValue * 100).toInt().toString(),
                 nozzleTemp: _telemetry.nozzleTemp,

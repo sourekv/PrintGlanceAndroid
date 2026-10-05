@@ -3,6 +3,21 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+The assistant could not compile or run the code; not yet tried on a device.
+
+### Changed
+- **The job stays on the card when the print is paused, failed or finished.**
+  Before, the task name and the progress bar were shown only in the states
+  `RUNNING` and `PREPARE` and disappeared at a pause. Now they are shown in
+  `RUNNING`, `PREPARE`, `PAUSE`, `FAILED` and `FINISH` (the bar is orange when
+  paused, red when failed and full when finished). The remaining time is shown
+  only while running or preparing, because it does not count down otherwise.
+  In `IDLE`, `UNKNOWN` and other states nothing is shown, as before. Internally
+  `isPrinting` was renamed to `hasJob`. How the X1E fills the progress, the task
+  name and the remaining time in these states has not been verified.
+
 ## 1.2.6
 
 Release `v1.2.6` (build `1.2.6+13`), 5 October 2026. The assistant could not

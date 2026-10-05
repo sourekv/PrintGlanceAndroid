@@ -22,7 +22,7 @@ class TelemetryData {
   final double bedTemp;
   final double bedTargetTemp;
   final int remainingMinutes;
-  final bool isPrinting;
+  final bool hasJob;
   // False until the first message from the printer has been processed (and
   // again after the data was cleared); the card then shows "-" for temperatures.
   final bool hasData;
@@ -37,7 +37,7 @@ class TelemetryData {
     this.bedTemp = 0.0,
     this.bedTargetTemp = 0.0,
     this.remainingMinutes = 0,
-    this.isPrinting = false,
+    this.hasJob = false,
     this.hasData = false,
   });
 
@@ -51,7 +51,7 @@ class TelemetryData {
     double? bedTemp,
     double? bedTargetTemp,
     int? remainingMinutes,
-    bool? isPrinting,
+    bool? hasJob,
     bool? hasData,
   }) {
     return TelemetryData(
@@ -64,7 +64,7 @@ class TelemetryData {
       bedTemp: bedTemp ?? this.bedTemp,
       bedTargetTemp: bedTargetTemp ?? this.bedTargetTemp,
       remainingMinutes: remainingMinutes ?? this.remainingMinutes,
-      isPrinting: isPrinting ?? this.isPrinting,
+      hasJob: hasJob ?? this.hasJob,
       hasData: hasData ?? this.hasData,
     );
   }
@@ -297,7 +297,7 @@ class MqttService {
     }
 
     double progressValue = _telemetry.progressValue;
-    bool isPrinting = _telemetry.isPrinting;
+    bool hasJob = _telemetry.hasJob;
     String rawGcodeState = _telemetry.rawGcodeState;
     String? serialNumber = _telemetry.serialNumber;
     String? taskName = _telemetry.taskName;
@@ -317,7 +317,10 @@ class MqttService {
     if (gcodeState is String && gcodeState.trim().isNotEmpty) {
       rawGcodeState = gcodeState.trim().toUpperCase();
     }
-    isPrinting = (rawGcodeState == "RUNNING" || rawGcodeState == "PREPARE");
+    // A job exists (and the card shows it) while the printer is working on it,
+    // paused, has failed or has finished it.
+    hasJob = const {"RUNNING", "PREPARE", "PAUSE", "FAILED", "FINISH"}
+        .contains(rawGcodeState);
 
     final int? percent = _asInt(printData['mc_percent']);
     if (percent != null) {
@@ -336,7 +339,7 @@ class MqttService {
       bedTargetTemp: bedTargetTemp,
       remainingMinutes: remainingMinutes,
       progressValue: progressValue,
-      isPrinting: isPrinting,
+      hasJob: hasJob,
       rawGcodeState: rawGcodeState,
       serialNumber: serialNumber,
       taskName: taskName,
