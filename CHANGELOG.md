@@ -3,6 +3,15 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+### Changed
+- **Label of the task name.** The label above the job name was "Tiskne se" in
+  Czech and "Printing task" in English, which did not say the same and in Czech
+  sounded like the printer state. It is now "Úloha" and "Task". Only the text
+  of the existing key `label_subtask_name` changed (38 keys as before). Not
+  tried on a device.
+
 ## 1.2.2
 
 Release `v1.2.2` (build `1.2.2+9`), 5 October 2026. The assistant could not

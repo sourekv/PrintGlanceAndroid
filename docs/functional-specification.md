@@ -104,7 +104,7 @@ It is always shown (even without a connection) below the form. From left to righ
 |------|------------|---------|
 | Connection status | always | a coloured dot and text: Connecting... (orange), Connected (green), Disconnected (grey), Connection error (red) |
 | Printer Name | always | the entered name, otherwise `-` |
-| Printing task | printing and the job name is known | `subtask_name` from the printer |
+| Task | printing and the job name is known | `subtask_name` from the printer |
 | Remaining | printing and more than 0 minutes remain | e.g. `2 h 15 m`, or `45 m` |
 | Nozzle | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Bed | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
@@ -276,7 +276,7 @@ The state is shown as `state_<value in lower case>` from the localization dictio
 
 `UNKNOWN` is not a value sent by the printer. It is the app's own value used until the printer has reported a state, and again after the received data has been cleared (for example after the automatic attempts are used up). A real `IDLE` reported by the printer is shown as "Idle".
 
-The **Printing task** row, the **Remaining** row and the circular indicator are shown only when `isPrinting` is true, that is in the states `RUNNING` and `PREPARE`.
+The **Task** row, the **Remaining** row and the circular indicator are shown only when `isPrinting` is true, that is in the states `RUNNING` and `PREPARE`.
 
 ## 9. Localization
 
