@@ -9,7 +9,7 @@ A lightweight, modern application built with Flutter to monitor the live printin
 - **Visual Progress Bar:** A smooth, graphical progress indicator that fills up dynamically as your print job progresses.
 
 ## Disclaimer
-PrintGlance is an independent, unofficial project. It is **not** an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. "Bambu Lab" and related names are used only to describe which printers the app works with and belong to their respective owners.
+PrintGlance is an independent, unofficial project. It is **not** an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. "Bambu Lab" and related names are used only to describe which printers the app works with and belong to their respective owners. The same notice is shown at the end of the settings in the app.
 
 ## Documentation
 - [Functional specification](docs/functional-specification.md) (in Czech): what the app does, screens, communication with the printer, data model, known limitations and verification status.
@@ -52,6 +52,8 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 | `c74444e` | **Limited reconnect:** after a lost connection the app retries 5 times (about a minute), then shows a connection error, clears the stale data and offers a "Try again" button; the serial number moved from the card to the settings. Released in 1.2.0, see [CHANGELOG.md](CHANGELOG.md). |
 | `0f10e20` | **Documentation:** `CHANGELOG.md` added; functional specification and this README updated for the reconnect change. |
 | `a192bf6` | **Release 1.2.0+7:** version bump and the changelog entry for 1.2.0. |
+| `859eb69` | **Disclaimer in the docs:** README and specification state that PrintGlance is unofficial and not affiliated with Bambu Lab. |
+| `811d821` | **Disclaimer in the app:** the same notice at the end of the settings (new translation key `disclaimer`, cs/en). Released in 1.2.1. |
 
 ### Known notes and ideas
 

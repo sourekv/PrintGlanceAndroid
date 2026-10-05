@@ -1,6 +1,6 @@
 # PrintGlance – funkční specifikace
 
-Verze dokumentu: odpovídá aplikaci **1.2.0+7** (stav `main` k 5. 10. 2026, viz [CHANGELOG](../CHANGELOG.md)).
+Verze dokumentu: odpovídá aplikaci **1.2.1+8** (stav `main` k 5. 10. 2026, viz [CHANGELOG](../CHANGELOG.md)).
 
 Dokument popisuje, co aplikace dělá a jak se chová podle zdrojového kódu. Není to popis ověřeného chování: co bylo vyzkoušeno na reálném zařízení, je shrnuto v kapitole [Stav ověření](#12-stav-ověření). Klíče, názvy polí a hodnoty uvedené níže odpovídají kódu v `lib/`.
 
@@ -26,7 +26,7 @@ Dokument popisuje, co aplikace dělá a jak se chová podle zdrojového kódu. N
 
 PrintGlance je mobilní aplikace, která umožní **rychle se podívat na stav tisku** na 3D tiskárně Bambu Lab. Název lze číst jako „rychlý pohled“ (angl. *glance*) na průběh tisku. Aplikace je přepis původní macOS aplikace [talic/PrintGlance](https://github.com/talic/PrintGlance).
 
-PrintGlance je **nezávislý, neoficiální projekt**. Není to oficiální aplikace Bambu Lab a není s touto firmou nijak spojena, ani ji firma neschvaluje či nesponzoruje. Název „Bambu Lab“ a související názvy se používají jen k popisu toho, s jakými tiskárnami aplikace pracuje, a patří jejich vlastníkům. Upozornění platí pro všechny platformy.
+PrintGlance je **nezávislý, neoficiální projekt**. Není to oficiální aplikace Bambu Lab a není s touto firmou nijak spojena, ani ji firma neschvaluje či nesponzoruje. Název „Bambu Lab“ a související názvy se používají jen k popisu toho, s jakými tiskárnami aplikace pracuje, a patří jejich vlastníkům. Upozornění platí pro všechny platformy a zobrazuje se i v nastavení aplikace.
 
 **Co aplikace dělá**
 
@@ -92,6 +92,7 @@ Pořadí prvků shora dolů:
 | Sériové číslo | Jen informativní, vybratelný text (lze zkopírovat). Zobrazí se až poté, co tiskárna poslala první zprávu; do té doby chybí. |
 | Jazyk aplikace | Výběr z dialogu: Čeština, English. |
 | Vzhled | Přepínač tří hodnot: Systém, Světlý, Tmavý. |
+| Upozornění | Malý vycentrovaný text (klíč `disclaimer`) na konci nastavení: aplikace je nezávislá, neoficiální a není spojena s Bambu Lab. |
 
 Formulář je při prvním spuštění viditelný. Skryje se, když jsou uloženy údaje o tiskárně (při startu), nebo po úspěšném připojení.
 
@@ -287,9 +288,10 @@ Stav se zobrazí jako `state_<hodnota malými písmeny>` z lokalizačního slovn
 | `error_code_required` | Zadejte přístupový kód | Enter the access code |
 | `error_connect_failed` | K tiskárně se nepodařilo připojit. Zkontrolujte IP adresu a přístupový kód a že jste ve stejné síti jako tiskárna. | Could not connect to the printer. Check the IP address and access code, and that you are on the same network as the printer. |
 | `btn_retry` | Zkusit znovu | Try again |
+| `disclaimer` | PrintGlance je nezávislá, neoficiální aplikace. Není oficiální aplikací Bambu Lab a není s touto firmou spojena, ani ji firma neschvaluje či nesponzoruje. | PrintGlance is an independent, unofficial app. It is not an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. |
 | `forget_confirm` | Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód? | Remove the saved printer and its access code from this device? |
 
-Slovníky obsahují 36 klíčů, v obou jazycích shodných, a každý se v kódu používá (klíče `state_*` se skládají dynamicky z `gcode_state`).
+Slovníky obsahují 37 klíčů, v obou jazycích shodných, a každý se v kódu používá (klíče `state_*` se skládají dynamicky z `gcode_state`).
 
 ## 10. Nefunkční požadavky a bezpečnost
 
@@ -324,6 +326,7 @@ Seznam vychází z kódu a nejde o vady, které by byly ověřeny na zařízení
 - Aplikace verze 1.1.0 byla sestavena a vyzkoušena autorem na tiskárně **Bambu Lab X1E** s telefonem s Androidem. Aplikace se připojila a funguje.
 - Pozorování autora: dřívější verze se po zmizení tiskárny (vypnutí, jiná síť) připojovala bez omezení a stav zůstal „Připojování…“. Tuto chybu popisují změny v CHANGELOGu.
 - Změny ve verzi 1.2.0 (omezené opakování připojení, tlačítko **Zkusit znovu**, přesun sériového čísla do nastavení) sestavil a vyzkoušel autor na tiskárně **Bambu Lab X1E** s telefonem s Androidem. Jednotlivé scénáře nejsou samostatně popsány.
+- Upozornění v nastavení (verze 1.2.1) vzniklo bez možnosti kód přeložit a v době psaní tohoto dokumentu nebylo vyzkoušeno na zařízení.
 - Jednotlivé funkce (zapomenutí tiskárny, přepínání vzhledu, chování validace, migrace starého kódu) nebyly samostatně a systematicky ověřeny.
 - Jiné modely tiskárn nebyly vyzkoušeny.
 - Změny od verze 1.0.4 vznikly s pomocí Claude Code bez možnosti kód přeložit nebo spustit. Přehled změn je v [README](../README.md).

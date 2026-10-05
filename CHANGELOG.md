@@ -3,11 +3,19 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.1
+
+Release `v1.2.1` (build `1.2.1+8`), 5 October 2026. The assistant could not
+compile or run the code.
+
+### Added
+- **Disclaimer in the app** (`811d821`): the settings now end with a notice that
+  PrintGlance is an independent, unofficial app, not affiliated with, endorsed
+  by or sponsored by Bambu Lab. New translation key `disclaimer` (cs/en); the
+  dictionaries have 37 keys.
 
 ### Documentation
-- Added a disclaimer to the README and the specification: PrintGlance is an
-  independent, unofficial project, not affiliated with Bambu Lab.
+- Added the same disclaimer to the README and the specification (`859eb69`).
 
 ## 1.2.0
 
