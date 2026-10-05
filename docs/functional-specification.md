@@ -340,4 +340,6 @@ Seznam vychází z kódu a nejde o vady, které by byly ověřeny na zařízení
 | `lib/printer_card.dart` | widget `PrinterCard` s kartou tiskárny |
 | `lib/l10n/cs.dart`, `lib/l10n/en.dart` | slovníky textů |
 | `lib/l10n/languages.dart` | seznam podporovaných jazyků |
+| `CHANGELOG.md` | přehled změn po verzích |
+| `release-notes/` | texty GitHub release, jeden soubor na verzi (např. `v1.2.1.md`); používají se při `gh release create --notes-file` |
 | `android/` | konfigurace Android buildu, manifest, podpis (`key.properties` se do repozitáře nedává) |

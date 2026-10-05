@@ -3,6 +3,12 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+### Documentation
+- The texts of the GitHub releases are kept in `release-notes/`, one file per
+  version; README and the specification mention it.
+
 ## 1.2.1
 
 Release `v1.2.1` (build `1.2.1+8`), 5 October 2026. The assistant could not

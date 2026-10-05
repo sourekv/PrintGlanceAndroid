@@ -13,6 +13,8 @@ PrintGlance is an independent, unofficial project. It is **not** an official Bam
 
 ## Documentation
 - [Functional specification](docs/functional-specification.md) (in Czech): what the app does, screens, communication with the printer, data model, known limitations and verification status.
+- [Changelog](CHANGELOG.md): what changed in each version.
+- [Release notes](release-notes/): the text of the GitHub release of each version, one file per version (e.g. `release-notes/v1.2.1.md`).
 
 ---
 
