@@ -3,10 +3,11 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.0
 
-Written without compiling or running the code; needs a build and a test on a
-printer before release.
+Release `v1.2.0` (build `1.2.0+7`), 5 October 2026. The assistant could not
+compile or run the code; the author built it and tested it on a Bambu Lab X1E
+with an Android phone.
 
 ### Changed
 - **Reconnect is now limited** (`c74444e`). After an established connection
@@ -23,11 +24,16 @@ printer before release.
 - **"Try again" button** on the printer card while the status is a connection
   error (`c74444e`). New translation key `btn_retry` (cs/en).
 
+### Removed
+- The 12 unused translation keys (`eee1088`) are no longer in the build; the
+  dictionaries have 36 keys.
+
 ### Documentation
 - Functional specification updated: scenario S4, settings and card contents,
   FR-4, FR-6, FR-8, the connection parameters and state table, translations
   (36 keys), known limitations 5 and 12 to 14, and the verification status.
-- README: new row in the change table, a note that the change is untested.
+- README: new row in the change table.
+- `CHANGELOG.md` added.
 
 ### Not changed (ideas)
 - Retrying a failed *first* connection is deliberately not automatic, because

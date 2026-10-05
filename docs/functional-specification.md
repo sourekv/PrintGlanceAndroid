@@ -1,6 +1,6 @@
 # PrintGlance – funkční specifikace
 
-Verze dokumentu: odpovídá aplikaci **1.1.0+6** a změnám po ní, které ještě nejsou vydané (stav `main` k 5. 10. 2026, viz [CHANGELOG](../CHANGELOG.md)).
+Verze dokumentu: odpovídá aplikaci **1.2.0+7** (stav `main` k 5. 10. 2026, viz [CHANGELOG](../CHANGELOG.md)).
 
 Dokument popisuje, co aplikace dělá a jak se chová podle zdrojového kódu. Není to popis ověřeného chování: co bylo vyzkoušeno na reálném zařízení, je shrnuto v kapitole [Stav ověření](#12-stav-ověření). Klíče, názvy polí a hodnoty uvedené níže odpovídají kódu v `lib/`.
 
@@ -321,8 +321,8 @@ Seznam vychází z kódu a nejde o vady, které by byly ověřeny na zařízení
 
 - Aplikace verze 1.1.0 byla sestavena a vyzkoušena autorem na tiskárně **Bambu Lab X1E** s telefonem s Androidem. Aplikace se připojila a funguje.
 - Pozorování autora: dřívější verze se po zmizení tiskárny (vypnutí, jiná síť) připojovala bez omezení a stav zůstal „Připojování…“. Tuto chybu popisují změny v CHANGELOGu.
-- Změny po verzi 1.1.0 (omezené opakování připojení, tlačítko **Zkusit znovu**, přesun sériového čísla do nastavení) **nebyly přeloženy ani vyzkoušeny**; je potřeba je sestavit a vyzkoušet na tiskárně (zejména vypnutí tiskárny, její opětovné zapnutí a stisk **Zkusit znovu**).
-- Jednotlivé funkce (automatické opětovné připojení po výpadku, zapomenutí tiskárny, přepínání vzhledu, chování validace, migrace starého kódu) nebyly samostatně a systematicky ověřeny.
+- Změny ve verzi 1.2.0 (omezené opakování připojení, tlačítko **Zkusit znovu**, přesun sériového čísla do nastavení) sestavil a vyzkoušel autor na tiskárně **Bambu Lab X1E** s telefonem s Androidem. Jednotlivé scénáře nejsou samostatně popsány.
+- Jednotlivé funkce (zapomenutí tiskárny, přepínání vzhledu, chování validace, migrace starého kódu) nebyly samostatně a systematicky ověřeny.
 - Jiné modely tiskárn nebyly vyzkoušeny.
 - Změny od verze 1.0.4 vznikly s pomocí Claude Code bez možnosti kód přeložit nebo spustit. Přehled změn je v [README](../README.md).
 
