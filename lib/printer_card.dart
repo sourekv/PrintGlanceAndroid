@@ -98,6 +98,29 @@ class PrinterCard extends StatelessWidget {
     }
   }
 
+  // The progress bar is drawn by hand: LinearProgressIndicator reports an
+  // infinite intrinsic width and would break the IntrinsicWidth of the card.
+  Widget _buildProgressBar() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(4),
+      child: SizedBox(
+        height: 8,
+        child: Stack(
+          children: [
+            const Positioned.fill(child: ColoredBox(color: Colors.grey)),
+            Positioned.fill(
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: progressValue.clamp(0.0, 1.0),
+                child: ColoredBox(color: _getStateColor(gcodeState)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -109,200 +132,175 @@ class PrinterCard extends StatelessWidget {
               : null,
           child: Padding(
             padding: const EdgeInsets.all(20.0),
-            child: Row(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Flexible: the text column takes the width left of the ring, so
-                // a long value can wrap but never pushes the ring out.
-                Flexible(
-                  child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                // Indikátor MQTT připojení
+                Row(
                   children: [
-                    // Indikátor MQTT připojení
-                    Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: _getMqttStatusColor(),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          _getMqttStatusText(context),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: _getMqttStatusColor(),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Název tiskárny
-                    Row(
-                      children: [
-                        Text(
-                          '${AppLocalizations.of(context, 'label_printer_name')}: ',
-                          style: const TextStyle(fontSize: 16, color: Colors.grey),
-                        ),
-                        Text(
-                          printerName,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                    
-                    // Úloha / Soubor
-                    if (isPrinting && taskName != '-') ...[
-                      const SizedBox(height: 8),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${AppLocalizations.of(context, 'label_subtask_name')}: ',
-                            style: const TextStyle(fontSize: 14, color: Colors.grey),
-                          ),
-                          // A long job name wraps to at most two lines (then
-                          // ends with "...") instead of pushing the progress
-                          // ring out of the card.
-                          Flexible(
-                            child: Text(
-                              taskName,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                        ],
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: _getMqttStatusColor(),
+                        shape: BoxShape.circle,
                       ),
-                    ],
-
-                    // Zbývající čas tisku
-                    if (isPrinting && remainingMinutes > 0) ...[
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          const Icon(Icons.timer_outlined, size: 16, color: Colors.grey),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${AppLocalizations.of(context, 'label_remaining_time')}: ',
-                            style: const TextStyle(fontSize: 14, color: Colors.grey),
-                          ),
-                          Text(
-                            _formatRemainingTime(context, remainingMinutes),
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                          ),
-                        ],
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      _getMqttStatusText(context),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: _getMqttStatusColor(),
+                        fontWeight: FontWeight.w500,
                       ),
-                    ],
-
-                    // Teplota trysky
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        const Icon(Icons.local_fire_department, size: 16, color: Colors.orangeAccent),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${AppLocalizations.of(context, 'label_nozzle_temp')}: ',
-                          style: const TextStyle(fontSize: 14, color: Colors.grey),
-                        ),
-                        Text(
-                          hasData ? '${nozzleTemp.round()}°C' : '-',
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                        ),
-                        if (hasData && nozzleTargetTemp > 0)
-                          Text(
-                            ' / ${nozzleTargetTemp.round()}°C',
-                            style: const TextStyle(fontSize: 14, color: Colors.grey),
-                          ),
-                      ],
                     ),
-
-                    // Teplota podložky
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(Icons.grid_on, size: 16, color: Colors.blueAccent),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${AppLocalizations.of(context, 'label_bed_temp')}: ',
-                          style: const TextStyle(fontSize: 14, color: Colors.grey),
-                        ),
-                        Text(
-                          hasData ? '${bedTemp.round()}°C' : '-',
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                        ),
-                        if (hasData && bedTargetTemp > 0)
-                          Text(
-                            ' / ${bedTargetTemp.round()}°C',
-                            style: const TextStyle(fontSize: 14, color: Colors.grey),
-                          ),
-                      ],
-                    ),
-
-                    // Stav tiskárny
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Text(
-                          '${AppLocalizations.of(context, 'label_printer_status')}: ',
-                          style: const TextStyle(fontSize: 16, color: Colors.grey),
-                        ),
-                        Text(
-                          AppLocalizations.of(context, 'state_${gcodeState.toLowerCase()}'),
-                          style: TextStyle(
-                            fontSize: 16, 
-                            fontWeight: FontWeight.bold, 
-                            color: _getStateColor(gcodeState),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    // Ruční opakování po vyčerpání automatických pokusů
-                    if (mqttStatus == MqttConnectionStateStatus.error && onRetry != null) ...[
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: onRetry,
-                        icon: const Icon(Icons.refresh, size: 18),
-                        label: Text(AppLocalizations.of(context, 'btn_retry')),
-                      ),
-                    ],
                   ],
+                ),
+                const SizedBox(height: 8),
+
+                // Název tiskárny
+                Row(
+                  children: [
+                    Text(
+                      '${AppLocalizations.of(context, 'label_printer_name')}: ',
+                      style: const TextStyle(fontSize: 16, color: Colors.grey),
+                    ),
+                    Text(
+                      printerName,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+                
+                // Úloha / Soubor
+                if (isPrinting && taskName != '-') ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${AppLocalizations.of(context, 'label_subtask_name')}: ',
+                        style: const TextStyle(fontSize: 14, color: Colors.grey),
+                      ),
+                      // A long job name wraps to at most two lines (then
+                      // ends with "...") instead of widening the card.
+                      Flexible(
+                        child: Text(
+                          taskName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                    ],
                   ),
+                ],
+
+                // Teplota trysky
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(Icons.local_fire_department, size: 16, color: Colors.orangeAccent),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${AppLocalizations.of(context, 'label_nozzle_temp')}: ',
+                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+                    ),
+                    Text(
+                      hasData ? '${nozzleTemp.round()}°C' : '-',
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
+                    if (hasData && nozzleTargetTemp > 0)
+                      Text(
+                        ' / ${nozzleTargetTemp.round()}°C',
+                        style: const TextStyle(fontSize: 14, color: Colors.grey),
+                      ),
+                  ],
                 ),
 
-                // Kruhový graf s procenty
-                if (isPrinting) ...[
-                  const SizedBox(width: 24), 
-                  Stack(
-                    alignment: Alignment.center, 
-                    children: [
-                      SizedBox(
-                        width: 55, 
-                        height: 55,
-                        child: CircularProgressIndicator(
-                          value: progressValue,
-                          backgroundColor: Colors.grey,
-                          color: _getStateColor(gcodeState), 
-                          strokeWidth: 5,
-                        ),
+                // Teplota podložky
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    const Icon(Icons.grid_on, size: 16, color: Colors.blueAccent),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${AppLocalizations.of(context, 'label_bed_temp')}: ',
+                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+                    ),
+                    Text(
+                      hasData ? '${bedTemp.round()}°C' : '-',
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
+                    if (hasData && bedTargetTemp > 0)
+                      Text(
+                        ' / ${bedTargetTemp.round()}°C',
+                        style: const TextStyle(fontSize: 14, color: Colors.grey),
                       ),
+                  ],
+                ),
+
+                // Stav tiskárny
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Text(
+                      '${AppLocalizations.of(context, 'label_printer_status')}: ',
+                      style: const TextStyle(fontSize: 16, color: Colors.grey),
+                    ),
+                    Text(
+                      AppLocalizations.of(context, 'state_${gcodeState.toLowerCase()}'),
+                      style: TextStyle(
+                        fontSize: 16, 
+                        fontWeight: FontWeight.bold, 
+                        color: _getStateColor(gcodeState),
+                      ),
+                    ),
+                  ],
+                ),
+
+                // Průběh tisku: pruh přes celou šířku karty, pod ním procenta a
+                // zbývající čas.
+                if (isPrinting) ...[
+                  const SizedBox(height: 12),
+                  Row(children: [Expanded(child: _buildProgressBar())]),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
                       Text(
                         '$percentText%',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: _getStateColor(gcodeState), 
+                          color: _getStateColor(gcodeState),
                         ),
                       ),
+                      if (remainingMinutes > 0) ...[
+                        const Text(' · ', style: TextStyle(fontSize: 14, color: Colors.grey)),
+                        const Icon(Icons.timer_outlined, size: 16, color: Colors.grey),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${AppLocalizations.of(context, 'label_remaining_time')}: ',
+                          style: const TextStyle(fontSize: 14, color: Colors.grey),
+                        ),
+                        Text(
+                          _formatRemainingTime(context, remainingMinutes),
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                        ),
+                      ],
                     ],
+                  ),
+                ],
+
+                // Ruční opakování po vyčerpání automatických pokusů
+                if (mqttStatus == MqttConnectionStateStatus.error && onRetry != null) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: onRetry,
+                    icon: const Icon(Icons.refresh, size: 18),
+                    label: Text(AppLocalizations.of(context, 'btn_retry')),
                   ),
                 ],
               ],

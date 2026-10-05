@@ -3,6 +3,19 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+The assistant could not compile or run the code; not yet tried on a device.
+
+### Changed
+- **Linear progress bar instead of the progress ring.** While printing, the
+  card shows a bar over its full width at the bottom, with the percentage and
+  the remaining time under it (for example `42% · Remaining: 2 h 15 m`). The
+  separate "Remaining" row above the temperatures and the circular indicator on
+  the right are gone, so the text uses the whole width of the card. The bar is
+  drawn by hand because `LinearProgressIndicator` does not work inside the
+  card's `IntrinsicWidth`.
+
 ## 1.2.5
 
 Release `v1.2.5` (build `1.2.5+12`), 5 October 2026. The assistant could not

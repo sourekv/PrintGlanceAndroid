@@ -98,19 +98,18 @@ The settings are visible on the first start. They are hidden when the printer's 
 
 ### 4.3 Printer card
 
-It is shown whenever the settings are hidden (also without a connection). From left to right it contains the text data and, on the right, a circular progress indicator.
+It is shown whenever the settings are hidden (also without a connection). It is a single column with the text data; while printing, a progress bar over the full width of the card is added at the bottom.
 
 | Item | Shown when | Content |
 |------|------------|---------|
 | Connection status | always | a coloured dot and text: Connecting... (orange), Connected (green), Disconnected (grey), Connection error (red) |
 | Printer Name | always | the entered name, otherwise `-` |
-| Task | printing and the job name is known | `subtask_name` from the printer; a long name wraps to at most two lines and then ends with `...`, so it never pushes the circular indicator out of the card |
-| Remaining | printing and more than 0 minutes remain | e.g. `2 h 15 m`, or `45 m` |
+| Task | printing and the job name is known | `subtask_name` from the printer; a long name wraps to at most two lines and then ends with `...`, so it never widens the card beyond the screen |
 | Nozzle | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Bed | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Status | always | the localized printer state, coloured by state (see [chapter 8](#8-printer-states)) |
 | Try again | the connection status is "Connection error" | a button that starts the connection again with the entered details (including the input check, see FR-2) |
-| Circular indicator | printing | the progress and the percentage in the middle, colour by state |
+| Progress bar | printing | a bar over the full width of the card, filled according to the progress, colour by state; under it the percentage and, if more than 0 minutes remain, the remaining time after a dot, e.g. `42% · Remaining: 2 h 15 m` (`45 m` in English when less than an hour, `45 min` in Czech) |
 
 Temperatures are rounded to whole numbers. Units of the remaining time: `h` and `min` (Czech), `h` and `m` (English).
 
@@ -276,7 +275,7 @@ The state is shown as `state_<value in lower case>` from the localization dictio
 
 `UNKNOWN` is not a value sent by the printer. It is the app's own value used until the printer has reported a state, and again after the received data has been cleared (for example after the automatic attempts are used up). A real `IDLE` reported by the printer is shown as "Idle".
 
-The **Task** row, the **Remaining** row and the circular indicator are shown only when `isPrinting` is true, that is in the states `RUNNING` and `PREPARE`.
+The **Task** row and the progress bar with the percentage and the remaining time are shown only when `isPrinting` is true, that is in the states `RUNNING` and `PREPARE`.
 
 ## 9. Localization
 
