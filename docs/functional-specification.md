@@ -26,6 +26,8 @@ Dokument popisuje, co aplikace dělá a jak se chová podle zdrojového kódu. N
 
 PrintGlance je mobilní aplikace, která umožní **rychle se podívat na stav tisku** na 3D tiskárně Bambu Lab. Název lze číst jako „rychlý pohled“ (angl. *glance*) na průběh tisku. Aplikace je přepis původní macOS aplikace [talic/PrintGlance](https://github.com/talic/PrintGlance).
 
+PrintGlance je **nezávislý, neoficiální projekt**. Není to oficiální aplikace Bambu Lab a není s touto firmou nijak spojena, ani ji firma neschvaluje či nesponzoruje. Název „Bambu Lab“ a související názvy se používají jen k popisu toho, s jakými tiskárnami aplikace pracuje, a patří jejich vlastníkům. Upozornění platí pro všechny platformy.
+
 **Co aplikace dělá**
 
 - připojí se k jedné tiskárně Bambu Lab v místní síti (LAN) a zobrazuje její stav v reálném čase,

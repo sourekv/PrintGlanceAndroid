@@ -8,6 +8,9 @@ A lightweight, modern application built with Flutter to monitor the live printin
 - **Full Localization:** Native support for both English and Czech, neatly separated into localized dictionaries (`lib/l10n/`).
 - **Visual Progress Bar:** A smooth, graphical progress indicator that fills up dynamically as your print job progresses.
 
+## Disclaimer
+PrintGlance is an independent, unofficial project. It is **not** an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. "Bambu Lab" and related names are used only to describe which printers the app works with and belong to their respective owners.
+
 ## Documentation
 - [Functional specification](docs/functional-specification.md) (in Czech): what the app does, screens, communication with the printer, data model, known limitations and verification status.
 

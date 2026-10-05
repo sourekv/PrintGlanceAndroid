@@ -3,6 +3,12 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+### Documentation
+- Added a disclaimer to the README and the specification: PrintGlance is an
+  independent, unofficial project, not affiliated with Bambu Lab.
+
 ## 1.2.0
 
 Release `v1.2.0` (build `1.2.0+7`), 5 October 2026. The assistant could not
