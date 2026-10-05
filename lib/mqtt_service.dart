@@ -74,6 +74,21 @@ class MqttService {
   final String _clientId =
       'printglance_${Random().nextInt(1 << 32).toRadixString(16)}';
 
+  // After an unexpected disconnect the app retries a limited number of times
+  // with growing pauses (about a minute in total), then gives up and reports
+  // an error. The user can retry manually.
+  static const List<Duration> _reconnectDelays = [
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+    Duration(seconds: 8),
+    Duration(seconds: 16),
+    Duration(seconds: 30),
+  ];
+  Timer? _reconnectTimer;
+  int _reconnectAttempts = 0;
+  String? _ip;
+  String? _accessCode;
+
   final StreamController<MqttConnectionStateStatus> _statusController =
       StreamController<MqttConnectionStateStatus>.broadcast();
   final StreamController<TelemetryData> _telemetryController =
@@ -121,6 +136,8 @@ class MqttService {
   void _teardownClient() {
     updateTimer?.cancel();
     updateTimer = null;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
     _messagesSubscription?.cancel();
     _messagesSubscription = null;
     final oldClient = client;
@@ -134,11 +151,33 @@ class MqttService {
     }
   }
 
+  /// Connects to the printer. [onError] is called when this first attempt
+  /// fails. Later connection losses are handled by automatic retries (see
+  /// [_reconnectDelays]) and reported only through the status stream.
   Future<void> connect({required String ip, required String accessCode, required Function onError}) async {
     if (ip.isEmpty || accessCode.isEmpty) return;
 
-    _teardownClient();
+    _ip = ip;
+    _accessCode = accessCode;
+    _reconnectAttempts = 0;
     _statusController.add(MqttConnectionStateStatus.connecting);
+
+    final result = await _openConnection();
+    if (result == false) {
+      _statusController.add(MqttConnectionStateStatus.error);
+      onError();
+    }
+  }
+
+  /// Opens one connection. Returns true on success, false when the attempt
+  /// failed, and null when it was superseded by a newer connect(), disconnect()
+  /// or dispose() meanwhile (the caller must then do nothing).
+  Future<bool?> _openConnection() async {
+    final ip = _ip;
+    final accessCode = _accessCode;
+    if (ip == null || accessCode == null) return null;
+
+    _teardownClient();
 
     final newClient = MqttServerClient.withPort(ip, _clientId, 8883);
     client = newClient;
@@ -146,28 +185,23 @@ class MqttService {
     newClient.keepAlivePeriod = 20;
     newClient.connectTimeoutPeriod = 5000;
 
-    // Reconnect by itself after the connection drops (printer rebooted, Wi-Fi
-    // hiccup, phone woke up from sleep). Subscriptions are restored by the
-    // library; we only mirror the state and ask for fresh data.
-    newClient.autoReconnect = true;
-    newClient.onAutoReconnect = () {
-      _statusController.add(MqttConnectionStateStatus.connecting);
-    };
-    newClient.onAutoReconnected = () {
-      _statusController.add(MqttConnectionStateStatus.connected);
-      requestImmediateUpdate();
-    };
-
     // Bambu printers use a self-signed certificate on the local network.
     newClient.secure = true;
     newClient.onBadCertificate = (dynamic certificate) => true;
+
+    // Set once connect() has succeeded; a disconnect during the connecting
+    // phase is reported by the thrown exception instead.
+    bool established = false;
 
     newClient.onConnected = () {
       _statusController.add(MqttConnectionStateStatus.connected);
     };
 
+    // The connection dropped by itself (printer switched off, Wi-Fi gone, ...).
     newClient.onDisconnected = () {
-      _statusController.add(MqttConnectionStateStatus.disconnected);
+      if (!established || !identical(client, newClient)) return;
+      _teardownClient();
+      _scheduleReconnect();
     };
 
     final connMessage = MqttConnectMessage()
@@ -179,8 +213,8 @@ class MqttService {
     try {
       await newClient.connect();
 
-      // connect() was superseded by a newer connect() or dispose() meanwhile.
-      if (!identical(client, newClient)) return;
+      if (!identical(client, newClient)) return null;
+      established = true;
 
       _messagesSubscription = newClient.updates!.listen((messages) {
         for (final message in messages) {
@@ -200,12 +234,33 @@ class MqttService {
         requestImmediateUpdate();
         startUpdateTimer();
       });
+      return true;
     } catch (e) {
-      if (!identical(client, newClient)) return;
-      _statusController.add(MqttConnectionStateStatus.error);
+      if (!identical(client, newClient)) return null;
       _teardownClient();
-      onError();
+      return false;
     }
+  }
+
+  /// Plans the next reconnect attempt, or gives up when the attempts are used
+  /// up: the stale data is dropped and the status becomes [error].
+  void _scheduleReconnect() {
+    if (_reconnectAttempts >= _reconnectDelays.length) {
+      _telemetry = TelemetryData();
+      _telemetryController.add(_telemetry);
+      _statusController.add(MqttConnectionStateStatus.error);
+      return;
+    }
+
+    _statusController.add(MqttConnectionStateStatus.connecting);
+    final delay = _reconnectDelays[_reconnectAttempts];
+    _reconnectAttempts++;
+
+    _reconnectTimer?.cancel();
+    _reconnectTimer = Timer(delay, () async {
+      final result = await _openConnection();
+      if (result == false) _scheduleReconnect();
+    });
   }
 
   void _handleMessage(String topic, String payload) {
@@ -219,6 +274,8 @@ class MqttService {
     if (data is! Map<String, dynamic>) return;
     final printData = data['print'];
     if (printData is! Map<String, dynamic>) return;
+
+    _reconnectAttempts = 0; // a working connection, start counting afresh
 
     double nozzleTemp = _asDouble(printData['nozzle_temper']) ?? _telemetry.nozzleTemp;
     double nozzleTargetTemp =

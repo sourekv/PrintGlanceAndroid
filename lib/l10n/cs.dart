@@ -5,6 +5,7 @@ const Map<String, String> csTranslations = {
   'code_label': 'Přístupový kód',
   'btn_connect': 'Uložit a připojit',
   'btn_forget': 'Zapomenout tiskárnu',
+  'btn_retry': 'Zkusit znovu',
   'btn_cancel': 'Zrušit',
   'forget_confirm': 'Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód?',
   'error_ip_invalid': 'Zadejte platnou IPv4 adresu, např. 192.168.1.50',

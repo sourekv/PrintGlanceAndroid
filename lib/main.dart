@@ -437,6 +437,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24), 
 
+              // Informational only: the serial number is learned from the
+              // printer's messages, so it is shown once the printer has answered.
+              if (_telemetry.serialNumber != null) ...[
+                InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context, 'label_serial_number'),
+                    border: const OutlineInputBorder(),
+                  ),
+                  child: SelectableText(_telemetry.serialNumber!),
+                ),
+                const SizedBox(height: 24),
+              ],
+
               InkWell(
                 onTap: () => _showLanguageDialog(context),
                 borderRadius: BorderRadius.circular(4.0),
@@ -488,7 +501,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
             PrinterCard(
               printerName: _printerName ?? '-',
-              serialNumber: _telemetry.serialNumber ?? '-',
               taskName: _telemetry.taskName ?? '-',
               gcodeState: _telemetry.rawGcodeState,
               isPrinting: _telemetry.isPrinting,
@@ -500,6 +512,7 @@ class _HomeScreenState extends State<HomeScreen> {
               bedTargetTemp: _telemetry.bedTargetTemp,
               remainingMinutes: _telemetry.remainingMinutes,
               mqttStatus: _mqttStatus,
+              onRetry: _connectToBambu,
             ),
           ],
         ),

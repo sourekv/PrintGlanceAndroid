@@ -4,7 +4,6 @@ import 'main.dart';
 
 class PrinterCard extends StatelessWidget {
   final String printerName;
-  final String serialNumber;
   final String taskName; 
   final String gcodeState;
   final bool isPrinting;
@@ -18,11 +17,11 @@ class PrinterCard extends StatelessWidget {
   final int remainingMinutes;
 
   final MqttConnectionStateStatus mqttStatus;
+  final VoidCallback? onRetry; // shown as a button while the status is an error
 
   const PrinterCard({
     super.key,
     required this.printerName,
-    required this.serialNumber,
     required this.taskName, 
     required this.gcodeState,
     required this.isPrinting,
@@ -34,6 +33,7 @@ class PrinterCard extends StatelessWidget {
     required this.bedTargetTemp,
     required this.remainingMinutes,
     required this.mqttStatus,
+    this.onRetry,
   });
 
   Color _getStateColor(String state) {
@@ -153,23 +153,6 @@ class PrinterCard extends StatelessWidget {
                       ],
                     ),
                     
-                    // Sériové číslo
-                    if (serialNumber != '-') ...[
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Text(
-                            '${AppLocalizations.of(context, 'label_serial_number')}: ',
-                            style: const TextStyle(fontSize: 14, color: Colors.grey),
-                          ),
-                          Text(
-                            serialNumber,
-                            style: const TextStyle(fontSize: 14, fontStyle: FontStyle.italic),
-                          ),
-                        ],
-                      ),
-                    ],
-
                     // Úloha / Soubor
                     if (isPrinting && taskName != '-') ...[
                       const SizedBox(height: 8),
@@ -269,6 +252,16 @@ class PrinterCard extends StatelessWidget {
                         ),
                       ],
                     ),
+
+                    // Ruční opakování po vyčerpání automatických pokusů
+                    if (mqttStatus == MqttConnectionStateStatus.error && onRetry != null) ...[
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: onRetry,
+                        icon: const Icon(Icons.refresh, size: 18),
+                        label: Text(AppLocalizations.of(context, 'btn_retry')),
+                      ),
+                    ],
                   ],
                 ),
                 

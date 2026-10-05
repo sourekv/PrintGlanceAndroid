@@ -5,6 +5,7 @@ const Map<String, String> enTranslations = {
   'code_label': 'Access Code',
   'btn_connect': 'Save and connect',
   'btn_forget': 'Forget printer',
+  'btn_retry': 'Try again',
   'btn_cancel': 'Cancel',
   'forget_confirm': 'Remove the saved printer and its access code from this device?',
   'error_ip_invalid': 'Enter a valid IPv4 address, e.g. 192.168.1.50',
