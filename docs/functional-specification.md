@@ -64,7 +64,7 @@ The project also contains a `windows/` folder from the original Flutter template
 | S2 | Later starts | The app loads the saved details and connects automatically. The form stays hidden. |
 | S3 | Watching a print | The user opens the app and sees the state, the percentage, the remaining time, the job name and the temperatures on the card. |
 | S4 | Connection loss | The connection is interrupted. The app tries to reconnect by itself five times (about a minute) and the connection status is "Connecting..." during that time. If this fails, the status changes to "Connection error", the data disappears from the card and the user can press **Try again**. |
-| S5 | Wrong details | The field is highlighted with an error message, or, after a failed connection, the form and a notice are shown. |
+| S5 | Wrong details | The field is highlighted with an error message. After a failed connection a notice is shown and the card shows "Connection error" with the **Try again** button; the settings form is not opened by the app. |
 | S6 | Changing the printer or the code | The user opens the settings (gear icon), changes the details and presses **Save and connect** again. |
 | S7 | Forgetting the printer | In the settings the user presses **Forget printer** and confirms. The details are deleted. |
 | S8 | Language and appearance | In the settings the user changes the language or the theme. The choice is saved. |
@@ -149,7 +149,7 @@ Temperatures are rounded to whole numbers. Units of the remaining time: `h` and 
 - The connection parameters are described in [chapter 6](#6-communication-with-the-printer).
 - On a new connection call the previous client, timer and message listener are stopped first, so that nothing from the old connection keeps running.
 - After a successful connection the settings form is hidden.
-- On a failed **first** connection (after start or after pressing **Save and connect**): the connection status is "Connection error", the settings form is shown and the message `error_connect_failed` appears at the bottom of the screen (see [chapter 9](#9-localization)). The app does not retry by itself in this case, because wrong details are the most common cause; the user can press **Try again** or correct the details.
+- On a failed **first** connection (after start or after pressing **Save and connect**): the connection status is "Connection error", the **Try again** button appears on the card and the message `error_connect_failed` appears at the bottom of the screen (see [chapter 9](#9-localization)). The app does not open the settings form: after **Save and connect** it is already open, and after the automatic connection at start it stays hidden (a printer with saved details is usually just switched off) and the user can open it with the gear icon. The app does not retry by itself in this case, because wrong details are the most common cause; the user can press **Try again** or correct the details.
 
 ### FR-5 Receiving and processing data
 

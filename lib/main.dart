@@ -291,10 +291,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ip: ip,
       accessCode: accessCode,
       onError: () {
+        // The settings form is not opened here: with details that were saved
+        // earlier the printer is usually just switched off. After "Save and
+        // connect" the form is already open.
         if (!mounted) return;
-        setState(() {
-          _showSettings = true;
-        });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(AppLocalizations.of(context, 'error_connect_failed')),

@@ -6,6 +6,10 @@ Commit hashes refer to the history on `main`.
 ## Unreleased
 
 ### Changed
+- **Failed connection no longer opens the settings.** When the first connection
+  fails (for example the printer is switched off at start), the app shows the
+  message and the "Connection error" card with "Try again" but does not open the
+  settings form any more. After "Save and connect" the form is open anyway.
 - **Unknown printer state.** Before the printer has reported a state, and after
   the data has been cleared, the card shows "Unknown" instead of "Idle". The
   initial state is `UNKNOWN`; a message without a usable `gcode_state` now keeps
