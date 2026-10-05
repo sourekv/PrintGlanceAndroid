@@ -166,6 +166,7 @@ class MqttService {
     _ip = ip;
     _accessCode = accessCode;
     _reconnectAttempts = 0;
+    _clearTelemetry(); // nothing from a previous connection or printer
     _statusController.add(MqttConnectionStateStatus.connecting);
 
     final result = await _openConnection();
@@ -207,6 +208,7 @@ class MqttService {
     newClient.onDisconnected = () {
       if (!established || !identical(client, newClient)) return;
       _teardownClient();
+      _clearTelemetry(keepSerial: true); // old values must not look current
       _scheduleReconnect();
     };
 
@@ -249,11 +251,10 @@ class MqttService {
   }
 
   /// Plans the next reconnect attempt, or gives up when the attempts are used
-  /// up: the stale data is dropped and the status becomes [error].
+  /// up: the status becomes [error].
   void _scheduleReconnect() {
     if (_reconnectAttempts >= _reconnectDelays.length) {
-      _telemetry = TelemetryData();
-      _telemetryController.add(_telemetry);
+      _clearTelemetry(keepSerial: true);
       _statusController.add(MqttConnectionStateStatus.error);
       return;
     }
@@ -341,6 +342,13 @@ class MqttService {
       hasData: true,
     );
 
+    _telemetryController.add(_telemetry);
+  }
+
+  /// Forgets everything received so far. The serial number can be kept (the
+  /// same printer is reconnected), because the data request topic needs it.
+  void _clearTelemetry({bool keepSerial = false}) {
+    _telemetry = TelemetryData(serialNumber: keepSerial ? _telemetry.serialNumber : null);
     _telemetryController.add(_telemetry);
   }
 

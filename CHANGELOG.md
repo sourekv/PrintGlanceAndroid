@@ -26,6 +26,11 @@ then "Idle". The other changes were not tried separately.
   not open the settings form any more. After "Save and connect" the form is open
   anyway.
 
+- **Data is cleared as soon as the connection is lost.** Before, the card kept
+  showing the last temperatures and state during "Connecting...", which looked
+  like current values. Now it shows "Unknown" and "-" at once. The serial number
+  is kept. Starting a connection clears the data too.
+
 ### Fixed
 - **Raw text `state_` after switching on the printer** (`c94eb68`). Right after
   being switched on, the printer sends an empty `gcode_state`. The app turned it

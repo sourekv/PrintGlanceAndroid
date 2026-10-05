@@ -63,7 +63,7 @@ The project also contains a `windows/` folder from the original Flutter template
 | S1 | First start | The user fills in the name (optional), the IP address and the access code of the printer and presses **Save and connect**. After a successful connection the form is hidden and the printer card is shown. |
 | S2 | Later starts | The app loads the saved details and connects automatically. The form stays hidden. |
 | S3 | Watching a print | The user opens the app and sees the state, the percentage, the remaining time, the job name and the temperatures on the card. |
-| S4 | Connection loss | The connection is interrupted. The app tries to reconnect by itself five times (about a minute) and the connection status is "Connecting..." during that time. If this fails, the status changes to "Connection error", the data disappears from the card and the user can press **Try again**. |
+| S4 | Connection loss | The connection is interrupted. The app tries to reconnect by itself five times (about a minute) and the connection status is "Connecting..." during that time. The data disappears from the card as soon as the connection is lost. If the attempts fail, the status changes to "Connection error" and the user can press **Try again**. |
 | S5 | Wrong details | The field is highlighted with an error message. After a failed connection a notice is shown and the card shows "Connection error" with the **Try again** button; the settings form is not opened by the app. |
 | S6 | Changing the printer or the code | The user opens the settings (gear icon), changes the details and presses **Save and connect** again. |
 | S7 | Forgetting the printer | In the settings the user presses **Forget printer** and confirms. The details are deleted. |
@@ -161,7 +161,7 @@ Temperatures are rounded to whole numbers. Units of the remaining time: `h` and 
 
 ### FR-6 Displaying the state
 
-The card (see [4.3](#43-printer-card)) is updated with every new message. When the connection is lost, **the last known values stay displayed during the automatic connection attempts (FR-8)** and only the connection indicator changes. When the attempts are used up, the received data is cleared and the card returns to its initial state (the printer name stays).
+The card (see [4.3](#43-printer-card)) is updated with every new message. When the connection is lost, **the received data is cleared at once**: the card shows the placeholders ("Unknown" for the state, `-` for the temperatures) while the status is "Connecting..." or "Connection error", so old values never look current. The printer name stays. The serial number is kept until a new connection is started by the user, because the data request topic needs it. Starting a connection (after start, **Save and connect**, **Try again**) clears the data as well.
 
 ### FR-7 Data updates
 
@@ -174,7 +174,7 @@ The card (see [4.3](#43-printer-card)) is updated with every new message. When t
 - They start when an **already established** connection is unexpectedly interrupted (printer switched off, Wi-Fi outage, phone put to sleep).
 - There are **5** attempts, with a pause before each of **2 s, 4 s, 8 s, 16 s and 30 s** (the pauses add up to 60 s; since one attempt takes at most 5 s, using up all the attempts takes at most about 85 s). The status is "Connecting..." between the attempts and during them.
 - A successful attempt: the status is "Connected", the topic subscription is restored and the app requests fresh data. The attempt counter is reset after the first message from the printer is received; merely establishing the connection does not reset it, so a connection that breaks again immediately cannot repeat the attempts forever.
-- Attempts used up: the status is "Connection error", the received data is cleared and the **Try again** button appears on the card. The app makes no further attempts by itself.
+- Attempts used up: the status is "Connection error" and the **Try again** button appears on the card (the data was already cleared when the connection was lost). The app makes no further attempts by itself.
 - On a disconnect caused by the app (forgetting the printer, a new connection) the app removes the client's handlers, stops the planned attempts and calls `disconnect()`, so nothing reconnects.
 
 ### FR-9 Forgetting the printer
@@ -253,10 +253,10 @@ Values: `disconnected` (default), `connecting`, `connected`, `error`.
 | connecting starts | `connecting` |
 | connection established | `connected` |
 | connection failed | `error` |
-| unexpected interruption of the connection (retries begin) | `connecting` |
+| unexpected interruption of the connection (retries begin) | `connecting` (and the telemetry is cleared, the serial number is kept) |
 | next automatic attempt | `connecting` |
 | automatic reconnection succeeded | `connected` |
-| automatic attempts used up | `error` (and the telemetry is cleared) |
+| automatic attempts used up | `error` |
 | disconnect caused by the user (forgetting the printer) | `disconnected` |
 
 ## 8. Printer states
@@ -314,7 +314,7 @@ The list is based on the code and does not describe defects verified on a device
 2. **IPv4 only.** Host names and IPv6 addresses do not pass validation.
 3. **Unverified certificate** (see [chapter 10](#10-non-functional-requirements-and-security)).
 4. **Unknown printer state.** For a `gcode_state` the dictionary does not know, the user sees a technical key instead of translated text.
-5. **Data during retries.** During the automatic attempts (about a minute) the card shows the last known values and tells them apart only by the "Connecting..." indicator.
+5. **No last known values while unreachable.** As soon as the connection is lost the card shows "Unknown" and `-`, so the last known progress or temperature is not available while the printer is unreachable.
 6. **An empty name does not clear the displayed name.** Saving an empty name clears the value in `shared_preferences`, but the name on the card stays until the next start. Only **Forget printer** clears it completely.
 7. **Serial number before the first message.** Until the printer sends its first message, the data request goes to the fallback topic `device/request`. On models that send data only after a request, the first values may therefore appear later.
 8. **Default language.** Without a saved choice the language is English, not the system language.
