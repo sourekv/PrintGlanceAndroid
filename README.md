@@ -60,6 +60,7 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 | `f7d216b` | **Temperatures:** "-" instead of "0°C" while no data has been received. Released in 1.2.2. |
 | `df8cad2` | **Failed connection:** the settings form is no longer opened; the card shows the error and "Try again". Released in 1.2.2. |
 | `c94eb68` | **Empty printer state:** an empty `gcode_state` (sent right after switching the printer on) no longer shows the raw text `state_`. Released in 1.2.2. |
+| `c50960b` | **Data cleared on connection loss:** the card shows "Unknown" and "-" as soon as the connection is lost instead of keeping old values while reconnecting. Released in 1.2.2. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
 ### Known notes and ideas
