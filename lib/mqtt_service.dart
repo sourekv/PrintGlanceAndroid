@@ -310,9 +310,12 @@ class MqttService {
     final int? percent = _asInt(printData['mc_percent']);
     if (percent != null) {
       final gcodeState = printData['gcode_state'];
-      // A message without a usable gcode_state keeps the previous state.
-      final String stateUpper =
-          gcodeState is String ? gcodeState.toUpperCase() : rawGcodeState;
+      // A message without a usable gcode_state (missing, not text or empty,
+      // as sent by some printers right after switching on) keeps the previous
+      // state.
+      final String stateUpper = (gcodeState is String && gcodeState.trim().isNotEmpty)
+          ? gcodeState.trim().toUpperCase()
+          : rawGcodeState;
 
       progressValue = percent / 100.0;
       isPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");

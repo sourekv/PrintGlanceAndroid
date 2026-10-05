@@ -238,7 +238,7 @@ Until the serial number is known (before the first received message), the reques
 | `bedTargetTemp` | `bed_target_temper` | number | 0 | target bed temperature |
 | `remainingMinutes` | `mc_remaining_time` | integer | 0 | understood as minutes; an invalid value is set to 0 |
 | `progressValue` | `mc_percent` | 0.0 to 1.0 | 0.0 | percent / 100; updated only in messages that contain `mc_percent` |
-| `rawGcodeState` | `gcode_state` | text, upper case | `UNKNOWN` | updated together with `mc_percent`; if the message has no `gcode_state` or it is not text, the previous value is kept |
+| `rawGcodeState` | `gcode_state` | text, upper case | `UNKNOWN` | updated together with `mc_percent`; if the message has no `gcode_state`, or it is not text or is empty, the previous value is kept |
 | `isPrinting` | derived from `gcode_state` | yes/no | no | yes only for `RUNNING` and `PREPARE` |
 | `taskName` | `subtask_name` | text | none | updated together with `mc_percent` |
 | `serialNumber` | message topic | text | none | from every received message |
