@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.4+11** (state of `main` as of 5 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
+Document version: matches app version **1.2.5+12** (state of `main` as of 5 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
@@ -335,6 +335,7 @@ The list is based on the code and does not describe defects verified on a device
 - Version 1.2.2 (state "Unknown", "-" for temperatures, no settings form after a failed connection, empty `gcode_state`) was built by the author and tried on a **Bambu Lab X1E** printer with an Android phone: the settings form is no longer opened after a failed connection, and after the printer is switched on the card shows "Unknown" and then "Idle". The other changes were not tried separately. The change that reads the state, progress and task name independently (section 7.1) was added afterwards and was tried by the author on the same printer as well: the state appears together with the temperatures, and the progress ring and task name of a print are shown correctly.
 - Version 1.2.3 (the label of the task name, "Úloha" / "Task") was built by the author, who confirmed that the translation is correct.
 - Version 1.2.4 (settings and printer card on separate views, **Save** and **Forget printer** at the end of the settings, the settings hidden as soon as **Save** is pressed) was built by the author and tried on a **Bambu Lab X1E** printer with an Android phone; the author confirmed that it works. The individual scenarios are not described separately.
+- Version 1.2.5 (a long job name wraps to two lines instead of pushing the circular indicator out of the card) was built by the author, and the app works. The wrapping of a long job name itself has not been tried on a printer.
 - The individual functions (forgetting the printer, switching the theme, the behaviour of validation, migration of the old code) were not verified separately and systematically.
 - Other printer models have not been tried.
 - The changes since version 1.0.4 were made with the help of Claude Code, without the possibility of compiling or running the code. The overview of changes is in the [README](../README.md).
