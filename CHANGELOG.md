@@ -3,12 +3,15 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.4
 
-The assistant could not compile or run the code; not yet tried on a device.
+Release `v1.2.4` (build `1.2.4+11`), 5 October 2026. The assistant could not
+compile or run the code. The author built the APK and tried it on a Bambu Lab
+X1E with an Android phone and confirmed that it works; the individual
+scenarios are not described separately.
 
 ### Changed
-- **Settings and printer card are separate.** The status card is no longer
+- **Settings and printer card are separate** (`6949a9f`). The status card is no longer
   shown below the settings: while the settings are open only the settings are
   visible, and when they are hidden only the card is visible (the gear icon
   toggles between them).
