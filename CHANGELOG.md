@@ -37,10 +37,18 @@ then "Idle". The other changes were not tried separately.
   into the unknown key `state_` and showed it until the first real state
   arrived. An empty state is now treated like a missing one.
 
+- **State, progress and task name are read independently.** Before, they were
+  updated only from messages that contained `mc_percent`, while the
+  temperatures were read from every message, so the temperatures could appear
+  before the state. Now the state comes from any message with a `gcode_state`,
+  the progress from any message with `mc_percent` and the task name from any
+  message with `subtask_name`; "is printing" is derived from the current state.
+  Not yet verified on a printer.
+
 ### Known issues
-- After the printer is switched on, its state can take a moment to appear (the
-  card shows "Unknown" first). The cause is not determined: it may be the
-  printer itself or the 10 s interval of the data requests. Not changed.
+- After the printer is switched on, its state can still take a moment to
+  appear if the printer itself or the 10 s interval of the data requests is the
+  cause; see the change above, which targets the more likely cause.
 
 ### Documentation
 - The texts of the GitHub releases are kept in `release-notes/`, one file per

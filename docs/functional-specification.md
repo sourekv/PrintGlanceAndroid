@@ -237,10 +237,10 @@ Until the serial number is known (before the first received message), the reques
 | `bedTemp` | `bed_temper` | number | 0 | bed temperature, °C |
 | `bedTargetTemp` | `bed_target_temper` | number | 0 | target bed temperature |
 | `remainingMinutes` | `mc_remaining_time` | integer | 0 | understood as minutes; an invalid value is set to 0 |
-| `progressValue` | `mc_percent` | 0.0 to 1.0 | 0.0 | percent / 100; updated only in messages that contain `mc_percent` |
-| `rawGcodeState` | `gcode_state` | text, upper case | `UNKNOWN` | updated together with `mc_percent`; if the message has no `gcode_state`, or it is not text or is empty, the previous value is kept |
-| `isPrinting` | derived from `gcode_state` | yes/no | no | yes only for `RUNNING` and `PREPARE` |
-| `taskName` | `subtask_name` | text | none | updated together with `mc_percent` |
+| `progressValue` | `mc_percent` | 0.0 to 1.0 | 0.0 | percent / 100; updated by any message that contains `mc_percent` |
+| `rawGcodeState` | `gcode_state` | text, upper case | `UNKNOWN` | updated by any message that contains a non-empty `gcode_state`; if the message has no `gcode_state`, or it is not text or is empty, the previous value is kept |
+| `isPrinting` | derived from `rawGcodeState` | yes/no | no | yes only for `RUNNING` and `PREPARE`; recomputed from the current state on every message |
+| `taskName` | `subtask_name` | text | none | updated by any message that contains `subtask_name` as text |
 | `serialNumber` | message topic | text | none | from every received message |
 | `hasData` | derived | yes/no | no | becomes yes after the first processed message with a `print` object; no again when the data is cleared. While it is no, the card shows `-` for the temperatures |
 
@@ -324,7 +324,7 @@ The list is based on the code and does not describe defects verified on a device
 12. **One error message.** "Connection error" does not distinguish the cause (wrong code, printer off, another network).
 13. **Connected without data.** When the connection is established but the printer sends no message, the app does not report it in any way and the card stays empty.
 14. **Manual retry after the attempts are used up.** After a minute of failed attempts the app no longer reconnects by itself until the user presses **Try again** (or starts the app again).
-15. **Delayed state after switching on the printer.** The author observed that after the printer is switched on its state appears with a delay (the card shows "Unknown" first, then "Idle"). The cause is not determined: it may be the printer or the 10 s interval of the data requests (FR-7).
+15. **Delayed state after switching on the printer.** The author observed that after the printer is switched on its state appears with a delay (the card shows "Unknown" first, then "Idle"). The likely cause was that the state was only read from messages containing `mc_percent`, while temperatures were read from every message; since 1.2.2 each field is read from whichever message carries it (section 7.1). Whether this removed the delay has not been verified on a printer; the printer itself or the 10 s interval of the data requests (FR-7) may still contribute.
 
 ## 12. Verification status
 

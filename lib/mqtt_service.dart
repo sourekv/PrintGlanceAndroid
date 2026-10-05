@@ -308,24 +308,25 @@ class MqttService {
       serialNumber = topicParts[1];
     }
 
+    // The printer often sends partial reports, so every field is taken on its
+    // own from whichever message carries it.
+
+    // A message without a usable gcode_state (missing, not text or empty, as
+    // sent by some printers right after switching on) keeps the previous state.
+    final gcodeState = printData['gcode_state'];
+    if (gcodeState is String && gcodeState.trim().isNotEmpty) {
+      rawGcodeState = gcodeState.trim().toUpperCase();
+    }
+    isPrinting = (rawGcodeState == "RUNNING" || rawGcodeState == "PREPARE");
+
     final int? percent = _asInt(printData['mc_percent']);
     if (percent != null) {
-      final gcodeState = printData['gcode_state'];
-      // A message without a usable gcode_state (missing, not text or empty,
-      // as sent by some printers right after switching on) keeps the previous
-      // state.
-      final String stateUpper = (gcodeState is String && gcodeState.trim().isNotEmpty)
-          ? gcodeState.trim().toUpperCase()
-          : rawGcodeState;
-
       progressValue = percent / 100.0;
-      isPrinting = (stateUpper == "RUNNING" || stateUpper == "PREPARE");
-      rawGcodeState = stateUpper;
+    }
 
-      final subtaskName = printData['subtask_name'];
-      if (subtaskName is String) {
-        taskName = subtaskName;
-      }
+    final subtaskName = printData['subtask_name'];
+    if (subtaskName is String) {
+      taskName = subtaskName;
     }
 
     _telemetry = _telemetry.copyWith(
