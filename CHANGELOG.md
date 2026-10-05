@@ -3,12 +3,15 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.6
 
-The assistant could not compile or run the code; not yet tried on a device.
+Release `v1.2.6` (build `1.2.6+13`), 5 October 2026. The assistant could not
+compile or run the code. The author built the APK and confirmed that the card
+looks good; the individual scenarios, such as a very long job name, are not
+described separately.
 
 ### Changed
-- **Linear progress bar instead of the progress ring.** While printing, the
+- **Linear progress bar instead of the progress ring** (`18c93c8`). While printing, the
   card shows a bar over its full width at the bottom, with the percentage and
   the remaining time under it (for example `42% · Remaining: 2 h 15 m`). The
   separate "Remaining" row above the temperatures and the circular indicator on

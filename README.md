@@ -65,6 +65,7 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 | `0791f3b` | **Task label:** "Tiskne se" / "Printing task" replaced by "Úloha" / "Task" (same meaning in both languages). Released in 1.2.3. |
 | `6949a9f` | **Separate settings and card:** the status card is no longer shown below the settings; **Save** (formerly "Save and connect") and **Forget printer** are the last controls of the settings, and the settings are hidden as soon as **Save** is pressed. Released in 1.2.4. |
 | `5d97618` | **Long job name:** the name wraps to at most two lines instead of pushing the progress ring out of the card. Released in 1.2.5. |
+| `18c93c8` | **Linear progress bar:** while printing, the card shows a bar over its full width at the bottom with the percentage and the remaining time under it, instead of the progress ring. Released in 1.2.6. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
 ### Known notes and ideas
