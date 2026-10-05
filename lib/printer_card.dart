@@ -113,7 +113,10 @@ class PrinterCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Column(
+                // Flexible: the text column takes the width left of the ring, so
+                // a long value can wrap but never pushes the ring out.
+                Flexible(
+                  child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -165,9 +168,16 @@ class PrinterCard extends StatelessWidget {
                             '${AppLocalizations.of(context, 'label_subtask_name')}: ',
                             style: const TextStyle(fontSize: 14, color: Colors.grey),
                           ),
-                          Text(
-                            taskName, 
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                          // A long job name wraps to at most two lines (then
+                          // ends with "...") instead of pushing the progress
+                          // ring out of the card.
+                          Flexible(
+                            child: Text(
+                              taskName,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                            ),
                           ),
                         ],
                       ),
@@ -265,8 +275,9 @@ class PrinterCard extends StatelessWidget {
                       ),
                     ],
                   ],
+                  ),
                 ),
-                
+
                 // Kruhový graf s procenty
                 if (isPrinting) ...[
                   const SizedBox(width: 24), 

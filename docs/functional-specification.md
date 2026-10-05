@@ -104,7 +104,7 @@ It is shown whenever the settings are hidden (also without a connection). From l
 |------|------------|---------|
 | Connection status | always | a coloured dot and text: Connecting... (orange), Connected (green), Disconnected (grey), Connection error (red) |
 | Printer Name | always | the entered name, otherwise `-` |
-| Task | printing and the job name is known | `subtask_name` from the printer |
+| Task | printing and the job name is known | `subtask_name` from the printer; a long name wraps to at most two lines and then ends with `...`, so it never pushes the circular indicator out of the card |
 | Remaining | printing and more than 0 minutes remain | e.g. `2 h 15 m`, or `45 m` |
 | Nozzle | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Bed | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |

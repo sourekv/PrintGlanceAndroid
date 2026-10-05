@@ -3,6 +3,15 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+The assistant could not compile or run the code; not yet tried on a device.
+
+### Fixed
+- **Long job name no longer pushes the progress ring out of the card.** The
+  name wraps to at most two lines and then ends with "..."; the text column of
+  the card takes only the width left of the ring.
+
 ## 1.2.4
 
 Release `v1.2.4` (build `1.2.4+11`), 5 October 2026. The assistant could not
