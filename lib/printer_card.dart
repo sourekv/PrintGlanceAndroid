@@ -15,6 +15,7 @@ class PrinterCard extends StatelessWidget {
   final double bedTemp;
   final double bedTargetTemp;
   final int remainingMinutes;
+  final bool hasData; // false: no data received yet, temperatures are shown as "-"
 
   final MqttConnectionStateStatus mqttStatus;
   final VoidCallback? onRetry; // shown as a button while the status is an error
@@ -32,6 +33,7 @@ class PrinterCard extends StatelessWidget {
     required this.bedTemp,
     required this.bedTargetTemp,
     required this.remainingMinutes,
+    required this.hasData,
     required this.mqttStatus,
     this.onRetry,
   });
@@ -201,10 +203,10 @@ class PrinterCard extends StatelessWidget {
                           style: const TextStyle(fontSize: 14, color: Colors.grey),
                         ),
                         Text(
-                          '${nozzleTemp.round()}°C',
+                          hasData ? '${nozzleTemp.round()}°C' : '-',
                           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                         ),
-                        if (nozzleTargetTemp > 0)
+                        if (hasData && nozzleTargetTemp > 0)
                           Text(
                             ' / ${nozzleTargetTemp.round()}°C',
                             style: const TextStyle(fontSize: 14, color: Colors.grey),
@@ -223,10 +225,10 @@ class PrinterCard extends StatelessWidget {
                           style: const TextStyle(fontSize: 14, color: Colors.grey),
                         ),
                         Text(
-                          '${bedTemp.round()}°C',
+                          hasData ? '${bedTemp.round()}°C' : '-',
                           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                         ),
-                        if (bedTargetTemp > 0)
+                        if (hasData && bedTargetTemp > 0)
                           Text(
                             ' / ${bedTargetTemp.round()}°C',
                             style: const TextStyle(fontSize: 14, color: Colors.grey),

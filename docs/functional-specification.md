@@ -106,8 +106,8 @@ It is always shown (even without a connection) below the form. From left to righ
 | Printer Name | always | the entered name, otherwise `-` |
 | Printing task | printing and the job name is known | `subtask_name` from the printer |
 | Remaining | printing and more than 0 minutes remain | e.g. `2 h 15 m`, or `45 m` |
-| Nozzle | always | the current temperature in °C, after a slash the target temperature if greater than 0 |
-| Bed | always | the current temperature in °C, after a slash the target temperature if greater than 0 |
+| Nozzle | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
+| Bed | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Status | always | the localized printer state, coloured by state (see [chapter 8](#8-printer-states)) |
 | Try again | the connection status is "Connection error" | a button that starts the connection again with the entered details (including the input check, see FR-2) |
 | Circular indicator | printing | the progress and the percentage in the middle, colour by state |
@@ -242,6 +242,7 @@ Until the serial number is known (before the first received message), the reques
 | `isPrinting` | derived from `gcode_state` | yes/no | no | yes only for `RUNNING` and `PREPARE` |
 | `taskName` | `subtask_name` | text | none | updated together with `mc_percent` |
 | `serialNumber` | message topic | text | none | from every received message |
+| `hasData` | derived | yes/no | no | becomes yes after the first processed message with a `print` object; no again when the data is cleared. While it is no, the card shows `-` for the temperatures |
 
 ### 7.2 Connection status
 

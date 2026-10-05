@@ -518,6 +518,7 @@ class _HomeScreenState extends State<HomeScreen> {
               bedTemp: _telemetry.bedTemp,
               bedTargetTemp: _telemetry.bedTargetTemp,
               remainingMinutes: _telemetry.remainingMinutes,
+              hasData: _telemetry.hasData,
               mqttStatus: _mqttStatus,
               onRetry: _connectToBambu,
             ),

@@ -11,6 +11,9 @@ Commit hashes refer to the history on `main`.
   initial state is `UNKNOWN`; a message without a usable `gcode_state` now keeps
   the previous state instead of switching to `IDLE`. New translation key
   `state_unknown` (cs/en); the dictionaries have 38 keys.
+- **No fake temperatures.** While no data has been received (before the first
+  message, and after the data was cleared) the card shows "-" for the nozzle
+  and bed temperature instead of "0°C".
 
 ### Documentation
 - The texts of the GitHub releases are kept in `release-notes/`, one file per

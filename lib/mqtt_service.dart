@@ -23,6 +23,9 @@ class TelemetryData {
   final double bedTargetTemp;
   final int remainingMinutes;
   final bool isPrinting;
+  // False until the first message from the printer has been processed (and
+  // again after the data was cleared); the card then shows "-" for temperatures.
+  final bool hasData;
 
   TelemetryData({
     this.rawGcodeState = "UNKNOWN", // until the printer reports a state
@@ -35,6 +38,7 @@ class TelemetryData {
     this.bedTargetTemp = 0.0,
     this.remainingMinutes = 0,
     this.isPrinting = false,
+    this.hasData = false,
   });
 
   TelemetryData copyWith({
@@ -48,6 +52,7 @@ class TelemetryData {
     double? bedTargetTemp,
     int? remainingMinutes,
     bool? isPrinting,
+    bool? hasData,
   }) {
     return TelemetryData(
       rawGcodeState: rawGcodeState ?? this.rawGcodeState,
@@ -60,6 +65,7 @@ class TelemetryData {
       bedTargetTemp: bedTargetTemp ?? this.bedTargetTemp,
       remainingMinutes: remainingMinutes ?? this.remainingMinutes,
       isPrinting: isPrinting ?? this.isPrinting,
+      hasData: hasData ?? this.hasData,
     );
   }
 }
@@ -329,6 +335,7 @@ class MqttService {
       rawGcodeState: rawGcodeState,
       serialNumber: serialNumber,
       taskName: taskName,
+      hasData: true,
     );
 
     _telemetryController.add(_telemetry);
