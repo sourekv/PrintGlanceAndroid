@@ -62,6 +62,7 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 | `c94eb68` | **Empty printer state:** an empty `gcode_state` (sent right after switching the printer on) no longer shows the raw text `state_`. Released in 1.2.2. |
 | `c50960b` | **Data cleared on connection loss:** the card shows "Unknown" and "-" as soon as the connection is lost instead of keeping old values while reconnecting. Released in 1.2.2. |
 | `f8ec2c3` | **Independent fields:** the printer state, progress and task name are read from whichever message carries them (not only from messages with `mc_percent`), so the state should appear together with the temperatures. Released in 1.2.2. |
+| `0791f3b` | **Task label:** "Tiskne se" / "Printing task" replaced by "Úloha" / "Task" (same meaning in both languages). Released in 1.2.3. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
 ### Known notes and ideas
