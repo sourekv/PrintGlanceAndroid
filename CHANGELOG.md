@@ -9,7 +9,8 @@ Release `v1.2.2` (build `1.2.2+9`), 5 October 2026. The assistant could not
 compile or run the code. The author built the APK and tried it on a Bambu Lab
 X1E with an Android phone: the settings form is no longer opened after a failed
 connection, and after the printer is switched on the card shows "Unknown" and
-then "Idle". The other changes were not tried separately.
+then "Idle". The other changes were not tried separately; the independent
+reading of state, progress and task name was added after that test.
 
 ### Changed
 - **Unknown printer state** (`9d5117c`). Before the printer has reported a
