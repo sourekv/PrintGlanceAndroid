@@ -3,30 +3,46 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.2
+
+Release `v1.2.2` (build `1.2.2+9`), 5 October 2026. The assistant could not
+compile or run the code. The author built the APK and tried it on a Bambu Lab
+X1E with an Android phone: the settings form is no longer opened after a failed
+connection, and after the printer is switched on the card shows "Unknown" and
+then "Idle". The other changes were not tried separately.
 
 ### Changed
-- **Failed connection no longer opens the settings.** When the first connection
-  fails (for example the printer is switched off at start), the app shows the
-  message and the "Connection error" card with "Try again" but does not open the
-  settings form any more. After "Save and connect" the form is open anyway.
-- **Unknown printer state.** Before the printer has reported a state, and after
-  the data has been cleared, the card shows "Unknown" instead of "Idle". The
-  initial state is `UNKNOWN`; a message without a usable `gcode_state` now keeps
-  the previous state instead of switching to `IDLE`. An empty `gcode_state`, which
-  the author's printer sends right after being switched on, is treated the same
-  way; before, the card showed the raw text `state_` for a moment. New translation key
-  `state_unknown` (cs/en); the dictionaries have 38 keys.
-- **No fake temperatures.** While no data has been received (before the first
-  message, and after the data was cleared) the card shows "-" for the nozzle
-  and bed temperature instead of "0°C".
+- **Unknown printer state** (`9d5117c`). Before the printer has reported a
+  state, and after the data has been cleared, the card shows "Unknown" instead
+  of "Idle". The initial state is `UNKNOWN`; a message without a usable
+  `gcode_state` keeps the previous state instead of switching to `IDLE`. New
+  translation key `state_unknown` (cs/en); the dictionaries have 38 keys.
+- **No fake temperatures** (`f7d216b`). While no data has been received (before
+  the first message, and after the data was cleared) the card shows "-" for the
+  nozzle and bed temperature instead of "0°C".
+- **Failed connection no longer opens the settings** (`df8cad2`). When the first
+  connection fails (for example the printer is switched off at start), the app
+  shows the message and the "Connection error" card with "Try again" but does
+  not open the settings form any more. After "Save and connect" the form is open
+  anyway.
+
+### Fixed
+- **Raw text `state_` after switching on the printer** (`c94eb68`). Right after
+  being switched on, the printer sends an empty `gcode_state`. The app turned it
+  into the unknown key `state_` and showed it until the first real state
+  arrived. An empty state is now treated like a missing one.
+
+### Known issues
+- After the printer is switched on, its state can take a moment to appear (the
+  card shows "Unknown" first). The cause is not determined: it may be the
+  printer itself or the 10 s interval of the data requests. Not changed.
 
 ### Documentation
 - The texts of the GitHub releases are kept in `release-notes/`, one file per
   version; README and the specification mention it.
-- The functional specification is now in English (`7cfcdf4`) and replaces the
-  Czech version, which remains in the git history (last at `4a7e557`). From now
-  on the documentation is written in English only.
+- The functional specification is now in English (`7cfcdf4`, `7a1a4a4`) and
+  replaces the Czech version, which remains in the git history (last at
+  `4a7e557`). From now on the documentation is written in English only.
 
 ## 1.2.1
 

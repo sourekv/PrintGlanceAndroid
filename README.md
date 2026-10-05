@@ -56,6 +56,11 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 | `a192bf6` | **Release 1.2.0+7:** version bump and the changelog entry for 1.2.0. |
 | `859eb69` | **Disclaimer in the docs:** README and specification state that PrintGlance is unofficial and not affiliated with Bambu Lab. |
 | `811d821` | **Disclaimer in the app:** the same notice at the end of the settings (new translation key `disclaimer`, cs/en). Released in 1.2.1. |
+| `9d5117c` | **Unknown state:** the card shows "Unknown" instead of "Idle" while the printer state is not known (new translation key `state_unknown`). Released in 1.2.2. |
+| `f7d216b` | **Temperatures:** "-" instead of "0°C" while no data has been received. Released in 1.2.2. |
+| `df8cad2` | **Failed connection:** the settings form is no longer opened; the card shows the error and "Try again". Released in 1.2.2. |
+| `c94eb68` | **Empty printer state:** an empty `gcode_state` (sent right after switching the printer on) no longer shows the raw text `state_`. Released in 1.2.2. |
+| `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
 ### Known notes and ideas
 

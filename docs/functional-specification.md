@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.1+8** (state of `main` as of 5 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
+Document version: matches app version **1.2.2+9** (state of `main` as of 5 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
@@ -324,6 +324,7 @@ The list is based on the code and does not describe defects verified on a device
 12. **One error message.** "Connection error" does not distinguish the cause (wrong code, printer off, another network).
 13. **Connected without data.** When the connection is established but the printer sends no message, the app does not report it in any way and the card stays empty.
 14. **Manual retry after the attempts are used up.** After a minute of failed attempts the app no longer reconnects by itself until the user presses **Try again** (or starts the app again).
+15. **Delayed state after switching on the printer.** The author observed that after the printer is switched on its state appears with a delay (the card shows "Unknown" first, then "Idle"). The cause is not determined: it may be the printer or the 10 s interval of the data requests (FR-7).
 
 ## 12. Verification status
 
@@ -331,6 +332,7 @@ The list is based on the code and does not describe defects verified on a device
 - The author's observation: an earlier version, after the printer disappeared (switched off, another network), reconnected without a limit and the status stayed "Connecting...". The changes in the CHANGELOG describe this fix.
 - The changes in version 1.2.0 (limited reconnection, the **Try again** button, moving the serial number to the settings) were built and tried by the author on a **Bambu Lab X1E** printer with an Android phone. The individual scenarios are not described separately.
 - Version 1.2.1 (the notice in the settings) was built by the author, who confirmed that the APK works. The code was written without the possibility of compiling or running it; the individual scenarios are not described separately.
+- Version 1.2.2 (state "Unknown", "-" for temperatures, no settings form after a failed connection, empty `gcode_state`) was built by the author and tried on a **Bambu Lab X1E** printer with an Android phone: the settings form is no longer opened after a failed connection, and after the printer is switched on the card shows "Unknown" and then "Idle". The other changes were not tried separately.
 - The individual functions (forgetting the printer, switching the theme, the behaviour of validation, migration of the old code) were not verified separately and systematically.
 - Other printer models have not been tried.
 - The changes since version 1.0.4 were made with the help of Claude Code, without the possibility of compiling or running the code. The overview of changes is in the [README](../README.md).
