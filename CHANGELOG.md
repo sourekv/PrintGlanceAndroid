@@ -9,8 +9,11 @@ Release `v1.2.2` (build `1.2.2+9`), 5 October 2026. The assistant could not
 compile or run the code. The author built the APK and tried it on a Bambu Lab
 X1E with an Android phone: the settings form is no longer opened after a failed
 connection, and after the printer is switched on the card shows "Unknown" and
-then "Idle". The other changes were not tried separately; the independent
-reading of state, progress and task name was added after that test.
+then "Idle". The other changes were not tried separately. The independent
+reading of state, progress and task name was added after that test and was
+tried by the author on the same printer too: the state now appears together
+with the temperatures, and the progress ring and task name are shown
+correctly.
 
 ### Changed
 - **Unknown printer state** (`9d5117c`). Before the printer has reported a
@@ -44,12 +47,7 @@ reading of state, progress and task name was added after that test.
   before the state. Now the state comes from any message with a `gcode_state`,
   the progress from any message with `mc_percent` and the task name from any
   message with `subtask_name`; "is printing" is derived from the current state.
-  Not yet verified on a printer.
-
-### Known issues
-- After the printer is switched on, its state can still take a moment to
-  appear if the printer itself or the 10 s interval of the data requests is the
-  cause; see the change above, which targets the more likely cause.
+  Verified by the author on a Bambu Lab X1E.
 
 ### Documentation
 - The texts of the GitHub releases are kept in `release-notes/`, one file per
