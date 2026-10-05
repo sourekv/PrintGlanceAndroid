@@ -3,6 +3,26 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+The assistant could not compile or run the code; not yet tried on a device.
+
+### Changed
+- **Settings and printer card are separate.** The status card is no longer
+  shown below the settings: while the settings are open only the settings are
+  visible, and when they are hidden only the card is visible (the gear icon
+  toggles between them).
+- **Save and Forget printer moved to the end of the settings**, below the
+  language, theme and the notice. The serial number now follows the access
+  code.
+- **"Save and connect" is now "Save"** ("Uložit" in Czech). The key
+  `btn_connect` keeps its name; the dictionaries still have 38 keys.
+- **The settings are hidden as soon as Save is pressed with valid details.**
+  Before, they were hidden only when the connection succeeded. The card then
+  shows "Connecting...", "Connected" or "Connection error" with "Try again".
+  The settings also no longer close by themselves when a connection or a
+  reconnection succeeds while the user is editing.
+
 ## 1.2.3
 
 Release `v1.2.3` (build `1.2.3+10`), 5 October 2026. The assistant could not

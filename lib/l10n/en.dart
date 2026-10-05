@@ -3,7 +3,7 @@ const Map<String, String> enTranslations = {
   'ip_label': 'Printer IP Address',
   'ip_hint': 'e.g. 192.168.1.50',
   'code_label': 'Access Code',
-  'btn_connect': 'Save and connect',
+  'btn_connect': 'Save',
   'btn_forget': 'Forget printer',
   'btn_retry': 'Try again',
   'btn_cancel': 'Cancel',

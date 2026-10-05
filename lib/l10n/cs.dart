@@ -3,7 +3,7 @@ const Map<String, String> csTranslations = {
   'ip_label': 'IP Adresa tiskárny',
   'ip_hint': 'např. 192.168.1.50',
   'code_label': 'Přístupový kód',
-  'btn_connect': 'Uložit a připojit',
+  'btn_connect': 'Uložit',
   'btn_forget': 'Zapomenout tiskárnu',
   'btn_retry': 'Zkusit znovu',
   'btn_cancel': 'Zrušit',

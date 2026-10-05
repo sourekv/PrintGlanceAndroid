@@ -60,12 +60,12 @@ The project also contains a `windows/` folder from the original Flutter template
 
 | No. | Scenario | Flow |
 |-----|----------|------|
-| S1 | First start | The user fills in the name (optional), the IP address and the access code of the printer and presses **Save and connect**. After a successful connection the form is hidden and the printer card is shown. |
-| S2 | Later starts | The app loads the saved details and connects automatically. The form stays hidden. |
+| S1 | First start | The user fills in the name (optional), the IP address and the access code of the printer and presses **Save**. The settings are hidden at once and the printer card shows the progress of connecting. |
+| S2 | Later starts | The app loads the saved details and connects automatically. The settings stay hidden. |
 | S3 | Watching a print | The user opens the app and sees the state, the percentage, the remaining time, the job name and the temperatures on the card. |
 | S4 | Connection loss | The connection is interrupted. The app tries to reconnect by itself five times (about a minute) and the connection status is "Connecting..." during that time. The data disappears from the card as soon as the connection is lost. If the attempts fail, the status changes to "Connection error" and the user can press **Try again**. |
-| S5 | Wrong details | The field is highlighted with an error message. After a failed connection a notice is shown and the card shows "Connection error" with the **Try again** button; the settings form is not opened by the app. |
-| S6 | Changing the printer or the code | The user opens the settings (gear icon), changes the details and presses **Save and connect** again. |
+| S5 | Wrong details | The field is highlighted with an error message. After a failed connection a notice is shown and the card shows "Connection error" with the **Try again** button; the settings are not opened by the app. |
+| S6 | Changing the printer or the code | The user opens the settings (gear icon), changes the details and presses **Save** again. |
 | S7 | Forgetting the printer | In the settings the user presses **Forget printer** and confirms. The details are deleted. |
 | S8 | Language and appearance | In the settings the user changes the language or the theme. The choice is saved. |
 
@@ -76,29 +76,29 @@ The app has a single screen (`HomeScreen`) with scrollable content.
 ### 4.1 Top bar
 
 - Title: **PrintGlance** (key `title`), centred.
-- **Gear** icon: toggles the settings form (show/hide).
+- **Gear** icon: toggles between the settings and the printer card (the card is shown while the settings are hidden). Details typed but not saved are not applied when the settings are closed with the gear.
 
-### 4.2 Settings (shown depending on the state)
+### 4.2 Settings (shown instead of the printer card)
 
-Elements from top to bottom:
+The settings and the printer card are not shown together: while the settings are open, the card is hidden. Elements from top to bottom:
 
 | Element | Description |
 |---------|-------------|
 | Printer Name | Text field, optional. Hint `X1E`. |
 | Printer IP Address | Text field with a numeric keyboard. Hint e.g. `192.168.1.50`. Shows the error `error_ip_invalid`. |
 | Access Code | Text field, hidden by default. The eye icon toggles the display. Shows the error `error_code_required`. |
-| Save and connect | Primary button. |
-| Forget printer | Secondary button with a confirmation dialog (**Cancel** / **Forget printer**). |
 | Serial number | Informational only, selectable text (can be copied). It appears only after the printer has sent its first message; until then it is missing. |
 | App Language | Choice from a dialog: Čeština, English. |
 | Theme | A switch with three values: System, Light, Dark. |
-| Notice | Small centred text (key `disclaimer`) at the end of the settings: the app is independent, unofficial and not affiliated with Bambu Lab. |
+| Notice | Small centred text (key `disclaimer`): the app is independent, unofficial and not affiliated with Bambu Lab. |
+| Save | Primary button. Checks and saves the printer details, hides the settings and starts the connection. |
+| Forget printer | Secondary button with a confirmation dialog (**Cancel** / **Forget printer**). |
 
-The form is visible on the first start. It is hidden when the printer's details are saved (at start) or after a successful connection.
+The settings are visible on the first start. They are hidden when the printer's details are saved (at start) and when **Save** is pressed with valid details. The language and the theme take effect and are saved at once; **Save** concerns the printer details.
 
 ### 4.3 Printer card
 
-It is always shown (even without a connection) below the form. From left to right it contains the text data and, on the right, a circular progress indicator.
+It is shown whenever the settings are hidden (also without a connection). From left to right it contains the text data and, on the right, a circular progress indicator.
 
 | Item | Shown when | Content |
 |------|------------|---------|
@@ -119,14 +119,14 @@ Temperatures are rounded to whole numbers. Units of the remaining time: `h` and 
 ### FR-1 Printer configuration
 
 - The app lets the user enter the name, the IP address and the access code of one printer.
-- The **Save and connect** button first checks the details (FR-2), then saves them (FR-3) and only then starts the connection (FR-4). The details are therefore saved even when the connection fails.
+- The **Save** button first checks the details (FR-2), then saves them (FR-3), hides the settings and only then starts the connection (FR-4). The details are therefore saved even when the connection fails.
 - The printer name is trimmed of spaces when saved. An empty name is saved as empty text.
 
 ### FR-2 Input validation
 
 - The **IP address** must be a valid **IPv4** address: four parts separated by dots, each 1 to 3 digits in the range 0 to 255. Host names are not allowed.
 - The **access code** must not be empty (after trimming spaces). Its length and format are not checked.
-- On an error a localized message is shown under the field, the settings form stays (or is shown again) and no connection is made.
+- On an error a localized message is shown under the field, the settings stay (or are shown again) and no connection is made.
 - The message under the field disappears as soon as the user starts editing the field.
 - Validation also applies to the automatic connection after start. Missing or invalid saved values therefore open the form with an error.
 
@@ -148,8 +148,8 @@ Temperatures are rounded to whole numbers. Units of the remaining time: `h` and 
 - At start the app loads the saved details. If an IP address is saved, the form is hidden and the app connects.
 - The connection parameters are described in [chapter 6](#6-communication-with-the-printer).
 - On a new connection call the previous client, timer and message listener are stopped first, so that nothing from the old connection keeps running.
-- After a successful connection the settings form is hidden.
-- On a failed **first** connection (after start or after pressing **Save and connect**): the connection status is "Connection error", the **Try again** button appears on the card and the message `error_connect_failed` appears at the bottom of the screen (see [chapter 9](#9-localization)). The app does not open the settings form: after **Save and connect** it is already open, and after the automatic connection at start it stays hidden (a printer with saved details is usually just switched off) and the user can open it with the gear icon. The app does not retry by itself in this case, because wrong details are the most common cause; the user can press **Try again** or correct the details.
+- The settings are hidden when the connection is started with valid details (**Save**), not only after it succeeds, so that the result is visible on the card.
+- On a failed **first** connection (after start or after pressing **Save**): the connection status is "Connection error", the **Try again** button appears on the card and the message `error_connect_failed` appears at the bottom of the screen (see [chapter 9](#9-localization)). The app does not open the settings: the card with the error is shown (after **Save** the settings were already hidden, and after the automatic connection at start they stay hidden because a printer with saved details is usually just switched off); the user can open them with the gear icon. The app does not retry by itself in this case, because wrong details are the most common cause; the user can press **Try again** or correct the details.
 
 ### FR-5 Receiving and processing data
 
@@ -161,7 +161,7 @@ Temperatures are rounded to whole numbers. Units of the remaining time: `h` and 
 
 ### FR-6 Displaying the state
 
-The card (see [4.3](#43-printer-card)) is updated with every new message. When the connection is lost, **the received data is cleared at once**: the card shows the placeholders ("Unknown" for the state, `-` for the temperatures) while the status is "Connecting..." or "Connection error", so old values never look current. The printer name stays. The serial number is kept until a new connection is started by the user, because the data request topic needs it. Starting a connection (after start, **Save and connect**, **Try again**) clears the data as well.
+The card (see [4.3](#43-printer-card)) is updated with every new message. When the connection is lost, **the received data is cleared at once**: the card shows the placeholders ("Unknown" for the state, `-` for the temperatures) while the status is "Connecting..." or "Connection error", so old values never look current. The printer name stays. The serial number is kept until a new connection is started by the user, because the data request topic needs it. Starting a connection (after start, **Save**, **Try again**) clears the data as well.
 
 ### FR-7 Data updates
 

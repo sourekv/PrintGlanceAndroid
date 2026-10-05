@@ -118,9 +118,6 @@ class _HomeScreenState extends State<HomeScreen> {
     _statusSubscription = _mqttService.statusStream.listen((status) {
       setState(() {
         _mqttStatus = status;
-        if (status == MqttConnectionStateStatus.connected) {
-          _showSettings = false;
-        }
       });
     });
 
@@ -287,13 +284,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
     await _saveData(ip, accessCode);
 
+    // The status card replaces the settings, so the result of connecting is
+    // visible right after "Save".
+    if (!mounted) return;
+    setState(() {
+      _ipErrorKey = null;
+      _codeErrorKey = null;
+      _showSettings = false;
+    });
+
     _mqttService.connect(
       ip: ip,
       accessCode: accessCode,
       onError: () {
-        // The settings form is not opened here: with details that were saved
-        // earlier the printer is usually just switched off. After "Save and
-        // connect" the form is already open.
+        // The settings are not opened here: with details that were saved
+        // earlier the printer is usually just switched off. The card shows the
+        // error and "Try again"; the settings can be opened with the gear.
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -398,7 +404,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               TextField(
                 controller: _codeController,
                 obscureText: _obscureCode,
@@ -424,18 +430,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-
-              ElevatedButton(
-                onPressed: _connectToBambu, 
-                child: Text(AppLocalizations.of(context, 'btn_connect')),
-              ),
-              const SizedBox(height: 12),
-
-              OutlinedButton(
-                onPressed: _forgetPrinter,
-                child: Text(AppLocalizations.of(context, 'btn_forget')),
-              ),
-              const SizedBox(height: 24), 
 
               // Informational only: the serial number is learned from the
               // printer's messages, so it is shown once the printer has answered.
@@ -505,23 +499,37 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 24),
+
+              // Save and Forget are the last controls of the settings. The status
+              // card is not part of the settings: it is shown instead of them.
+              ElevatedButton(
+                onPressed: _connectToBambu, 
+                child: Text(AppLocalizations.of(context, 'btn_connect')),
+              ),
+              const SizedBox(height: 12),
+
+              OutlinedButton(
+                onPressed: _forgetPrinter,
+                child: Text(AppLocalizations.of(context, 'btn_forget')),
+              ),
+            ] else ...[
+              PrinterCard(
+                printerName: _printerName ?? '-',
+                taskName: _telemetry.taskName ?? '-',
+                gcodeState: _telemetry.rawGcodeState,
+                isPrinting: _telemetry.isPrinting,
+                progressValue: _telemetry.progressValue,
+                percentText: (_telemetry.progressValue * 100).toInt().toString(),
+                nozzleTemp: _telemetry.nozzleTemp,
+                nozzleTargetTemp: _telemetry.nozzleTargetTemp,
+                bedTemp: _telemetry.bedTemp,
+                bedTargetTemp: _telemetry.bedTargetTemp,
+                remainingMinutes: _telemetry.remainingMinutes,
+                hasData: _telemetry.hasData,
+                mqttStatus: _mqttStatus,
+                onRetry: _connectToBambu,
+              ),
             ],
-            PrinterCard(
-              printerName: _printerName ?? '-',
-              taskName: _telemetry.taskName ?? '-',
-              gcodeState: _telemetry.rawGcodeState,
-              isPrinting: _telemetry.isPrinting,
-              progressValue: _telemetry.progressValue,
-              percentText: (_telemetry.progressValue * 100).toInt().toString(),
-              nozzleTemp: _telemetry.nozzleTemp,
-              nozzleTargetTemp: _telemetry.nozzleTargetTemp,
-              bedTemp: _telemetry.bedTemp,
-              bedTargetTemp: _telemetry.bedTargetTemp,
-              remainingMinutes: _telemetry.remainingMinutes,
-              hasData: _telemetry.hasData,
-              mqttStatus: _mqttStatus,
-              onRetry: _connectToBambu,
-            ),
           ],
         ),
       ),
