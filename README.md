@@ -12,7 +12,7 @@ A lightweight, modern application built with Flutter to monitor the live printin
 PrintGlance is an independent, unofficial project. It is **not** an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. "Bambu Lab" and related names are used only to describe which printers the app works with and belong to their respective owners. The same notice is shown at the end of the settings in the app.
 
 ## Documentation
-- [Functional specification](docs/functional-specification.md) (in Czech): what the app does, screens, communication with the printer, data model, known limitations and verification status.
+- [Functional specification](docs/functional-specification.md): what the app does, screens, communication with the printer, data model, known limitations and verification status.
 - [Changelog](CHANGELOG.md): what changed in each version.
 - [Release notes](release-notes/): the text of the GitHub release of each version, one file per version (e.g. `release-notes/v1.2.1.md`).
 

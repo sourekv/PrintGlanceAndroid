@@ -8,6 +8,9 @@ Commit hashes refer to the history on `main`.
 ### Documentation
 - The texts of the GitHub releases are kept in `release-notes/`, one file per
   version; README and the specification mention it.
+- The functional specification is now in English (`7cfcdf4`) and replaces the
+  Czech version, which remains in the git history (last at `4a7e557`). From now
+  on the documentation is written in English only.
 
 ## 1.2.1
 
