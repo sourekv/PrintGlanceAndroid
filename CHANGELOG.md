@@ -19,10 +19,16 @@ reported as tried.
   it is always clear which build is on the phone. It is read from the
   installed app with the new dependency `package_info_plus` (`^10.2.1`), so it
   cannot differ from the APK. New translation key `label_app_version`
-  (cs/en); the dictionaries have 39 keys. The build updates `pubspec.lock`
+  (cs/en). The build updates `pubspec.lock`
   for the new dependency.
 
 ### Changed
+- **A cancelled print is shown as "Cancelled", not "Failed".** When the state is
+  `FAILED` and the printer's error number `print_error` is 50348044 ("The task
+  was canceled"), the card shows "Cancelled" / "Zrušeno" (blue-grey) instead of
+  "Failed" / "Chyba tisku". Any other `FAILED` stays "Failed". New translation
+  key `state_cancelled`; the dictionaries have 40 keys. The error number is not
+  verified on the X1E; if it is wrong, nothing gets worse than before.
 - **The job stays on the card when the print is paused, failed or finished.**
   Before, the task name and the progress bar were shown only in the states
   `RUNNING` and `PREPARE` and disappeared at a pause. Now they are shown in
@@ -35,9 +41,10 @@ reported as tried.
   below); the green progress bar with the percentage is shown correctly.
 
 ### Known issues
-- A print cancelled by the user is reported by the X1E as `FAILED`, so the card
-  shows "Failed" although the print was only stopped. The app cannot tell a
-  cancelled print from a real failure.
+- The X1E reports a print cancelled by the user as `FAILED`. The app now
+  recognises it by the error number `print_error` = 50348044 and shows
+  "Cancelled"; the number has not been verified on the X1E yet. If it is wrong,
+  a cancelled print is still shown as "Failed".
 
 ## 1.2.6
 

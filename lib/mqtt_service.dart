@@ -23,6 +23,9 @@ class TelemetryData {
   final double bedTargetTemp;
   final int remainingMinutes;
   final bool hasJob;
+  // print_error of the last report (0 = no error). With the state FAILED it tells
+  // a print cancelled by the user from a real failure.
+  final int printError;
   // False until the first message from the printer has been processed (and
   // again after the data was cleared); the card then shows "-" for temperatures.
   final bool hasData;
@@ -38,6 +41,7 @@ class TelemetryData {
     this.bedTargetTemp = 0.0,
     this.remainingMinutes = 0,
     this.hasJob = false,
+    this.printError = 0,
     this.hasData = false,
   });
 
@@ -52,6 +56,7 @@ class TelemetryData {
     double? bedTargetTemp,
     int? remainingMinutes,
     bool? hasJob,
+    int? printError,
     bool? hasData,
   }) {
     return TelemetryData(
@@ -65,6 +70,7 @@ class TelemetryData {
       bedTargetTemp: bedTargetTemp ?? this.bedTargetTemp,
       remainingMinutes: remainingMinutes ?? this.remainingMinutes,
       hasJob: hasJob ?? this.hasJob,
+      printError: printError ?? this.printError,
       hasData: hasData ?? this.hasData,
     );
   }
@@ -301,6 +307,7 @@ class MqttService {
     String rawGcodeState = _telemetry.rawGcodeState;
     String? serialNumber = _telemetry.serialNumber;
     String? taskName = _telemetry.taskName;
+    int printError = _telemetry.printError;
 
     // Report topics look like device/<serial>/report.
     final List<String> topicParts = topic.split('/');
@@ -327,6 +334,11 @@ class MqttService {
       progressValue = percent / 100.0;
     }
 
+    final int? error = _asInt(printData['print_error']);
+    if (error != null) {
+      printError = error;
+    }
+
     final subtaskName = printData['subtask_name'];
     if (subtaskName is String) {
       taskName = subtaskName;
@@ -340,6 +352,7 @@ class MqttService {
       remainingMinutes: remainingMinutes,
       progressValue: progressValue,
       hasJob: hasJob,
+      printError: printError,
       rawGcodeState: rawGcodeState,
       serialNumber: serialNumber,
       taskName: taskName,

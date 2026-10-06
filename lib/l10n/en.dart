@@ -15,6 +15,7 @@ const Map<String, String> enTranslations = {
   'state_prepare': 'Preparing',
   'state_pause': 'Paused',
   'state_failed': 'Failed',
+  'state_cancelled': 'Cancelled',
   'state_idle': 'Idle',
   'state_unknown': 'Unknown',
   'label_printer_name': 'Printer Name',

@@ -7,6 +7,7 @@ class PrinterCard extends StatelessWidget {
   final String taskName; 
   final String gcodeState;
   final bool hasJob;
+  final int printError; // print_error of the printer; see _displayState
   final double progressValue;
   final String percentText;
   
@@ -26,6 +27,7 @@ class PrinterCard extends StatelessWidget {
     required this.taskName, 
     required this.gcodeState,
     required this.hasJob,
+    required this.printError,
     required this.progressValue,
     required this.percentText,
     required this.nozzleTemp,
@@ -38,6 +40,16 @@ class PrinterCard extends StatelessWidget {
     this.onRetry,
   });
 
+  // print_error reported by the printer when the user cancels a print ("The task
+  // was canceled", 0x0300400C). The state is then FAILED, but it is not a
+  // failure. Any other FAILED stays "Failed".
+  static const int _cancelledPrintError = 50348044;
+
+  // The state as the card shows it: FAILED with the "cancelled" error becomes
+  // CANCELLED, everything else is the state reported by the printer.
+  String get _displayState =>
+      (gcodeState == 'FAILED' && printError == _cancelledPrintError) ? 'CANCELLED' : gcodeState;
+
   Color _getStateColor(String state) {
     switch (state.toUpperCase()) {
       case 'RUNNING':
@@ -49,7 +61,9 @@ class PrinterCard extends StatelessWidget {
       case 'PAUSE':
         return Colors.orange;      
       case 'FAILED':
-        return Colors.red;         
+        return Colors.red;
+      case 'CANCELLED':
+        return Colors.blueGrey;         
       case 'IDLE':
       default:
         return Colors.grey;        
@@ -112,7 +126,7 @@ class PrinterCard extends StatelessWidget {
               child: FractionallySizedBox(
                 alignment: Alignment.centerLeft,
                 widthFactor: progressValue.clamp(0.0, 1.0),
-                child: ColoredBox(color: _getStateColor(gcodeState)),
+                child: ColoredBox(color: _getStateColor(_displayState)),
               ),
             ),
           ],
@@ -251,11 +265,11 @@ class PrinterCard extends StatelessWidget {
                       style: const TextStyle(fontSize: 16, color: Colors.grey),
                     ),
                     Text(
-                      AppLocalizations.of(context, 'state_${gcodeState.toLowerCase()}'),
+                      AppLocalizations.of(context, 'state_${_displayState.toLowerCase()}'),
                       style: TextStyle(
                         fontSize: 16, 
                         fontWeight: FontWeight.bold, 
-                        color: _getStateColor(gcodeState),
+                        color: _getStateColor(_displayState),
                       ),
                     ),
                   ],
@@ -274,7 +288,7 @@ class PrinterCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: _getStateColor(gcodeState),
+                          color: _getStateColor(_displayState),
                         ),
                       ),
                       // The remaining time is only meaningful while the print is

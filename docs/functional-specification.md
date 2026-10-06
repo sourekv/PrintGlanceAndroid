@@ -239,6 +239,7 @@ Until the serial number is known (before the first received message), the reques
 | `remainingMinutes` | `mc_remaining_time` | integer | 0 | understood as minutes; an invalid value is set to 0 |
 | `progressValue` | `mc_percent` | 0.0 to 1.0 | 0.0 | percent / 100; updated by any message that contains `mc_percent` |
 | `rawGcodeState` | `gcode_state` | text, upper case | `UNKNOWN` | updated by any message that contains a non-empty `gcode_state`; if the message has no `gcode_state`, or it is not text or is empty, the previous value is kept |
+| `printError` | `print_error` | integer | 0 | the error number of the last report that contained it; 0 means no error. With the state `FAILED` it tells a print cancelled by the user from a real failure (chapter 8) |
 | `hasJob` | derived from `rawGcodeState` | yes/no | no | yes for `RUNNING`, `PREPARE`, `PAUSE`, `FAILED` and `FINISH`, that is while a job exists (being printed, paused, failed or finished); recomputed from the current state on every message |
 | `taskName` | `subtask_name` | text | none | updated by any message that contains `subtask_name` as text |
 | `serialNumber` | message topic | text | none | from every received message |
@@ -270,13 +271,14 @@ The state is shown as `state_<value in lower case>` from the localization dictio
 | `PAUSE` | Pozastaveno | Paused | orange | yes |
 | `FINISH` | Dokončeno | Finished | green | yes |
 | `FAILED` | Chyba tisku | Failed | red | yes |
+| `FAILED` with `print_error` 50348044 | Zrušeno | Cancelled | blue-grey | yes |
 | `IDLE` | Nečinná | Idle | grey | no |
 | `UNKNOWN` | Neznámý | Unknown | grey | no |
 | other | the key `state_<value>` is shown | – | grey | no |
 
 `UNKNOWN` is not a value sent by the printer. It is the app's own value used until the printer has reported a state, and again after the received data has been cleared (for example after the automatic attempts are used up). A real `IDLE` reported by the printer is shown as "Idle".
 
-The **Task** row and the progress bar with the percentage are shown only when `hasJob` is true, that is in the states `RUNNING`, `PREPARE`, `PAUSE`, `FAILED` and `FINISH`: the card shows the job that is being printed, is paused, has failed (the bar stays at the point where it stopped) or has finished (the bar is full). The remaining time next to the percentage is shown only in the states `RUNNING` and `PREPARE`, because it does not count down in the other states. In `IDLE`, `UNKNOWN` and other states no job is shown. A print cancelled by the user is reported by the X1E as `FAILED` (observed by the author). The bar has the colour of the state (orange when paused, red when failed). How the X1E fills `mc_percent`, `subtask_name` and `mc_remaining_time` in the states `PAUSE`, `FAILED` and `FINISH` has not been verified; the app shows the last values it received.
+The **Task** row and the progress bar with the percentage are shown only when `hasJob` is true, that is in the states `RUNNING`, `PREPARE`, `PAUSE`, `FAILED` and `FINISH`: the card shows the job that is being printed, is paused, has failed (the bar stays at the point where it stopped) or has finished (the bar is full). The remaining time next to the percentage is shown only in the states `RUNNING` and `PREPARE`, because it does not count down in the other states. In `IDLE`, `UNKNOWN` and other states no job is shown. A print cancelled by the user is reported by the X1E as `FAILED` (observed by the author). Together with it the printer is expected to send the error number `print_error` = 50348044 (hexadecimal `0x0300400C`, "The task was canceled"); the app then shows "Cancelled" (`state_cancelled`) instead of "Failed". Any other `FAILED` stays "Failed". The number is taken from the printer's error code list and has not been verified on the X1E yet; if it is wrong, a cancelled print is shown as "Failed", as before. The bar has the colour of the state (orange when paused, red when failed). How the X1E fills `mc_percent`, `subtask_name` and `mc_remaining_time` in the states `PAUSE`, `FAILED` and `FINISH` has not been verified; the app shows the last values it received.
 
 ## 9. Localization
 
@@ -295,7 +297,7 @@ The **Task** row and the progress bar with the percentage are shown only when `h
 | `disclaimer` | PrintGlance je nezávislá, neoficiální aplikace. Není oficiální aplikací Bambu Lab a není s touto firmou spojena, ani ji firma neschvaluje či nesponzoruje. | PrintGlance is an independent, unofficial app. It is not an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. |
 | `forget_confirm` | Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód? | Remove the saved printer and its access code from this device? |
 
-The dictionaries contain 39 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
+The dictionaries contain 40 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
 
 ## 10. Non-functional requirements and security
 
@@ -325,7 +327,7 @@ The list is based on the code and does not describe defects verified on a device
 13. **Connected without data.** When the connection is established but the printer sends no message, the app does not report it in any way and the card stays empty.
 14. **Manual retry after the attempts are used up.** After a minute of failed attempts the app no longer reconnects by itself until the user presses **Try again** (or starts the app again).
 15. **Delay of the state after switching on the printer (resolved in 1.2.2).** Before 1.2.2 the state appeared with a delay after the printer was switched on (the card showed "Unknown" first, then "Idle"), because it was only read from messages containing `mc_percent`, while temperatures were read from every message. Since 1.2.2 each field is read from whichever message carries it (section 7.1); the author confirmed on a Bambu Lab X1E that the state now appears together with the temperatures.
-16. **A cancelled print is shown as "Failed".** When the user cancels a print, the X1E reports `FAILED` (its own display says "print stopped"), so the card shows "Failed" / "Chyba tisku" (red), which can look like an error although the print was only stopped. The app does not tell a cancelled print from a real failure.
+16. **A cancelled print is recognised only by one error number.** The card shows "Cancelled" instead of "Failed" when the state is `FAILED` and `print_error` is 50348044 (see chapter 8). The number has not been verified on a printer; if the printer sends a different number, a cancelled print is shown as "Failed". Other reasons for a stopped print are shown as "Failed" as well.
 
 ## 12. Verification status
 
