@@ -3,22 +3,35 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.9
 
-The assistant could not compile or run the code. Not tried yet.
+Release `v1.2.9` (build `1.2.9+20`), 6 October 2026. The assistant could not
+compile or run the code. This release is a cleanup: the behaviour and the look of
+the app are unchanged since 1.2.8. The updated library versions below have not
+been reported as tried separately.
+
+### Changed
+- **Two libraries updated** to newer patch versions in `pubspec.lock`
+  (`2e09082`): `shared_preferences` 2.5.5 to 2.5.6 (a direct dependency, it stores
+  the printer name, IP, language and theme) and `jni_flutter` 1.0.3 to 1.0.4+1
+  (an indirect one). Two more libraries that belong to the Flutter SDK
+  (`material_color_utilities`, `test_api`) stay on their versions until Flutter
+  itself is upgraded.
 
 ### Removed
 - **The development dependency `flutter_launcher_icons`** and its configuration in
-  `pubspec.yaml`. The icon files are rendered directly from the SVG sources in
-  `assets/icon/` (see the description there), so the package was no longer used.
-  `pubspec.lock` has to be updated by `flutter pub get`.
+  `pubspec.yaml` (`a386bcc`). The icon files are rendered directly from the SVG
+  sources in `assets/icon/` (see the description there), so the package was no
+  longer used. With it, seven development-only libraries left `pubspec.lock`
+  (`archive`, `checked_yaml`, `cli_util`, `flutter_launcher_icons`, `image`,
+  `json_annotation`, `posix`).
 - **The unused `windows/` folder** from the original Flutter template (18 files,
-  including its default `app_icon.ico`). Windows was never a supported platform;
-  the Android app does not use it. The matching exclusion in `analysis_options.yaml`
-  and the mention in the specification are removed too, and a code comment no
-  longer names the Windows credential store.
-  Flutter recreates the folder with generated files on `flutter pub get` (the
-  author saw this), so `/windows/` is now in `.gitignore`.
+  including its default `app_icon.ico`) (`0719581`). Windows was never a
+  supported platform; the Android app does not use it. The matching exclusion in
+  `analysis_options.yaml` and the mention in the specification are removed too,
+  and a code comment no longer names the Windows credential store. Flutter
+  recreates the folder with generated files on `flutter pub get` (the author saw
+  this), so `/windows/` is now in `.gitignore` (`42c879e`).
 
 ## 1.2.8
 
