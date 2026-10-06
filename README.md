@@ -30,17 +30,19 @@ This project is a port and rewrite of the original **PrintGlance** macOS script,
 ## Acknowledgements
 This project is developed with the assistance of **Gemini AI**, which helps with architecture design, code refactoring, and localization implementation.
 
-The code was later reviewed and extended with **Claude** (Anthropic), used through [Claude Code](https://claude.com/claude-code): security and robustness fixes in the MQTT service, secure storage of the access code, automatic reconnect, input validation, the "Forget printer" button, the theme selector, the Android release fix (INTERNET permission) and the dependency cleanup. See the "Code Review with Claude Code" section below for the list of changes and [CHANGELOG.md](CHANGELOG.md) for what changed per version.
+The code was later reviewed and further developed with **Claude** (Anthropic), used through [Claude Code](https://claude.com/claude-code). It started with a review (security and robustness fixes in the MQTT service, secure storage of the access code, input validation, dependency cleanup) and continued with new features, bug fixes, translations, the app icon, the documentation and the preparation of releases, always on the author's instructions. See the "Development with Claude Code" section below and [CHANGELOG.md](CHANGELOG.md) for what changed per version.
 
 ## Credits & Attributions
 
 * The app icon is an original design made for this project (SVG sources in `assets/icon/`); it contains no third-party artwork. Releases up to 1.2.7 used a 3D printer icon created by [Magnific - Flaticon](https://www.flaticon.com/free-icons/3d-printer).
 
-## Code Review with Claude Code
+## Development with Claude Code
 
-Besides Gemini AI (see above), the code was reviewed and improved with [Claude Code](https://claude.com/claude-code). The review covered `lib/main.dart`, `lib/mqtt_service.dart` and `lib/printer_card.dart` and focused on security and robustness. The changes were made directly on `main`, one commit per topic, so the history doubles as a changelog.
+Besides Gemini AI (see above), the code is developed with [Claude Code](https://claude.com/claude-code). It began as a review of `lib/main.dart`, `lib/mqtt_service.dart` and `lib/printer_card.dart` focused on security and robustness, and grew into regular development: features, fixes, translations, the app icon, the functional specification, the changelog and the release notes. The changes are made directly on `main`, one commit per topic, so the history doubles as a changelog.
 
-### Changes from the review
+How the work is divided: the author decides what to build, tries every change on a real printer (a **Bambu Lab X1E**) and an Android phone, builds the APK and creates the GitHub releases; the assistant writes the code and the documentation and checks the published releases afterwards. The assistant cannot compile or run the code, so the documentation records only what the author has confirmed.
+
+### Changes made with Claude Code
 
 | Commit | Change |
 |--------|--------|
@@ -81,6 +83,6 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 - The IP field accepts only IPv4 addresses, host names are rejected.
 - Not done yet: support for more than one printer.
 
-### Using Claude Code for a review
+### Using Claude Code on this project
 
-Open the project folder in Claude Code and ask for a review of the current state of the code, for example "review the code for security and robustness issues and list what you would change". Ask it to commit each change separately with a descriptive message; the list above can then be kept up to date from `git log`.
+Open the project folder in Claude Code and describe the change you want, or ask for a review of the current state of the code, for example "review the code for security and robustness issues and list what you would change". Ask it to commit each change separately with a descriptive message and to document in English; the list above can then be kept up to date from `git log`. Build and test the result yourself, because the assistant cannot run the app.

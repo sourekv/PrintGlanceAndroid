@@ -3,6 +3,16 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+### Documentation
+- The README section "Code Review with Claude Code" is now "Development with
+  Claude Code": it says that Claude Code is used for regular development, not only
+  for a review, and how the work is divided between the author (decides, tests on
+  the printer, builds, creates the releases) and the assistant (code,
+  documentation, checks of the published releases). The acknowledgements text is
+  updated to match.
+
 ## 1.2.9
 
 Release `v1.2.9` (build `1.2.9+20`), 6 October 2026. The assistant could not
@@ -324,4 +334,4 @@ with an Android phone.
 
 ### Documentation
 - Functional specification in `docs/functional-specification.md`; README
-  section "Code Review with Claude Code".
+  section "Code Review with Claude Code" (since renamed "Development with Claude Code").
