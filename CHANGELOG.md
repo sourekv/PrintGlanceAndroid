@@ -10,18 +10,20 @@ The assistant could not compile or run the code. The author built the APK
 name wraps correctly, the paused state works, saving the settings works and the
 app version is shown in the settings. After cancelling a print the printer
 reported `FAILED` and the card showed "Failed"; in build 15 the label "Cancelled"
-flashed up only briefly. The finished state works: the job name stays on the card, the green bar is full
+flashed up only briefly, and so it did in build 16 with the new field. The finished state works: the job name stays on the card, the green bar is full
 with 100%, no remaining time is shown and the state is "Finished". The card
 after switching the printer on was not reported as tried.
 
 ### Added
-- **Copy the last printer message.** The settings have a button that copies the
-  raw text of the last report from the printer (preferably the last one that
-  contained `fail_reason`) to the clipboard, so it can be shared when something
-  about the printer's data has to be found out, for example which number
-  the X1E sends when a print is cancelled. The text is kept only in memory and
-  cleared when a connection is started or ended; it contains printer details
-  such as the serial number, but not the access code. New translation keys
+- **Copy printer diagnostics.** The settings have a button that copies to the
+  clipboard a short history of the status fields (`gcode_state`, `fail_reason`,
+  `print_error`, `mc_print_error_code`, `err`; one line with the time for every
+  change, at most 60 lines) followed by the raw text of a recent report from the
+  printer (preferably the last one that contained `fail_reason`). It is meant for
+  finding out what the printer sends and in which order, for example after a
+  cancelled print. Everything is kept only in memory and cleared when a
+  connection is started or ended; the report contains printer details such as
+  the serial number, but not the access code. New translation keys
   `btn_copy_report`, `diag_copied`, `diag_empty`; the dictionaries have 43 keys.
 - **App version in the settings.** The settings show the version of the
   installed app (for example `1.2.7 (14)`: version name and build number), so
@@ -40,7 +42,9 @@ after switching the printer on was not reported as tried.
   on the X1E the label then flashed up only briefly, because `print_error` goes
   back to 0. A report captured from the X1E after a cancelled print shows that
   the number stays in `fail_reason` (`"50348044"`, sent as text), so the app now
-  reads that field. The label with the new field has not been tried yet.
+  reads that field. With it (build 16) the label again appeared only briefly and the
+  card then showed "Failed"; the cause is not known yet (see the diagnostics
+  entry above).
 - **The job stays on the card when the print is paused, failed or finished.**
   Before, the task name and the progress bar were shown only in the states
   `RUNNING` and `PREPARE` and disappeared at a pause. Now they are shown in
@@ -56,8 +60,9 @@ after switching the printer on was not reported as tried.
 ### Known issues
 - The X1E reports a print cancelled by the user as `FAILED` with `fail_reason`
   50348044 (`print_error` is 0). The app recognises it by `fail_reason` and shows
-  "Cancelled"; this has not been tried on the phone yet. Other stopped prints
-  are still shown as "Failed".
+  "Cancelled", but on the phone the label shows only for a moment and then the
+  card shows "Failed" again (builds 15 and 16); the reason is not known yet. Other
+  stopped prints are shown as "Failed".
 
 ## 1.2.6
 

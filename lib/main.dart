@@ -145,14 +145,15 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  /// Copies the raw text of the last report from the printer to the clipboard,
-  /// so it can be shared when something about the printer's data has to be
-  /// found out (for example which `fail_reason` it sends).
+  /// Copies the diagnostics (status history and the last report from the
+  /// printer) to the clipboard, so they can be shared when something about the
+  /// printer's data has to be found out (for example which `fail_reason` it
+  /// sends and when).
   Future<void> _copyLastReport() async {
     final messenger = ScaffoldMessenger.of(context);
     final emptyText = AppLocalizations.of(context, 'diag_empty');
     final copiedText = AppLocalizations.of(context, 'diag_copied');
-    final report = _mqttService.lastReport;
+    final report = _mqttService.diagnostics;
     if (report == null) {
       messenger.showSnackBar(SnackBar(content: Text(emptyText)));
       return;

@@ -117,9 +117,44 @@ class MqttService {
   String? _lastReport;
   String? _lastErrorReport;
 
-  /// The raw text of a recent report from the printer: the last one that had a
-  /// `fail_reason`, otherwise the last one at all. Null until a report arrives.
-  String? get lastReport => _lastErrorReport ?? _lastReport;
+  // A short history of the status fields, one line per change with the time, so
+  // that the order in which the printer sends them can be seen (for example
+  // after a cancelled print). Kept only in memory.
+  static const List<String> _traceKeys = [
+    'gcode_state',
+    'fail_reason',
+    'print_error',
+    'mc_print_error_code',
+    'err',
+  ];
+  static const int _traceMaxLines = 60;
+  final List<String> _trace = [];
+  String? _lastTraceBody;
+
+  /// Text for diagnostics: the history of the status fields followed by the raw
+  /// text of a recent report (the last one that had a `fail_reason`, otherwise
+  /// the last one at all). Null until a report arrives.
+  String? get diagnostics {
+    final String? report = _lastErrorReport ?? _lastReport;
+    if (report == null) return null;
+    return 'Status history (time, fields as sent):\n${_trace.join('\n')}\n\n'
+        'Last report:\n$report';
+  }
+
+  void _recordTrace(Map<String, dynamic> printData) {
+    final List<String> parts = [
+      for (final key in _traceKeys)
+        if (printData.containsKey(key)) '$key=${jsonEncode(printData[key])}',
+    ];
+    if (parts.isEmpty) return;
+    final String body = parts.join(' ');
+    if (body == _lastTraceBody) return;
+    _lastTraceBody = body;
+    final DateTime now = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    _trace.add('${two(now.hour)}:${two(now.minute)}:${two(now.second)} $body');
+    if (_trace.length > _traceMaxLines) _trace.removeAt(0);
+  }
 
   static double? _asDouble(dynamic value) => value is num ? value.toDouble() : null;
   static int? _asInt(dynamic value) => value is num ? value.toInt() : null;
@@ -188,6 +223,8 @@ class MqttService {
     _reconnectAttempts = 0;
     _lastReport = null;
     _lastErrorReport = null;
+    _trace.clear();
+    _lastTraceBody = null;
     _clearTelemetry(); // nothing from a previous connection or printer
     _statusController.add(MqttConnectionStateStatus.connecting);
 
@@ -307,6 +344,7 @@ class MqttService {
     _reconnectAttempts = 0; // a working connection, start counting afresh
 
     _lastReport = payload;
+    _recordTrace(printData);
     if (printData.containsKey('fail_reason')) {
       _lastErrorReport = payload;
     }
@@ -397,6 +435,8 @@ class MqttService {
     _teardownClient();
     _lastReport = null;
     _lastErrorReport = null;
+    _trace.clear();
+    _lastTraceBody = null;
     _telemetry = TelemetryData();
     _telemetryController.add(_telemetry);
     _statusController.add(MqttConnectionStateStatus.disconnected);
