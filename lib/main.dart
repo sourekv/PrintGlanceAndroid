@@ -106,7 +106,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // The printer access code is a credential, so it is kept in the platform's
-  // secure storage (Android Keystore / Windows Credential Locker) and not in
+  // secure storage (the Android Keystore) and not in
   // plain shared_preferences.
   static const _secureStorage = FlutterSecureStorage();
   static const _accessCodeKey = 'bambu_code';

@@ -54,8 +54,6 @@ PrintGlance is an **independent, unofficial project**. It is not an official Bam
 | Network | the printer must be reachable from the phone on the local network, port **8883** (MQTT over TLS) |
 | Dependencies | `mqtt_client`, `shared_preferences`, `flutter_secure_storage`, `package_info_plus`, `flutter_localizations` |
 
-The project also contains a `windows/` folder from the original Flutter template. It is not a supported target platform and this specification does not describe it.
-
 ## 3. User scenarios
 
 | No. | Scenario | Flow |
