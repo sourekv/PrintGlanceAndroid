@@ -48,3 +48,7 @@ app.*.map.json
 .widget_preview/
 
 **/android/key.properties
+# PrintGlance is an Android app. Flutter regenerates windows/ (plugin links, engine
+# files) on "flutter pub get" when Windows desktop is enabled; it is not part of the
+# project. Remove this line if Windows support is ever added.
+/windows/

@@ -17,6 +17,8 @@ The assistant could not compile or run the code. Not tried yet.
   the Android app does not use it. The matching exclusion in `analysis_options.yaml`
   and the mention in the specification are removed too, and a code comment no
   longer names the Windows credential store.
+  Flutter recreates the folder with generated files on `flutter pub get` (the
+  author saw this), so `/windows/` is now in `.gitignore`.
 
 ## 1.2.8
 
