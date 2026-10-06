@@ -5,8 +5,9 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-The assistant could not compile or run the code, and the icon has not been tried
-on a phone yet.
+The assistant could not compile or run the code. The author built the APK
+(`1.2.8+19`), installed it on an Android phone and confirmed that the icon is
+fine; the individual launcher shapes were not described separately.
 
 ### Changed
 - **New app icon, an original design.** The 3D printer icon from Flaticon is
