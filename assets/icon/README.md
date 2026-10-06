@@ -24,10 +24,10 @@ Flaticon instead (see the main README).
 The drawing keeps all important parts inside the central 60% of the canvas, so
 Android masks (circle, rounded square, squircle) do not cut it.
 
-The files in `res/` were rendered directly from the SVG sources. `flutter_launcher_icons`
-is still configured in `pubspec.yaml`, but running it would rewrite only the legacy
-`mipmap-*/ic_launcher.png` files from `app_icon.png` (the same drawing); it does not
-create the adaptive or monochrome layers.
+The files in `res/` were rendered directly from the SVG sources; no icon generator
+package is used (`flutter_launcher_icons` was removed). To change the icon, edit the
+SVG files, render them with any SVG renderer at the sizes listed above and replace
+the PNG files.
 
 ## iOS
 

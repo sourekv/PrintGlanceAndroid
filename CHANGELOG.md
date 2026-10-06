@@ -8,6 +8,10 @@ Commit hashes refer to the history on `main`.
 The assistant could not compile or run the code. Not tried yet.
 
 ### Removed
+- **The development dependency `flutter_launcher_icons`** and its configuration in
+  `pubspec.yaml`. The icon files are rendered directly from the SVG sources in
+  `assets/icon/` (see the description there), so the package was no longer used.
+  `pubspec.lock` has to be updated by `flutter pub get`.
 - **The unused `windows/` folder** from the original Flutter template (18 files,
   including its default `app_icon.ico`). Windows was never a supported platform;
   the Android app does not use it. The matching exclusion in `analysis_options.yaml`
