@@ -70,6 +70,7 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 | `409e5d7` | **App version in the settings:** the settings show the version and build number of the installed app (`package_info_plus`). Released in 1.2.7. |
 | `8c89a06` | **Cancelled print:** a print cancelled on the printer is shown as "Cancelled" / "Zrušeno" instead of "Failed"; refined in `c524777` and `bde0c10` after the status history of an X1E showed that the number 50348044 arrives first in `print_error` and then in `fail_reason`. Released in 1.2.7. |
 | `5e8affc` | **Copy printer diagnostics:** a button in the settings copies a short history of the status fields and the last report from the printer to the clipboard (extended in `701e814`). Released in 1.2.7. |
+| `cc36359` | **New app icon:** an original design (progress ring with a printer nozzle and a laid layer) replaces the Flaticon icon; Android adaptive icon with a monochrome layer, SVG sources in `assets/icon/`. Released in 1.2.8. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
 ### Known notes and ideas
