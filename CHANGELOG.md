@@ -7,8 +7,10 @@ Commit hashes refer to the history on `main`.
 
 Release `v1.2.9` (build `1.2.9+20`), 6 October 2026. The assistant could not
 compile or run the code. This release is a cleanup: the behaviour and the look of
-the app are unchanged since 1.2.8. The updated library versions below have not
-been reported as tried separately.
+the app are unchanged since 1.2.8. The author built the APK, tried the app on an
+Android phone with the updated library versions below (the settings showed
+`1.2.9 (20)`) and reported that nothing was broken; the individual functions
+were not described separately.
 
 ### Changed
 - **Two libraries updated** to newer patch versions in `pubspec.lock`
