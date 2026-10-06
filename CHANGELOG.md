@@ -14,6 +14,14 @@ percentage is shown correctly. The card after switching the printer on was not
 reported as tried.
 
 ### Added
+- **Copy the last printer message.** The settings have a button that copies the
+  raw text of the last report from the printer (preferably the last one that
+  contained `print_error`) to the clipboard, so it can be shared when something
+  about the printer's data has to be found out, for example which `print_error`
+  the X1E sends when a print is cancelled. The text is kept only in memory and
+  cleared when a connection is started or ended; it contains printer details
+  such as the serial number, but not the access code. New translation keys
+  `btn_copy_report`, `diag_copied`, `diag_empty`; the dictionaries have 43 keys.
 - **App version in the settings.** The settings show the version of the
   installed app (for example `1.2.7 (14)`: version name and build number), so
   it is always clear which build is on the phone. It is read from the
@@ -27,7 +35,7 @@ reported as tried.
   `FAILED` and the printer's error number `print_error` is 50348044 ("The task
   was canceled"), the card shows "Cancelled" / "Zrušeno" (blue-grey) instead of
   "Failed" / "Chyba tisku". Any other `FAILED` stays "Failed". New translation
-  key `state_cancelled`; the dictionaries have 40 keys. The error number is not
+  key `state_cancelled`; the dictionaries have 40 keys (43 with the later diagnostics keys). The error number is not
   verified on the X1E; if it is wrong, nothing gets worse than before.
 - **The job stays on the card when the print is paused, failed or finished.**
   Before, the task name and the progress bar were shown only in the states

@@ -111,6 +111,16 @@ class MqttService {
 
   TelemetryData _telemetry = TelemetryData();
 
+  // The raw text of the last report with a `print` object, and of the last one
+  // that contained `print_error`. Kept only in memory, for diagnostics (the
+  // settings can copy it); cleared when a connection is started or ended.
+  String? _lastReport;
+  String? _lastErrorReport;
+
+  /// The raw text of a recent report from the printer: the last one that had a
+  /// `print_error`, otherwise the last one at all. Null until a report arrives.
+  String? get lastReport => _lastErrorReport ?? _lastReport;
+
   static double? _asDouble(dynamic value) => value is num ? value.toDouble() : null;
   static int? _asInt(dynamic value) => value is num ? value.toInt() : null;
 
@@ -172,6 +182,8 @@ class MqttService {
     _ip = ip;
     _accessCode = accessCode;
     _reconnectAttempts = 0;
+    _lastReport = null;
+    _lastErrorReport = null;
     _clearTelemetry(); // nothing from a previous connection or printer
     _statusController.add(MqttConnectionStateStatus.connecting);
 
@@ -290,6 +302,11 @@ class MqttService {
 
     _reconnectAttempts = 0; // a working connection, start counting afresh
 
+    _lastReport = payload;
+    if (printData.containsKey('print_error')) {
+      _lastErrorReport = payload;
+    }
+
     double nozzleTemp = _asDouble(printData['nozzle_temper']) ?? _telemetry.nozzleTemp;
     double nozzleTargetTemp =
         _asDouble(printData['nozzle_target_temper']) ?? _telemetry.nozzleTargetTemp;
@@ -372,6 +389,8 @@ class MqttService {
   /// Disconnects and forgets everything received so far.
   void disconnect() {
     _teardownClient();
+    _lastReport = null;
+    _lastErrorReport = null;
     _telemetry = TelemetryData();
     _telemetryController.add(_telemetry);
     _statusController.add(MqttConnectionStateStatus.disconnected);

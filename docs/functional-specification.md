@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.7+14** (state of `main` as of 5 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
+Document version: matches app version **1.2.7+15** (state of `main` as of 5 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
@@ -91,6 +91,7 @@ The settings and the printer card are not shown together: while the settings are
 | App Language | Choice from a dialog: Čeština, English. |
 | Theme | A switch with three values: System, Light, Dark. |
 | App version | Informational only, selectable text, e.g. `1.2.6 (13)` (version name and build number). It is read from the installed app (`package_info_plus`), so it is always the version that is on the phone; if it cannot be read, the field is left out. |
+| Copy last printer message | Button for diagnostics. It copies the raw text of the last report received from the printer (the last one that contained `print_error`, otherwise the last one) to the clipboard, so it can be shared when something about the printer's data has to be found out. The text is kept only in memory and is cleared when a connection is started or ended. It contains printer details (for example the serial number) but not the access code; the notice after copying says to check it before sharing. When nothing has been received yet, a notice says so. |
 | Notice | Small centred text (key `disclaimer`): the app is independent, unofficial and not affiliated with Bambu Lab. |
 | Save | Primary button. Checks and saves the printer details, hides the settings and starts the connection. |
 | Forget printer | Secondary button with a confirmation dialog (**Cancel** / **Forget printer**). |
@@ -297,7 +298,7 @@ The **Task** row and the progress bar with the percentage are shown only when `h
 | `disclaimer` | PrintGlance je nezávislá, neoficiální aplikace. Není oficiální aplikací Bambu Lab a není s touto firmou spojena, ani ji firma neschvaluje či nesponzoruje. | PrintGlance is an independent, unofficial app. It is not an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. |
 | `forget_confirm` | Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód? | Remove the saved printer and its access code from this device? |
 
-The dictionaries contain 40 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
+The dictionaries contain 43 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
 
 ## 10. Non-functional requirements and security
 

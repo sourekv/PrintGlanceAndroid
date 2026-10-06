@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -142,6 +143,22 @@ class _HomeScreenState extends State<HomeScreen> {
     _codeController.dispose();
     _nameController.dispose();
     super.dispose();
+  }
+
+  /// Copies the raw text of the last report from the printer to the clipboard,
+  /// so it can be shared when something about the printer's data has to be
+  /// found out (for example which `print_error` it sends).
+  Future<void> _copyLastReport() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final emptyText = AppLocalizations.of(context, 'diag_empty');
+    final copiedText = AppLocalizations.of(context, 'diag_copied');
+    final report = _mqttService.lastReport;
+    if (report == null) {
+      messenger.showSnackBar(SnackBar(content: Text(emptyText)));
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: report));
+    messenger.showSnackBar(SnackBar(content: Text(copiedText)));
   }
 
   /// Reads the version of the installed app (version name and build number
@@ -520,6 +537,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: 24),
               ],
+
+              OutlinedButton.icon(
+                onPressed: _copyLastReport,
+                icon: const Icon(Icons.copy, size: 18),
+                label: Text(AppLocalizations.of(context, 'btn_copy_report')),
+              ),
+              const SizedBox(height: 24),
 
               Text(
                 AppLocalizations.of(context, 'disclaimer'),
