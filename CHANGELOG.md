@@ -5,11 +5,16 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-The assistant could not compile or run the code; not yet tried on a device.
+The assistant could not compile or run the code. The author built the APK
+(`1.2.7+14`) and tried it on a Bambu Lab X1E with an Android phone: the long job
+name wraps correctly, the paused state works, saving the settings works and the
+app version is shown in the settings. After cancelling a print the printer
+reported `FAILED` and the card showed "Failed". The finished state and the card
+after switching the printer on were not reported as tried.
 
 ### Added
 - **App version in the settings.** The settings show the version of the
-  installed app (for example `1.2.6 (13)`: version name and build number), so
+  installed app (for example `1.2.7 (14)`: version name and build number), so
   it is always clear which build is on the phone. It is read from the
   installed app with the new dependency `package_info_plus` (`^10.2.1`), so it
   cannot differ from the APK. New translation key `label_app_version`
@@ -24,8 +29,14 @@ The assistant could not compile or run the code; not yet tried on a device.
   paused, red when failed and full when finished). The remaining time is shown
   only while running or preparing, because it does not count down otherwise.
   In `IDLE`, `UNKNOWN` and other states nothing is shown, as before. Internally
-  `isPrinting` was renamed to `hasJob`. How the X1E fills the progress, the task
-  name and the remaining time in these states has not been verified.
+  `isPrinting` was renamed to `hasJob`. Tried by the author: the paused state
+  works; after a cancelled print the card showed "Failed" (see the known issue
+  below). The finished state was not reported as tried.
+
+### Known issues
+- A print cancelled by the user is reported by the X1E as `FAILED`, so the card
+  shows "Failed" although the print was only stopped. The app cannot tell a
+  cancelled print from a real failure.
 
 ## 1.2.6
 
