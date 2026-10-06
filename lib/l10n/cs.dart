@@ -25,6 +25,7 @@ const Map<String, String> csTranslations = {
   'theme_light': 'Světlý',
   'theme_dark': 'Tmavý',
   'label_serial_number': 'Sériové číslo',
+  'label_app_version': 'Verze aplikace',
   'label_subtask_name': 'Úloha',
   'label_nozzle_temp': 'Tryska',
   'label_bed_temp': 'Podložka',

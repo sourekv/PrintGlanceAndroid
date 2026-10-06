@@ -7,6 +7,15 @@ Commit hashes refer to the history on `main`.
 
 The assistant could not compile or run the code; not yet tried on a device.
 
+### Added
+- **App version in the settings.** The settings show the version of the
+  installed app (for example `1.2.6 (13)`: version name and build number), so
+  it is always clear which build is on the phone. It is read from the
+  installed app with the new dependency `package_info_plus` (`^10.2.1`), so it
+  cannot differ from the APK. New translation key `label_app_version`
+  (cs/en); the dictionaries have 39 keys. The build updates `pubspec.lock`
+  for the new dependency.
+
 ### Changed
 - **The job stays on the card when the print is paused, failed or finished.**
   Before, the task name and the progress bar were shown only in the states

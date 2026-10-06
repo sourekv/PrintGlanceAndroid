@@ -52,7 +52,7 @@ PrintGlance is an **independent, unofficial project**. It is not an official Bam
 | Minimum Android version | determined by Flutter (`flutter.minSdkVersion`), not set manually in the project |
 | Permissions | `android.permission.INTERNET` (declared in the main manifest) |
 | Network | the printer must be reachable from the phone on the local network, port **8883** (MQTT over TLS) |
-| Dependencies | `mqtt_client`, `shared_preferences`, `flutter_secure_storage`, `flutter_localizations` |
+| Dependencies | `mqtt_client`, `shared_preferences`, `flutter_secure_storage`, `package_info_plus`, `flutter_localizations` |
 
 The project also contains a `windows/` folder from the original Flutter template. It is not a supported target platform and this specification does not describe it.
 
@@ -90,6 +90,7 @@ The settings and the printer card are not shown together: while the settings are
 | Serial number | Informational only, selectable text (can be copied). It appears only after the printer has sent its first message; until then it is missing. |
 | App Language | Choice from a dialog: Čeština, English. |
 | Theme | A switch with three values: System, Light, Dark. |
+| App version | Informational only, selectable text, e.g. `1.2.6 (13)` (version name and build number). It is read from the installed app (`package_info_plus`), so it is always the version that is on the phone; if it cannot be read, the field is left out. |
 | Notice | Small centred text (key `disclaimer`): the app is independent, unofficial and not affiliated with Bambu Lab. |
 | Save | Primary button. Checks and saves the printer details, hides the settings and starts the connection. |
 | Forget printer | Secondary button with a confirmation dialog (**Cancel** / **Forget printer**). |
@@ -294,7 +295,7 @@ The **Task** row and the progress bar with the percentage are shown only when `h
 | `disclaimer` | PrintGlance je nezávislá, neoficiální aplikace. Není oficiální aplikací Bambu Lab a není s touto firmou spojena, ani ji firma neschvaluje či nesponzoruje. | PrintGlance is an independent, unofficial app. It is not an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. |
 | `forget_confirm` | Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód? | Remove the saved printer and its access code from this device? |
 
-The dictionaries contain 38 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
+The dictionaries contain 39 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
 
 ## 10. Non-functional requirements and security
 

@@ -25,6 +25,7 @@ const Map<String, String> enTranslations = {
   'theme_light': 'Light',
   'theme_dark': 'Dark',
   'label_serial_number': 'Serial number',
+  'label_app_version': 'App version',
   'label_subtask_name': 'Task',
   'label_nozzle_temp': 'Nozzle',
   'label_bed_temp': 'Bed',

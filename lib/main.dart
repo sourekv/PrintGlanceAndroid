@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:print_glance_android/printer_card.dart';
@@ -77,6 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
   TelemetryData _telemetry = TelemetryData();
 
   String? _printerName;
+  String? _appVersion; // e.g. "1.2.6 (13)", read from the installed app
   bool _showSettings = true; 
   bool _obscureCode = true;
   String? _ipErrorKey;   // localization key of the IP field error, if any
@@ -127,6 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     });
 
+    _loadAppVersion();
     _loadSavedData();
   }
 
@@ -139,6 +142,20 @@ class _HomeScreenState extends State<HomeScreen> {
     _codeController.dispose();
     _nameController.dispose();
     super.dispose();
+  }
+
+  /// Reads the version of the installed app (version name and build number
+  /// from the APK), so the version shown is always the one on the phone.
+  Future<void> _loadAppVersion() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      if (!mounted) return;
+      setState(() {
+        _appVersion = '${info.version} (${info.buildNumber})';
+      });
+    } catch (_) {
+      // The version is informational only; without it the field is left out.
+    }
   }
 
   /// Reads the access code from secure storage. A code saved by an older
@@ -492,6 +509,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+
+              if (_appVersion != null) ...[
+                InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context, 'label_app_version'),
+                    border: const OutlineInputBorder(),
+                  ),
+                  child: SelectableText(_appVersion!),
+                ),
+                const SizedBox(height: 24),
+              ],
 
               Text(
                 AppLocalizations.of(context, 'disclaimer'),
