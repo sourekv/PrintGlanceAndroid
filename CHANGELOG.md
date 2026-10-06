@@ -9,9 +9,9 @@ The assistant could not compile or run the code. The author built the APK
 (`1.2.7+14`) and tried it on a Bambu Lab X1E with an Android phone: the long job
 name wraps correctly, the paused state works, saving the settings works and the
 app version is shown in the settings. After cancelling a print the printer
-reported `FAILED` and the card showed "Failed". The green progress bar with the
-percentage is shown correctly. The card after switching the printer on was not
-reported as tried.
+reported `FAILED` and the card showed "Failed". The finished state works: the job name stays on the card, the green bar is full
+with 100%, no remaining time is shown and the state is "Finished". The card
+after switching the printer on was not reported as tried.
 
 ### Added
 - **Copy the last printer message.** The settings have a button that copies the
@@ -46,7 +46,8 @@ reported as tried.
   In `IDLE`, `UNKNOWN` and other states nothing is shown, as before. Internally
   `isPrinting` was renamed to `hasJob`. Tried by the author: the paused state
   works; after a cancelled print the card showed "Failed" (see the known issue
-  below); the green progress bar with the percentage is shown correctly.
+  below); the finished state works (name, full green bar with 100%, no remaining
+  time).
 
 ### Known issues
 - The X1E reports a print cancelled by the user as `FAILED`. The app now
