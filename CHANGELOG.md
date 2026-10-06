@@ -3,6 +3,17 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+The assistant could not compile or run the code. Not tried yet.
+
+### Removed
+- **The unused `windows/` folder** from the original Flutter template (18 files,
+  including its default `app_icon.ico`). Windows was never a supported platform;
+  the Android app does not use it. The matching exclusion in `analysis_options.yaml`
+  and the mention in the specification are removed too, and a code comment no
+  longer names the Windows credential store.
+
 ## 1.2.8
 
 Release `v1.2.8` (build `1.2.8+19`), 6 October 2026. The assistant could not
@@ -22,13 +33,6 @@ not described separately. The printer functions did not change since 1.2.7.
   the licence of the old icon, which does not allow redistributing the file; see
   the README for the credit that applies to releases up to 1.2.7. The old image
   is still in the git history.
-
-### Removed
-- **The unused `windows/` folder** from the original Flutter template (18 files,
-  including its default `app_icon.ico`). Windows was never a supported platform;
-  the Android app does not use it. The matching exclusion in `analysis_options.yaml`
-  and the mention in the specification are removed too, and a code comment no
-  longer names the Windows credential store.
 
 ## 1.2.7
 
