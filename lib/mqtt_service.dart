@@ -23,9 +23,9 @@ class TelemetryData {
   final double bedTargetTemp;
   final int remainingMinutes;
   final bool hasJob;
-  // print_error of the last report (0 = no error). With the state FAILED it tells
-  // a print cancelled by the user from a real failure.
-  final int printError;
+  // fail_reason of the last report that contained it (0 = none). With the state
+  // FAILED it tells a print cancelled by the user from a real failure.
+  final int failReason;
   // False until the first message from the printer has been processed (and
   // again after the data was cleared); the card then shows "-" for temperatures.
   final bool hasData;
@@ -41,7 +41,7 @@ class TelemetryData {
     this.bedTargetTemp = 0.0,
     this.remainingMinutes = 0,
     this.hasJob = false,
-    this.printError = 0,
+    this.failReason = 0,
     this.hasData = false,
   });
 
@@ -56,7 +56,7 @@ class TelemetryData {
     double? bedTargetTemp,
     int? remainingMinutes,
     bool? hasJob,
-    int? printError,
+    int? failReason,
     bool? hasData,
   }) {
     return TelemetryData(
@@ -70,7 +70,7 @@ class TelemetryData {
       bedTargetTemp: bedTargetTemp ?? this.bedTargetTemp,
       remainingMinutes: remainingMinutes ?? this.remainingMinutes,
       hasJob: hasJob ?? this.hasJob,
-      printError: printError ?? this.printError,
+      failReason: failReason ?? this.failReason,
       hasData: hasData ?? this.hasData,
     );
   }
@@ -112,17 +112,21 @@ class MqttService {
   TelemetryData _telemetry = TelemetryData();
 
   // The raw text of the last report with a `print` object, and of the last one
-  // that contained `print_error`. Kept only in memory, for diagnostics (the
+  // that contained `fail_reason`. Kept only in memory, for diagnostics (the
   // settings can copy it); cleared when a connection is started or ended.
   String? _lastReport;
   String? _lastErrorReport;
 
   /// The raw text of a recent report from the printer: the last one that had a
-  /// `print_error`, otherwise the last one at all. Null until a report arrives.
+  /// `fail_reason`, otherwise the last one at all. Null until a report arrives.
   String? get lastReport => _lastErrorReport ?? _lastReport;
 
   static double? _asDouble(dynamic value) => value is num ? value.toDouble() : null;
   static int? _asInt(dynamic value) => value is num ? value.toInt() : null;
+
+  // Like _asInt, but also accepts a number sent as text (fail_reason is "50348044").
+  static int? _asIntOrText(dynamic value) =>
+      value is String ? int.tryParse(value.trim()) : _asInt(value);
 
   void requestImmediateUpdate() {
     if (client?.connectionStatus?.state != MqttConnectionState.connected) return;
@@ -303,7 +307,7 @@ class MqttService {
     _reconnectAttempts = 0; // a working connection, start counting afresh
 
     _lastReport = payload;
-    if (printData.containsKey('print_error')) {
+    if (printData.containsKey('fail_reason')) {
       _lastErrorReport = payload;
     }
 
@@ -324,7 +328,7 @@ class MqttService {
     String rawGcodeState = _telemetry.rawGcodeState;
     String? serialNumber = _telemetry.serialNumber;
     String? taskName = _telemetry.taskName;
-    int printError = _telemetry.printError;
+    int failReason = _telemetry.failReason;
 
     // Report topics look like device/<serial>/report.
     final List<String> topicParts = topic.split('/');
@@ -351,9 +355,11 @@ class MqttService {
       progressValue = percent / 100.0;
     }
 
-    final int? error = _asInt(printData['print_error']);
-    if (error != null) {
-      printError = error;
+    // The X1E reports a cancelled print as FAILED with fail_reason 50348044
+    // (print_error stays 0).
+    final int? reason = _asIntOrText(printData['fail_reason']);
+    if (reason != null) {
+      failReason = reason;
     }
 
     final subtaskName = printData['subtask_name'];
@@ -369,7 +375,7 @@ class MqttService {
       remainingMinutes: remainingMinutes,
       progressValue: progressValue,
       hasJob: hasJob,
-      printError: printError,
+      failReason: failReason,
       rawGcodeState: rawGcodeState,
       serialNumber: serialNumber,
       taskName: taskName,

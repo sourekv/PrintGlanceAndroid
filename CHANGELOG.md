@@ -9,15 +9,16 @@ The assistant could not compile or run the code. The author built the APK
 (`1.2.7+14`) and tried it on a Bambu Lab X1E with an Android phone: the long job
 name wraps correctly, the paused state works, saving the settings works and the
 app version is shown in the settings. After cancelling a print the printer
-reported `FAILED` and the card showed "Failed". The finished state works: the job name stays on the card, the green bar is full
+reported `FAILED` and the card showed "Failed"; in build 15 the label "Cancelled"
+flashed up only briefly. The finished state works: the job name stays on the card, the green bar is full
 with 100%, no remaining time is shown and the state is "Finished". The card
 after switching the printer on was not reported as tried.
 
 ### Added
 - **Copy the last printer message.** The settings have a button that copies the
   raw text of the last report from the printer (preferably the last one that
-  contained `print_error`) to the clipboard, so it can be shared when something
-  about the printer's data has to be found out, for example which `print_error`
+  contained `fail_reason`) to the clipboard, so it can be shared when something
+  about the printer's data has to be found out, for example which number
   the X1E sends when a print is cancelled. The text is kept only in memory and
   cleared when a connection is started or ended; it contains printer details
   such as the serial number, but not the access code. New translation keys
@@ -32,11 +33,14 @@ after switching the printer on was not reported as tried.
 
 ### Changed
 - **A cancelled print is shown as "Cancelled", not "Failed".** When the state is
-  `FAILED` and the printer's error number `print_error` is 50348044 ("The task
+  `FAILED` and the printer's `fail_reason` is 50348044 ("The task
   was canceled"), the card shows "Cancelled" / "Zrušeno" (blue-grey) instead of
   "Failed" / "Chyba tisku". Any other `FAILED` stays "Failed". New translation
-  key `state_cancelled`; the dictionaries have 40 keys (43 with the later diagnostics keys). The error number is not
-  verified on the X1E; if it is wrong, nothing gets worse than before.
+  key `state_cancelled`; the dictionaries have 40 keys (43 with the later diagnostics keys). A first version read the number from `print_error`;
+  on the X1E the label then flashed up only briefly, because `print_error` goes
+  back to 0. A report captured from the X1E after a cancelled print shows that
+  the number stays in `fail_reason` (`"50348044"`, sent as text), so the app now
+  reads that field. The label with the new field has not been tried yet.
 - **The job stays on the card when the print is paused, failed or finished.**
   Before, the task name and the progress bar were shown only in the states
   `RUNNING` and `PREPARE` and disappeared at a pause. Now they are shown in
@@ -50,10 +54,10 @@ after switching the printer on was not reported as tried.
   time).
 
 ### Known issues
-- The X1E reports a print cancelled by the user as `FAILED`. The app now
-  recognises it by the error number `print_error` = 50348044 and shows
-  "Cancelled"; the number has not been verified on the X1E yet. If it is wrong,
-  a cancelled print is still shown as "Failed".
+- The X1E reports a print cancelled by the user as `FAILED` with `fail_reason`
+  50348044 (`print_error` is 0). The app recognises it by `fail_reason` and shows
+  "Cancelled"; this has not been tried on the phone yet. Other stopped prints
+  are still shown as "Failed".
 
 ## 1.2.6
 

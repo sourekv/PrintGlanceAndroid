@@ -147,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Copies the raw text of the last report from the printer to the clipboard,
   /// so it can be shared when something about the printer's data has to be
-  /// found out (for example which `print_error` it sends).
+  /// found out (for example which `fail_reason` it sends).
   Future<void> _copyLastReport() async {
     final messenger = ScaffoldMessenger.of(context);
     final emptyText = AppLocalizations.of(context, 'diag_empty');
@@ -570,7 +570,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 taskName: _telemetry.taskName ?? '-',
                 gcodeState: _telemetry.rawGcodeState,
                 hasJob: _telemetry.hasJob,
-                printError: _telemetry.printError,
+                failReason: _telemetry.failReason,
                 progressValue: _telemetry.progressValue,
                 percentText: (_telemetry.progressValue * 100).toInt().toString(),
                 nozzleTemp: _telemetry.nozzleTemp,

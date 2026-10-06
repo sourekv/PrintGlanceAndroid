@@ -7,7 +7,7 @@ class PrinterCard extends StatelessWidget {
   final String taskName; 
   final String gcodeState;
   final bool hasJob;
-  final int printError; // print_error of the printer; see _displayState
+  final int failReason; // fail_reason of the printer; see _displayState
   final double progressValue;
   final String percentText;
   
@@ -27,7 +27,7 @@ class PrinterCard extends StatelessWidget {
     required this.taskName, 
     required this.gcodeState,
     required this.hasJob,
-    required this.printError,
+    required this.failReason,
     required this.progressValue,
     required this.percentText,
     required this.nozzleTemp,
@@ -40,15 +40,15 @@ class PrinterCard extends StatelessWidget {
     this.onRetry,
   });
 
-  // print_error reported by the printer when the user cancels a print ("The task
+  // fail_reason reported by the printer when the user cancels a print ("The task
   // was canceled", 0x0300400C). The state is then FAILED, but it is not a
-  // failure. Any other FAILED stays "Failed".
-  static const int _cancelledPrintError = 50348044;
+  // failure. Any other FAILED stays "Failed". Seen on a Bambu Lab X1E.
+  static const int _cancelledFailReason = 50348044;
 
   // The state as the card shows it: FAILED with the "cancelled" error becomes
   // CANCELLED, everything else is the state reported by the printer.
   String get _displayState =>
-      (gcodeState == 'FAILED' && printError == _cancelledPrintError) ? 'CANCELLED' : gcodeState;
+      (gcodeState == 'FAILED' && failReason == _cancelledFailReason) ? 'CANCELLED' : gcodeState;
 
   Color _getStateColor(String state) {
     switch (state.toUpperCase()) {
