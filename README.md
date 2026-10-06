@@ -66,6 +66,10 @@ Besides Gemini AI (see above), the code was reviewed and improved with [Claude C
 | `6949a9f` | **Separate settings and card:** the status card is no longer shown below the settings; **Save** (formerly "Save and connect") and **Forget printer** are the last controls of the settings, and the settings are hidden as soon as **Save** is pressed. Released in 1.2.4. |
 | `5d97618` | **Long job name:** the name wraps to at most two lines instead of pushing the progress ring out of the card. Released in 1.2.5. |
 | `18c93c8` | **Linear progress bar:** while printing, the card shows a bar over its full width at the bottom with the percentage and the remaining time under it, instead of the progress ring. Released in 1.2.6. |
+| `891fd32` | **Job in all states:** the task name and the progress bar stay on the card when the print is paused, failed or finished (before: only while running or preparing). Released in 1.2.7. |
+| `409e5d7` | **App version in the settings:** the settings show the version and build number of the installed app (`package_info_plus`). Released in 1.2.7. |
+| `8c89a06` | **Cancelled print:** a print cancelled on the printer is shown as "Cancelled" / "Zrušeno" instead of "Failed"; refined in `c524777` and `bde0c10` after the status history of an X1E showed that the number 50348044 arrives first in `print_error` and then in `fail_reason`. Released in 1.2.7. |
+| `5e8affc` | **Copy printer diagnostics:** a button in the settings copies a short history of the status fields and the last report from the printer to the clipboard (extended in `701e814`). Released in 1.2.7. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
 ### Known notes and ideas

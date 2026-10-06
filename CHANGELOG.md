@@ -3,22 +3,22 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.7
 
-The assistant could not compile or run the code. The author built the APK
-(`1.2.7+14`) and tried it on a Bambu Lab X1E with an Android phone: the long job
-name wraps correctly, the paused state works, saving the settings works and the
-app version is shown in the settings. After cancelling a print the printer
-reported `FAILED` and the card showed "Failed". The finished state works: the
-job name stays on the card, the green bar is full with 100%, no remaining time
-is shown and the state is "Finished". The card after switching the printer on
-was not reported as tried. For the cancelled print the author tried builds 15,
-16 and 17 and sent the status history recorded by build 17 (see the entry about
-"Cancelled" below). With build 18 (`1.2.7+18`) the card showed "Cancelled" right
-away after a print was cancelled from the printer's front panel.
+Release `v1.2.7` (build `1.2.7+18`), 6 October 2026. The assistant could not
+compile or run the code. The author built the APK and tried it on a Bambu Lab
+X1E with an Android phone, with the test builds `1.2.7+14` to `1.2.7+18`.
+Confirmed: a long job name wraps correctly, the paused state works, saving the
+settings works, the app version is shown in the settings, and the finished
+state works (the job name stays on the card, the green bar is full with 100%,
+no remaining time is shown and the state is "Finished"). In the first test
+build, a print cancelled from the printer's front panel showed "Failed"; with
+the last build (18) it shows "Cancelled" right away (see the entry below; the
+status history sent by the author in build 17 showed how the printer reports
+it). The card after switching the printer on was not reported as tried.
 
 ### Added
-- **Copy printer diagnostics.** The settings have a button that copies to the
+- **Copy printer diagnostics** (`5e8affc`, `701e814`). The settings have a button that copies to the
   clipboard a short history of the status fields (`gcode_state`, `fail_reason`,
   `print_error`, `mc_print_error_code`, `err`; one line with the time for every
   change, at most 60 lines) followed by the raw text of a recent report from the
@@ -28,7 +28,7 @@ away after a print was cancelled from the printer's front panel.
   connection is started or ended; the report contains printer details such as
   the serial number, but not the access code. New translation keys
   `btn_copy_report`, `diag_copied`, `diag_empty`; the dictionaries have 43 keys.
-- **App version in the settings.** The settings show the version of the
+- **App version in the settings** (`409e5d7`). The settings show the version of the
   installed app (for example `1.2.7 (14)`: version name and build number), so
   it is always clear which build is on the phone. It is read from the
   installed app with the new dependency `package_info_plus` (`^10.2.1`), so it
@@ -37,7 +37,8 @@ away after a print was cancelled from the printer's front panel.
   for the new dependency.
 
 ### Changed
-- **A cancelled print is shown as "Cancelled", not "Failed".** When the state is
+- **A cancelled print is shown as "Cancelled", not "Failed"** (`8c89a06`,
+  `c524777`, `bde0c10`). When the state is
   `FAILED` and the printer reports the number 50348044 ("The task was
   canceled") in `print_error` or in `fail_reason`, the card shows "Cancelled" /
   "Zrušeno" (blue-grey) instead of "Failed" / "Chyba tisku". Any other `FAILED`
@@ -51,7 +52,7 @@ away after a print was cancelled from the printer's front panel.
   for a few seconds and then went back to "Failed"; build 16 read only
   `fail_reason`, so "Failed" was shown first. The app now uses either of the two
   fields. Tried by the author with build 18: "Cancelled" appears right away.
-- **The job stays on the card when the print is paused, failed or finished.**
+- **The job stays on the card when the print is paused, failed or finished** (`891fd32`).
   Before, the task name and the progress bar were shown only in the states
   `RUNNING` and `PREPARE` and disappeared at a pause. Now they are shown in
   `RUNNING`, `PREPARE`, `PAUSE`, `FAILED` and `FINISH` (the bar is orange when
