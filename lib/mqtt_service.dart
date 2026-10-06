@@ -23,8 +23,12 @@ class TelemetryData {
   final double bedTargetTemp;
   final int remainingMinutes;
   final bool hasJob;
-  // fail_reason of the last report that contained it (0 = none). With the state
-  // FAILED it tells a print cancelled by the user from a real failure.
+  // print_error and fail_reason of the last reports that contained them (0 =
+  // none). With the state FAILED they tell a print cancelled by the user from a
+  // real failure. The printer sends the number first in print_error, a few
+  // seconds later it also appears in fail_reason, and print_error then returns
+  // to 0 while fail_reason keeps it.
+  final int printError;
   final int failReason;
   // False until the first message from the printer has been processed (and
   // again after the data was cleared); the card then shows "-" for temperatures.
@@ -41,6 +45,7 @@ class TelemetryData {
     this.bedTargetTemp = 0.0,
     this.remainingMinutes = 0,
     this.hasJob = false,
+    this.printError = 0,
     this.failReason = 0,
     this.hasData = false,
   });
@@ -56,6 +61,7 @@ class TelemetryData {
     double? bedTargetTemp,
     int? remainingMinutes,
     bool? hasJob,
+    int? printError,
     int? failReason,
     bool? hasData,
   }) {
@@ -70,6 +76,7 @@ class TelemetryData {
       bedTargetTemp: bedTargetTemp ?? this.bedTargetTemp,
       remainingMinutes: remainingMinutes ?? this.remainingMinutes,
       hasJob: hasJob ?? this.hasJob,
+      printError: printError ?? this.printError,
       failReason: failReason ?? this.failReason,
       hasData: hasData ?? this.hasData,
     );
@@ -366,6 +373,7 @@ class MqttService {
     String rawGcodeState = _telemetry.rawGcodeState;
     String? serialNumber = _telemetry.serialNumber;
     String? taskName = _telemetry.taskName;
+    int printError = _telemetry.printError;
     int failReason = _telemetry.failReason;
 
     // Report topics look like device/<serial>/report.
@@ -393,8 +401,12 @@ class MqttService {
       progressValue = percent / 100.0;
     }
 
-    // The X1E reports a cancelled print as FAILED with fail_reason 50348044
-    // (print_error stays 0).
+    // The X1E reports a cancelled print as FAILED with the number 50348044, first
+    // in print_error and a few seconds later in fail_reason (sent as text).
+    final int? error = _asIntOrText(printData['print_error']);
+    if (error != null) {
+      printError = error;
+    }
     final int? reason = _asIntOrText(printData['fail_reason']);
     if (reason != null) {
       failReason = reason;
@@ -413,6 +425,7 @@ class MqttService {
       remainingMinutes: remainingMinutes,
       progressValue: progressValue,
       hasJob: hasJob,
+      printError: printError,
       failReason: failReason,
       rawGcodeState: rawGcodeState,
       serialNumber: serialNumber,

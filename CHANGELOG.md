@@ -9,10 +9,12 @@ The assistant could not compile or run the code. The author built the APK
 (`1.2.7+14`) and tried it on a Bambu Lab X1E with an Android phone: the long job
 name wraps correctly, the paused state works, saving the settings works and the
 app version is shown in the settings. After cancelling a print the printer
-reported `FAILED` and the card showed "Failed"; in build 15 the label "Cancelled"
-flashed up only briefly, and so it did in build 16 with the new field. The finished state works: the job name stays on the card, the green bar is full
-with 100%, no remaining time is shown and the state is "Finished". The card
-after switching the printer on was not reported as tried.
+reported `FAILED` and the card showed "Failed". The finished state works: the
+job name stays on the card, the green bar is full with 100%, no remaining time
+is shown and the state is "Finished". The card after switching the printer on
+was not reported as tried. For the cancelled print the author tried builds 15,
+16 and 17 and sent the status history recorded by build 17 (see the entry about
+"Cancelled" below); the final change (build 18) has not been tried yet.
 
 ### Added
 - **Copy printer diagnostics.** The settings have a button that copies to the
@@ -35,16 +37,19 @@ after switching the printer on was not reported as tried.
 
 ### Changed
 - **A cancelled print is shown as "Cancelled", not "Failed".** When the state is
-  `FAILED` and the printer's `fail_reason` is 50348044 ("The task
-  was canceled"), the card shows "Cancelled" / "Zrušeno" (blue-grey) instead of
-  "Failed" / "Chyba tisku". Any other `FAILED` stays "Failed". New translation
-  key `state_cancelled`; the dictionaries have 40 keys (43 with the later diagnostics keys). A first version read the number from `print_error`;
-  on the X1E the label then flashed up only briefly, because `print_error` goes
-  back to 0. A report captured from the X1E after a cancelled print shows that
-  the number stays in `fail_reason` (`"50348044"`, sent as text), so the app now
-  reads that field. With it (build 16) the label again appeared only briefly and the
-  card then showed "Failed"; the cause is not known yet (see the diagnostics
-  entry above).
+  `FAILED` and the printer reports the number 50348044 ("The task was
+  canceled") in `print_error` or in `fail_reason`, the card shows "Cancelled" /
+  "Zrušeno" (blue-grey) instead of "Failed" / "Chyba tisku". Any other `FAILED`
+  stays "Failed". New translation key `state_cancelled`; the dictionaries have 43
+  keys with the diagnostics keys. The status history recorded on the X1E after a
+  cancelled print (build 17) shows the order: first `FAILED` with `print_error`
+  50348044 and `fail_reason` still `"0"`, three seconds later `fail_reason`
+  `"50348044"` (sent as text), and another three seconds later `print_error`
+  back to 0 while `fail_reason` keeps the number (it is reset to `"0"` when the
+  next print starts). Build 15 read only `print_error`, so "Cancelled" appeared
+  for a few seconds and then went back to "Failed"; build 16 read only
+  `fail_reason`, so "Failed" was shown first. The app now uses either of the two
+  fields. Not tried yet.
 - **The job stays on the card when the print is paused, failed or finished.**
   Before, the task name and the progress bar were shown only in the states
   `RUNNING` and `PREPARE` and disappeared at a pause. Now they are shown in
@@ -58,11 +63,11 @@ after switching the printer on was not reported as tried.
   time).
 
 ### Known issues
-- The X1E reports a print cancelled by the user as `FAILED` with `fail_reason`
-  50348044 (`print_error` is 0). The app recognises it by `fail_reason` and shows
-  "Cancelled", but on the phone the label shows only for a moment and then the
-  card shows "Failed" again (builds 15 and 16); the reason is not known yet. Other
-  stopped prints are shown as "Failed".
+- The number 50348044 was seen only for a print cancelled from the printer's
+  front panel on the X1E. How other ways of stopping a print and real failures
+  are reported has not been checked; they are shown as "Failed". While no new
+  print has started, `fail_reason` keeps the last value, so a printer that is
+  still in the state `FAILED` after a cancelled print keeps showing "Cancelled".
 
 ## 1.2.6
 

@@ -571,6 +571,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 taskName: _telemetry.taskName ?? '-',
                 gcodeState: _telemetry.rawGcodeState,
                 hasJob: _telemetry.hasJob,
+                printError: _telemetry.printError,
                 failReason: _telemetry.failReason,
                 progressValue: _telemetry.progressValue,
                 percentText: (_telemetry.progressValue * 100).toInt().toString(),
