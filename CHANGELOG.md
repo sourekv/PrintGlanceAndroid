@@ -14,7 +14,8 @@ job name stays on the card, the green bar is full with 100%, no remaining time
 is shown and the state is "Finished". The card after switching the printer on
 was not reported as tried. For the cancelled print the author tried builds 15,
 16 and 17 and sent the status history recorded by build 17 (see the entry about
-"Cancelled" below); the final change (build 18) has not been tried yet.
+"Cancelled" below). With build 18 (`1.2.7+18`) the card showed "Cancelled" right
+away after a print was cancelled from the printer's front panel.
 
 ### Added
 - **Copy printer diagnostics.** The settings have a button that copies to the
@@ -49,7 +50,7 @@ was not reported as tried. For the cancelled print the author tried builds 15,
   next print starts). Build 15 read only `print_error`, so "Cancelled" appeared
   for a few seconds and then went back to "Failed"; build 16 read only
   `fail_reason`, so "Failed" was shown first. The app now uses either of the two
-  fields. Not tried yet.
+  fields. Tried by the author with build 18: "Cancelled" appears right away.
 - **The job stays on the card when the print is paused, failed or finished.**
   Before, the task name and the progress bar were shown only in the states
   `RUNNING` and `PREPARE` and disappeared at a pause. Now they are shown in
@@ -64,10 +65,13 @@ was not reported as tried. For the cancelled print the author tried builds 15,
 
 ### Known issues
 - The number 50348044 was seen only for a print cancelled from the printer's
-  front panel on the X1E. How other ways of stopping a print and real failures
-  are reported has not been checked; they are shown as "Failed". While no new
-  print has started, `fail_reason` keeps the last value, so a printer that is
-  still in the state `FAILED` after a cancelled print keeps showing "Cancelled".
+  front panel on the X1E. How other ways of stopping a print (for example from
+  the phone or from the slicer) and real failures are reported has not been
+  checked; they are shown as "Failed".
+- The card keeps showing the last state, for example "Cancelled", until the next
+  print starts, because the printer stays in the state `FAILED` and keeps
+  `fail_reason`. The author confirmed this behaviour; whether and how it should
+  change is still to be decided.
 
 ## 1.2.6
 
