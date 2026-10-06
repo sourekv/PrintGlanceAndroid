@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.7+18** (state of `main` as of 6 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
+Document version: matches app version **1.2.8+19** (state of `main` as of 6 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
@@ -356,6 +356,7 @@ The list is based on the code and does not describe defects verified on a device
 | `lib/printer_card.dart` | the `PrinterCard` widget with the printer card |
 | `lib/l10n/cs.dart`, `lib/l10n/en.dart` | text dictionaries |
 | `lib/l10n/languages.dart` | the list of supported languages |
+| `assets/icon/` | the app icon: SVG sources, 1024 px renders and a description (`assets/icon/README.md`); the Android icon resources generated from it are in `android/app/src/main/res/` |
 | `CHANGELOG.md` | overview of changes by version |
 | `release-notes/` | texts of the GitHub releases, one file per version (e.g. `v1.2.1.md`); used with `gh release create --notes-file` |
 | `android/` | Android build configuration, manifest, signing (`key.properties` is not committed to the repository) |

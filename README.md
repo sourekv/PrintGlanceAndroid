@@ -34,7 +34,7 @@ The code was later reviewed and extended with **Claude** (Anthropic), used throu
 
 ## Credits & Attributions
 
-* 3D printer icon created by [Magnific - Flaticon](https://www.flaticon.com/free-icons/3d-printer)
+* The app icon is an original design made for this project (SVG sources in `assets/icon/`); it contains no third-party artwork. Releases up to 1.2.7 used a 3D printer icon created by [Magnific - Flaticon](https://www.flaticon.com/free-icons/3d-printer).
 
 ## Code Review with Claude Code
 

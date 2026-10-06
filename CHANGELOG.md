@@ -3,6 +3,24 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+The assistant could not compile or run the code, and the icon has not been tried
+on a phone yet.
+
+### Changed
+- **New app icon, an original design.** The 3D printer icon from Flaticon is
+  replaced by a drawing made for this project: a progress ring with a printer
+  nozzle and a freshly laid layer, dark blue with a teal accent. The author chose
+  this variant from drafts. It is an Android adaptive icon (separate foreground
+  and background layers, plus a monochrome layer for themed icons on Android 13
+  and later); the legacy launcher icons are replaced too. The SVG sources are in
+  `assets/icon/`, with a description of the files. `assets/icon/app_icon.png` is
+  opaque, 1024 x 1024, ready for a future iOS icon. The reason for the change is
+  the licence of the old icon, which does not allow redistributing the file; see
+  the README for the credit that applies to releases up to 1.2.7. The old image
+  is still in the git history.
+
 ## 1.2.7
 
 Release `v1.2.7` (build `1.2.7+18`), 6 October 2026. The assistant could not
