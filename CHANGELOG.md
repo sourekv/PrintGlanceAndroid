@@ -3,6 +3,20 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+### Added
+- **`tool/probe_connection.dart`, a connection probe for development.** It is
+  not part of the app. It connects to the printer like the app does and, for
+  several edge situations (wrong access code, closed port, plain TCP on the TLS
+  port, another address in the network, unroutable address, unknown host name,
+  nothing listening locally), prints the exact exception type, its text, the OS
+  error and the MQTT connection status with the return code. With `--watch` it
+  reports how and when an established connection drops (printer switched off,
+  Wi-Fi lost). The access code is never printed. Its purpose is to base the
+  classification of connection errors on real data. The assistant could not
+  compile or run the script; it has not been run yet.
+
 ## 1.2.10
 
 Release `v1.2.10` (build `1.2.10+21`), 7 October 2026. The assistant could not
