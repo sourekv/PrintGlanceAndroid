@@ -3,14 +3,15 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.10
 
-The assistant could not compile or run the code. The author built the APK
-(`1.2.10+21`), installed it on an Android phone and confirmed that the new amber
-icon is fine; the other functions did not change since 1.2.9.
+Release `v1.2.10` (build `1.2.10+21`), 7 October 2026. The assistant could not
+compile or run the code. The author built the APK, installed it on an Android
+phone and confirmed that the new amber icon is fine. The printer functions did
+not change since 1.2.9.
 
 ### Changed
-- **The app icon is amber instead of dark blue** (`87c93cb`). The author saw on the
+- **The app icon is amber instead of dark blue** (`87c93cb`, `f1dc9dd`). The author saw on the
   phone that the dark icon blends into a dark wallpaper and looks smaller than
   the other icons (its tile is as large as theirs and the drawing is not smaller;
   the low contrast is the reason). The author chose the amber variant from

@@ -73,6 +73,7 @@ How the work is divided: the author decides what to build, tries every change on
 | `8c89a06` | **Cancelled print:** a print cancelled on the printer is shown as "Cancelled" / "Zrušeno" instead of "Failed"; refined in `c524777` and `bde0c10` after the status history of an X1E showed that the number 50348044 arrives first in `print_error` and then in `fail_reason`. Released in 1.2.7. |
 | `5e8affc` | **Copy printer diagnostics:** a button in the settings copies a short history of the status fields and the last report from the printer to the clipboard (extended in `701e814`). Released in 1.2.7. |
 | `cc36359` | **New app icon:** an original design (progress ring with a printer nozzle and a laid layer) replaces the Flaticon icon; Android adaptive icon with a monochrome layer, SVG sources in `assets/icon/`. Released in 1.2.8. |
+| `87c93cb` | **Amber app icon:** the icon is amber with a dark blue progress arc instead of dark blue, because the dark icon blended into dark wallpapers. Released in 1.2.10. |
 | `0719581` | **Cleanup:** the unused `windows/` folder from the Flutter template is removed (`/windows/` is ignored by git), and so is the unused development dependency `flutter_launcher_icons` (`a386bcc`); two libraries are updated to newer patch versions (`2e09082`). Released in 1.2.9. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
