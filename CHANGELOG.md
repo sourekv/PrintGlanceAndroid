@@ -5,7 +5,9 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-The assistant could not compile or run the code. Not tried yet.
+The assistant could not compile or run the code. The author built the APK
+(`1.2.10+21`), installed it on an Android phone and confirmed that the new amber
+icon is fine; the other functions did not change since 1.2.9.
 
 ### Changed
 - **The app icon is amber instead of dark blue** (`87c93cb`). The author saw on the
