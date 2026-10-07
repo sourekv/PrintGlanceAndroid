@@ -5,6 +5,19 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
+The assistant could not compile or run the code. Not tried yet.
+
+### Changed
+- **The app icon is amber instead of dark blue** (`87c93cb`). The author saw on the
+  phone that the dark icon blends into a dark wallpaper and looks smaller than
+  the other icons (its tile is as large as theirs and the drawing is not smaller;
+  the low contrast is the reason). The author chose the amber variant from
+  drafts: amber gradient background (#FFB938 to #F2780C), white nozzle and ring
+  track, dark blue progress arc and laid layer. The drawing is unchanged. The SVG
+  sources, the 1024 px renders, the Android icon resources and the description in
+  `assets/icon/README.md` are updated; the monochrome layer for themed icons is
+  unchanged.
+
 ### Documentation
 - The README section "Code Review with Claude Code" is now "Development with
   Claude Code": it says that Claude Code is used for regular development, not only

@@ -9,8 +9,8 @@ Flaticon instead (see the main README).
 
 | File | Purpose |
 |------|---------|
-| `app_icon.svg` | Full icon: dark gradient background, ring, nozzle. Master for the legacy launcher icons and for a future iOS icon. |
-| `app_icon_foreground.svg` | The same drawing without the background, on transparent. Foreground layer of the Android adaptive icon. |
+| `app_icon.svg` | Full icon: amber gradient background (#FFB938 to #F2780C), white nozzle and ring track, dark blue (#1F2A44) progress arc and laid layer. Master for the legacy launcher icons and for a future iOS icon. |
+| `app_icon_foreground.svg` | The same drawing without the background, on transparent (the colours are chosen for the amber background). Foreground layer of the Android adaptive icon. |
 | `app_icon_monochrome.svg` | One-colour version (white, the track at 40% opacity). Monochrome layer for Android 13+ themed icons. |
 
 ## Generated files (committed)
@@ -18,7 +18,7 @@ Flaticon instead (see the main README).
 - `app_icon.png`, `app_icon_foreground.png`, `app_icon_monochrome.png`: 1024 x 1024 renders of the sources. `app_icon.png` is opaque (no alpha channel), as the App Store requires.
 - `android/app/src/main/res/mipmap-*/ic_launcher.png`: legacy launcher icons, 48 to 192 px.
 - `android/app/src/main/res/drawable-*/ic_launcher_foreground.png` and `ic_launcher_monochrome.png`: adaptive layers, 108 dp at mdpi to xxxhdpi (108 to 432 px).
-- `android/app/src/main/res/drawable/ic_launcher_background.xml`: the gradient background of the adaptive icon.
+- `android/app/src/main/res/drawable/ic_launcher_background.xml`: the amber gradient background of the adaptive icon (the same two colours as in `app_icon.svg`).
 - `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`: the adaptive icon (background, foreground, monochrome).
 
 The drawing keeps all important parts inside the central 60% of the canvas, so
