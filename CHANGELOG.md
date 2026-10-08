@@ -9,8 +9,9 @@ Release `v1.2.11` (build `1.2.11+22`), 8 October 2026. The assistant could not
 compile or run the code. The behaviour of the connection errors was measured by
 the author with the script `tool/probe_connection.dart` on Windows against a
 Bambu Lab X1E. The author built the app and tried it on an Android phone: the
-"Printer not reachable" message and a normal connection work. The "Wrong access
-code" message and the other scenarios were not reported as tried.
+"Printer not reachable" message, the "Wrong access code" message and a normal
+connection work. That the app stops retrying after a connection loss with a
+wrong code was not tried separately.
 
 ### Changed
 - **Connection errors are told apart.** A wrong access code (the printer answers
