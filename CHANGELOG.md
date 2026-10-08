@@ -5,6 +5,24 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
+### Changed
+- **Connection errors are told apart.** A wrong access code (the printer answers
+  with the return code `notAuthorized` or `badUsernameOrPassword`) now shows
+  "Wrong access code" on the card and a notice about the access code; a printer
+  that cannot be reached (a `SocketException`: switched off, another network,
+  another address) shows "Printer not reachable" and a notice that names these
+  causes. Any other error keeps "Connection error" and the old notice. The
+  sorting (`classifyConnectionFailure` in `lib/mqtt_service.dart`) uses only the
+  exception type and the return code. It is based on the measurements made with
+  `tool/probe_connection.dart` on Windows; Android was not measured.
+- **A wrong access code is no longer retried.** After a connection loss the app
+  skips the remaining automatic attempts when the printer refuses the access
+  code, because the same code cannot succeed, and shows the error at once.
+- Four new texts in the Czech and English dictionaries (47 keys now). A unit
+  test of the sorting is in `test/connection_failure_test.dart`. The assistant
+  could not compile or run the code or the test; the change has not been tried
+  on a phone yet.
+
 ### Added
 - **`tool/probe_connection.dart`, a connection probe for development.** It is
   not part of the app. It connects to the printer like the app does and, for

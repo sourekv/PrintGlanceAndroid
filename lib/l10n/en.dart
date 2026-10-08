@@ -40,6 +40,10 @@ const Map<String, String> enTranslations = {
   'mqtt_status_connected': 'Connected',
   'mqtt_status_disconnected': 'Disconnected',
   'mqtt_status_error': 'Connection error',
+  'mqtt_status_wrong_code': 'Wrong access code',
+  'mqtt_status_unreachable': 'Printer not reachable',
+  'error_wrong_access_code': 'The printer refused the access code. Check the access code in the settings.',
+  'error_unreachable': 'The printer is not reachable. Check that it is switched on, that the IP address is correct and that you are on the same network as the printer.',
   'error_connect_failed': 'Could not connect to the printer. Check the IP address and access code, and that you are on the same network as the printer.',
   'disclaimer': 'PrintGlance is an independent, unofficial app. It is not an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab.',
 };

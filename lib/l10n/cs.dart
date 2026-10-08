@@ -40,6 +40,10 @@ const Map<String, String> csTranslations = {
   'mqtt_status_connected': 'Připojeno',
   'mqtt_status_disconnected': 'Odpojeno',
   'mqtt_status_error': 'Chyba připojení',
+  'mqtt_status_wrong_code': 'Špatný přístupový kód',
+  'mqtt_status_unreachable': 'Tiskárna není dosažitelná',
+  'error_wrong_access_code': 'Tiskárna odmítla přístupový kód. Zkontrolujte přístupový kód v nastavení.',
+  'error_unreachable': 'Tiskárna není dosažitelná. Zkontrolujte, že je zapnutá, že IP adresa je správná a že jste ve stejné síti jako tiskárna.',
   'error_connect_failed': 'K tiskárně se nepodařilo připojit. Zkontrolujte IP adresu a přístupový kód a že jste ve stejné síti jako tiskárna.',
   'disclaimer': 'PrintGlance je nezávislá, neoficiální aplikace. Není oficiální aplikací Bambu Lab a není s touto firmou spojena, ani ji firma neschvaluje či nesponzoruje.',
 };

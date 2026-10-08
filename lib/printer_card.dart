@@ -20,6 +20,7 @@ class PrinterCard extends StatelessWidget {
   final bool hasData; // false: no data received yet, temperatures are shown as "-"
 
   final MqttConnectionStateStatus mqttStatus;
+  final ConnectionFailure connectionFailure; // why the status is an error
   final VoidCallback? onRetry; // shown as a button while the status is an error
 
   const PrinterCard({
@@ -39,6 +40,7 @@ class PrinterCard extends StatelessWidget {
     required this.remainingMinutes,
     required this.hasData,
     required this.mqttStatus,
+    this.connectionFailure = ConnectionFailure.none,
     this.onRetry,
   });
 
@@ -97,7 +99,15 @@ class PrinterCard extends StatelessWidget {
       case MqttConnectionStateStatus.connecting:
         return AppLocalizations.of(context, 'mqtt_status_connecting');
       case MqttConnectionStateStatus.error:
-        return AppLocalizations.of(context, 'mqtt_status_error');
+        switch (connectionFailure) {
+          case ConnectionFailure.wrongAccessCode:
+            return AppLocalizations.of(context, 'mqtt_status_wrong_code');
+          case ConnectionFailure.unreachable:
+            return AppLocalizations.of(context, 'mqtt_status_unreachable');
+          case ConnectionFailure.none:
+          case ConnectionFailure.other:
+            return AppLocalizations.of(context, 'mqtt_status_error');
+        }
       case MqttConnectionStateStatus.disconnected:
         return AppLocalizations.of(context, 'mqtt_status_disconnected');
     }

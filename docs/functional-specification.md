@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.10+21** (state of `main` as of 7 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
+Document version: matches app version **1.2.10+21** plus the changes listed under "Unreleased" in the [CHANGELOG](../CHANGELOG.md) (state of `main` as of 8 October 2026).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
@@ -61,8 +61,8 @@ PrintGlance is an **independent, unofficial project**. It is not an official Bam
 | S1 | First start | The user fills in the name (optional), the IP address and the access code of the printer and presses **Save**. The settings are hidden at once and the printer card shows the progress of connecting. |
 | S2 | Later starts | The app loads the saved details and connects automatically. The settings stay hidden. |
 | S3 | Watching a print | The user opens the app and sees the state, the percentage, the remaining time, the job name and the temperatures on the card. |
-| S4 | Connection loss | The connection is interrupted. The app tries to reconnect by itself five times (about a minute) and the connection status is "Connecting..." during that time. The data disappears from the card as soon as the connection is lost. If the attempts fail, the status changes to "Connection error" and the user can press **Try again**. |
-| S5 | Wrong details | The field is highlighted with an error message. After a failed connection a notice is shown and the card shows "Connection error" with the **Try again** button; the settings are not opened by the app. |
+| S4 | Connection loss | The connection is interrupted. The app tries to reconnect by itself five times (about a minute) and the connection status is "Connecting..." during that time. The data disappears from the card as soon as the connection is lost. If the attempts fail, the status changes to "Printer not reachable" (or "Connection error" when the cause is not known) and the user can press **Try again**. |
+| S5 | Wrong details | The field is highlighted with an error message. After a failed connection a notice is shown and the card shows the cause with the **Try again** button: "Wrong access code" when the printer refused the code, "Printer not reachable" when it could not be reached (switched off, another network, another address), otherwise "Connection error"; the settings are not opened by the app. |
 | S6 | Changing the printer or the code | The user opens the settings (gear icon), changes the details and presses **Save** again. |
 | S7 | Forgetting the printer | In the settings the user presses **Forget printer** and confirms. The details are deleted. |
 | S8 | Language and appearance | In the settings the user changes the language or the theme. The choice is saved. |
@@ -102,13 +102,13 @@ It is shown whenever the settings are hidden (also without a connection). It is 
 
 | Item | Shown when | Content |
 |------|------------|---------|
-| Connection status | always | a coloured dot and text: Connecting... (orange), Connected (green), Disconnected (grey), Connection error (red) |
+| Connection status | always | a coloured dot and text: Connecting... (orange), Connected (green), Disconnected (grey), and in red one of: Wrong access code, Printer not reachable, Connection error (see FR-4) |
 | Printer Name | always | the entered name, otherwise `-` |
 | Task | a job is shown (see [chapter 8](#8-printer-states)) and its name is known | `subtask_name` from the printer; a long name wraps to at most two lines and then ends with `...`, so it never widens the card beyond the screen |
 | Nozzle | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Bed | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Status | always | the localized printer state, coloured by state (see [chapter 8](#8-printer-states)) |
-| Try again | the connection status is "Connection error" | a button that starts the connection again with the entered details (including the input check, see FR-2) |
+| Try again | the connection status is an error (red) | a button that starts the connection again with the entered details (including the input check, see FR-2) |
 | Progress bar | a job is shown (see [chapter 8](#8-printer-states)) | a bar over the full width of the card, filled according to the progress, colour by state; under it the percentage and, if more than 0 minutes remain and the state is `RUNNING` or `PREPARE`, the remaining time after a dot, e.g. `42% · Remaining: 2 h 15 m` (`45 m` in English when less than an hour, `45 min` in Czech) |
 
 Temperatures are rounded to whole numbers. Units of the remaining time: `h` and `min` (Czech), `h` and `m` (English).
@@ -148,7 +148,7 @@ Temperatures are rounded to whole numbers. Units of the remaining time: `h` and 
 - The connection parameters are described in [chapter 6](#6-communication-with-the-printer).
 - On a new connection call the previous client, timer and message listener are stopped first, so that nothing from the old connection keeps running.
 - The settings are hidden when the connection is started with valid details (**Save**), not only after it succeeds, so that the result is visible on the card.
-- On a failed **first** connection (after start or after pressing **Save**): the connection status is "Connection error", the **Try again** button appears on the card and the message `error_connect_failed` appears at the bottom of the screen (see [chapter 9](#9-localization)). The app does not open the settings: the card with the error is shown (after **Save** the settings were already hidden, and after the automatic connection at start they stay hidden because a printer with saved details is usually just switched off); the user can open them with the gear icon. The app does not retry by itself in this case, because wrong details are the most common cause; the user can press **Try again** or correct the details.
+- On a failed **first** connection (after start or after pressing **Save**): the connection status is an error, the **Try again** button appears on the card and a message appears at the bottom of the screen (see [chapter 9](#9-localization)). The cause is sorted by `classifyConnectionFailure` from the exception type and the MQTT return code, never from texts or OS error numbers: return code `notAuthorized` or `badUsernameOrPassword` is a **wrong access code** (`mqtt_status_wrong_code`, message `error_wrong_access_code`); a `SocketException` is an **unreachable printer** (`mqtt_status_unreachable`, message `error_unreachable`); anything else keeps "Connection error" and the message `error_connect_failed`. The app does not open the settings: the card with the error is shown (after **Save** the settings were already hidden, and after the automatic connection at start they stay hidden because a printer with saved details is usually just switched off); the user can open them with the gear icon. The app does not retry by itself in this case, because wrong details are the most common cause; the user can press **Try again** or correct the details.
 
 ### FR-5 Receiving and processing data
 
@@ -173,7 +173,8 @@ The card (see [4.3](#43-printer-card)) is updated with every new message. When t
 - They start when an **already established** connection is unexpectedly interrupted (printer switched off, Wi-Fi outage, phone put to sleep).
 - There are **5** attempts, with a pause before each of **2 s, 4 s, 8 s, 16 s and 30 s** (the pauses add up to 60 s; since one attempt takes at most 5 s, using up all the attempts takes at most about 85 s). The status is "Connecting..." between the attempts and during them.
 - A successful attempt: the status is "Connected", the topic subscription is restored and the app requests fresh data. The attempt counter is reset after the first message from the printer is received; merely establishing the connection does not reset it, so a connection that breaks again immediately cannot repeat the attempts forever.
-- Attempts used up: the status is "Connection error" and the **Try again** button appears on the card (the data was already cleared when the connection was lost). The app makes no further attempts by itself.
+- Attempts used up: the status is an error (the cause of the last failed attempt, usually "Printer not reachable") and the **Try again** button appears on the card (the data was already cleared when the connection was lost). The app makes no further attempts by itself.
+- **A wrong access code is not retried:** when an attempt fails with the return code `notAuthorized` or `badUsernameOrPassword`, the remaining attempts are skipped and the status becomes an error at once, because the same code cannot succeed.
 - On a disconnect caused by the app (forgetting the printer, a new connection) the app removes the client's handlers, stops the planned attempts and calls `disconnect()`, so nothing reconnects.
 
 ### FR-9 Forgetting the printer
@@ -292,12 +293,16 @@ The **Task** row and the progress bar with the percentage are shown only when `h
 |-----|-------|---------|
 | `error_ip_invalid` | Zadejte platnou IPv4 adresu, např. 192.168.1.50 | Enter a valid IPv4 address, e.g. 192.168.1.50 |
 | `error_code_required` | Zadejte přístupový kód | Enter the access code |
+| `mqtt_status_wrong_code` | Špatný přístupový kód | Wrong access code |
+| `mqtt_status_unreachable` | Tiskárna není dosažitelná | Printer not reachable |
+| `error_wrong_access_code` | Tiskárna odmítla přístupový kód. Zkontrolujte přístupový kód v nastavení. | The printer refused the access code. Check the access code in the settings. |
+| `error_unreachable` | Tiskárna není dosažitelná. Zkontrolujte, že je zapnutá, že IP adresa je správná a že jste ve stejné síti jako tiskárna. | The printer is not reachable. Check that it is switched on, that the IP address is correct and that you are on the same network as the printer. |
 | `error_connect_failed` | K tiskárně se nepodařilo připojit. Zkontrolujte IP adresu a přístupový kód a že jste ve stejné síti jako tiskárna. | Could not connect to the printer. Check the IP address and access code, and that you are on the same network as the printer. |
 | `btn_retry` | Zkusit znovu | Try again |
 | `disclaimer` | PrintGlance je nezávislá, neoficiální aplikace. Není oficiální aplikací Bambu Lab a není s touto firmou spojena, ani ji firma neschvaluje či nesponzoruje. | PrintGlance is an independent, unofficial app. It is not an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. |
 | `forget_confirm` | Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód? | Remove the saved printer and its access code from this device? |
 
-The dictionaries contain 43 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
+The dictionaries contain 47 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
 
 ## 10. Non-functional requirements and security
 
@@ -321,9 +326,9 @@ The list is based on the code and does not describe defects verified on a device
 7. **Serial number before the first message.** Until the printer sends its first message, the data request goes to the fallback topic `device/request`. On models that send data only after a request, the first values may therefore appear later.
 8. **Default language.** Without a saved choice the language is English, not the system language.
 9. **App window title.** The `MaterialApp` title is `PrintGlance Android`, the title in the heading and in the system is `PrintGlance`.
-10. **Automatic tests.** The file `test/widget_test.dart` is the template counter test from the Flutter generator and is unrelated to this app. The app has no tests of its own.
+10. **Automatic tests.** The file `test/widget_test.dart` is the template counter test from the Flutter generator and is unrelated to this app. The only test of the app's own is `test/connection_failure_test.dart` (the sorting of connection errors); it has not been run yet.
 11. **No notifications.** The app does not notify about a finished or failed print.
-12. **One error message.** "Connection error" does not distinguish the cause (wrong code, printer off, another network).
+12. **Connection errors are sorted coarsely.** A wrong access code and an unreachable printer are told apart (see FR-4). An unreachable printer is not split further (switched off, another network, another address look the same), and every other error is "Connection error". Without a response from the printer (a wrong address, another network) the first attempt can take about 21 s to fail on Windows, because the system's own TCP timeout applies, not the 5 s set in the app; the time on Android was not measured.
 13. **Connected without data.** When the connection is established but the printer sends no message, the app does not report it in any way and the card stays empty.
 14. **Manual retry after the attempts are used up.** After a minute of failed attempts the app no longer reconnects by itself until the user presses **Try again** (or starts the app again).
 15. **Delay of the state after switching on the printer (resolved in 1.2.2).** Before 1.2.2 the state appeared with a delay after the printer was switched on (the card showed "Unknown" first, then "Idle"), because it was only read from messages containing `mc_percent`, while temperatures were read from every message. Since 1.2.2 each field is read from whichever message carries it (section 7.1); the author confirmed on a Bambu Lab X1E that the state now appears together with the temperatures.
@@ -344,6 +349,7 @@ The list is based on the code and does not describe defects verified on a device
 - The new app icon (build `1.2.8+19`) was built by the author, who confirmed on an Android phone that the icon is fine. The launcher shapes and the themed icon of Android 13 and later were not described separately.
 - Version 1.2.9 (a cleanup: the `windows/` folder and the `flutter_launcher_icons` dependency removed, two libraries updated to newer patch versions) was built by the author and tried on an Android phone: the settings showed `1.2.9 (20)` and nothing was broken. The individual functions were not described separately.
 - The amber app icon (build `1.2.10+21`) was built by the author, who confirmed on an Android phone that the new icon is fine. The other functions did not change since 1.2.9.
+- Connection errors were measured with the script `tool/probe_connection.dart` run by the author on Windows 11 against a **Bambu Lab X1E** (8 October 2026). Results: a wrong access code ends with `NoConnectionException` and the return code `notAuthorized` after about 3 s; a closed port ends with a `SocketException` (connection refused) after about 2 s; an address nobody uses, another network or an unroutable address ends with a `SocketException` (timeout) after about 21 s; an unknown host name ends with a `SocketException` at once; plain TCP on the TLS port ends with a `NoConnectionException` and no return code after about 15 s. A connection that was already established and then lost (Wi-Fi of the computer switched off, printer switched off) was reported by `onDisconnected` with the origin `unsolicited`: at once for the lost Wi-Fi, and about 20 s after the last message (the keep-alive period) for the printer switched off. The sorting in the app was written from these results; the app with this change has not been compiled, run or tried on a phone yet, and the Android behaviour (error numbers, timeouts) was not measured.
 - The individual functions (forgetting the printer, switching the theme, the behaviour of validation, migration of the old code) were not verified separately and systematically.
 - Other printer models have not been tried.
 - The changes since version 1.0.4 were made with the help of Claude Code, without the possibility of compiling or running the code. The overview of changes is in the [README](../README.md).

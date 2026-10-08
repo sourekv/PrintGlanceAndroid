@@ -85,6 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _ipErrorKey;   // localization key of the IP field error, if any
   String? _codeErrorKey; // localization key of the access code field error, if any
   MqttConnectionStateStatus _mqttStatus = MqttConnectionStateStatus.disconnected;
+  ConnectionFailure _connectionFailure = ConnectionFailure.none;
 
   static String? currentOverrideLang;
 
@@ -121,6 +122,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _statusSubscription = _mqttService.statusStream.listen((status) {
       setState(() {
         _mqttStatus = status;
+        _connectionFailure = _mqttService.lastFailure;
       });
     });
 
@@ -336,9 +338,19 @@ class _HomeScreenState extends State<HomeScreen> {
         // earlier the printer is usually just switched off. The card shows the
         // error and "Try again"; the settings can be opened with the gear.
         if (!mounted) return;
+        final String messageKey;
+        switch (_mqttService.lastFailure) {
+          case ConnectionFailure.wrongAccessCode:
+            messageKey = 'error_wrong_access_code';
+          case ConnectionFailure.unreachable:
+            messageKey = 'error_unreachable';
+          case ConnectionFailure.none:
+          case ConnectionFailure.other:
+            messageKey = 'error_connect_failed';
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(AppLocalizations.of(context, 'error_connect_failed')),
+            content: Text(AppLocalizations.of(context, messageKey)),
           ),
         );
       },
@@ -582,6 +594,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 remainingMinutes: _telemetry.remainingMinutes,
                 hasData: _telemetry.hasData,
                 mqttStatus: _mqttStatus,
+                connectionFailure: _connectionFailure,
                 onRetry: _connectToBambu,
               ),
             ],

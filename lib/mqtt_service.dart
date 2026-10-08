@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show SocketException;
 import 'dart:math';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:mqtt_client/mqtt_client.dart';
@@ -10,6 +11,42 @@ enum MqttConnectionStateStatus {
   connecting,
   connected,
   error,
+}
+
+/// Why a connection attempt failed, as far as it can be told. The
+/// classification is based on the exception type and the MQTT return code,
+/// never on message texts or OS error numbers, which differ between systems.
+enum ConnectionFailure {
+  /// No failure (yet).
+  none,
+
+  /// The printer answered and refused the access code.
+  wrongAccessCode,
+
+  /// The printer could not be reached: switched off, other network, other
+  /// address (a socket error).
+  unreachable,
+
+  /// Anything else.
+  other,
+}
+
+/// Sorts a failed connection attempt into a [ConnectionFailure].
+///
+/// Measured against a real printer (see tool/probe_connection.dart): a wrong
+/// access code ends with a NoConnectionException and the return code
+/// notAuthorized; an unreachable printer (switched off, other network, other
+/// address) ends with a SocketException.
+ConnectionFailure classifyConnectionFailure(
+  Object error,
+  MqttConnectReturnCode? returnCode,
+) {
+  if (returnCode == MqttConnectReturnCode.notAuthorized ||
+      returnCode == MqttConnectReturnCode.badUsernameOrPassword) {
+    return ConnectionFailure.wrongAccessCode;
+  }
+  if (error is SocketException) return ConnectionFailure.unreachable;
+  return ConnectionFailure.other;
 }
 
 class TelemetryData {
@@ -107,6 +144,11 @@ class MqttService {
   int _reconnectAttempts = 0;
   String? _ip;
   String? _accessCode;
+
+  // The reason of the last failed attempt; read when the status becomes
+  // [MqttConnectionStateStatus.error]. A wrong access code is not retried.
+  ConnectionFailure _lastFailure = ConnectionFailure.none;
+  ConnectionFailure get lastFailure => _lastFailure;
 
   final StreamController<MqttConnectionStateStatus> _statusController =
       StreamController<MqttConnectionStateStatus>.broadcast();
@@ -228,6 +270,7 @@ class MqttService {
     _ip = ip;
     _accessCode = accessCode;
     _reconnectAttempts = 0;
+    _lastFailure = ConnectionFailure.none;
     _lastReport = null;
     _lastErrorReport = null;
     _trace.clear();
@@ -289,6 +332,7 @@ class MqttService {
 
       if (!identical(client, newClient)) return null;
       established = true;
+      _lastFailure = ConnectionFailure.none;
 
       _messagesSubscription = newClient.updates!.listen((messages) {
         for (final message in messages) {
@@ -311,15 +355,20 @@ class MqttService {
       return true;
     } catch (e) {
       if (!identical(client, newClient)) return null;
+      // Read the return code before the client is torn down.
+      _lastFailure =
+          classifyConnectionFailure(e, newClient.connectionStatus?.returnCode);
       _teardownClient();
       return false;
     }
   }
 
   /// Plans the next reconnect attempt, or gives up when the attempts are used
-  /// up: the status becomes [error].
+  /// up or when the printer refused the access code (trying again with the
+  /// same code cannot succeed): the status becomes [error].
   void _scheduleReconnect() {
-    if (_reconnectAttempts >= _reconnectDelays.length) {
+    if (_lastFailure == ConnectionFailure.wrongAccessCode ||
+        _reconnectAttempts >= _reconnectDelays.length) {
       _clearTelemetry(keepSerial: true);
       _statusController.add(MqttConnectionStateStatus.error);
       return;
