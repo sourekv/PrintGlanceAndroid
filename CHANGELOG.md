@@ -6,8 +6,9 @@ Commit hashes refer to the history on `main`.
 ## 1.2.12
 
 Release `v1.2.12` (build `1.2.12+23`), 8 October 2026. The assistant could not
-compile or run the code. The author has not tried this version on a phone at the
-time of writing; the results of the author's tests are added to the
+compile or run the code. The author ran `tool/probe_connection.dart` with the new
+library on Windows (see below); the app itself had not been tried on a phone at
+the time of writing. The results of the author's phone tests are added to the
 specification (chapter 12) and the release notes before the release is made.
 
 ### Changed
@@ -19,8 +20,10 @@ specification (chapter 12) and the release notes before the release is made.
   measured). When the limit elapses the library reports a `NoConnectionException`
   without a return code instead of a `SocketException`, so the sorting of
   connection errors treats such an exception as "Printer not reachable" too. The
-  unit tests and `tool/probe_connection.dart` are adjusted to this. The 10.12.0
-  change was read in the library's source; the app with it has not been run.
+  unit tests and `tool/probe_connection.dart` are adjusted to this. Measured with the probe
+  script on Windows: an address nobody uses and an unroutable address now fail
+  after about 8 s (before: about 21 s) with exactly this exception; the correct
+  connection, the wrong access code and a closed port behave as before.
 
 ## 1.2.11
 
