@@ -3,6 +3,25 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## 1.2.12
+
+Release `v1.2.12` (build `1.2.12+23`), 8 October 2026. The assistant could not
+compile or run the code. The author has not tried this version on a phone at the
+time of writing; the results of the author's tests are added to the
+specification (chapter 12) and the release notes before the release is made.
+
+### Changed
+- **A printer that does not answer is given up on after 8 s instead of about
+  21 s.** The library `mqtt_client` is updated from 10.11.11 to 10.12.0, which
+  adds a time limit for the network connection (TCP and the TLS handshake). The
+  app sets it to 8 s (`_networkTimeoutMs` in `lib/mqtt_service.dart`). Before,
+  the system's own TCP timeout applied (about 21 s on Windows; Android was not
+  measured). When the limit elapses the library reports a `NoConnectionException`
+  without a return code instead of a `SocketException`, so the sorting of
+  connection errors treats such an exception as "Printer not reachable" too. The
+  unit tests and `tool/probe_connection.dart` are adjusted to this. The 10.12.0
+  change was read in the library's source; the app with it has not been run.
+
 ## 1.2.11
 
 Release `v1.2.11` (build `1.2.11+22`), 8 October 2026. The assistant could not

@@ -36,7 +36,9 @@ enum ConnectionFailure {
 /// Measured against a real printer (see tool/probe_connection.dart): a wrong
 /// access code ends with a NoConnectionException and the return code
 /// notAuthorized; an unreachable printer (switched off, other network, other
-/// address) ends with a SocketException.
+/// address) ends with a SocketException, or, when the network connection
+/// timeout of the client (see [_networkTimeoutMs]) elapses, with a
+/// NoConnectionException that carries no return code.
 ConnectionFailure classifyConnectionFailure(
   Object error,
   MqttConnectReturnCode? returnCode,
@@ -46,6 +48,10 @@ ConnectionFailure classifyConnectionFailure(
     return ConnectionFailure.wrongAccessCode;
   }
   if (error is SocketException) return ConnectionFailure.unreachable;
+  if (error is NoConnectionException &&
+      (returnCode == null || returnCode == MqttConnectReturnCode.noneSpecified)) {
+    return ConnectionFailure.unreachable;
+  }
   return ConnectionFailure.other;
 }
 
@@ -142,6 +148,12 @@ class MqttService {
   ];
   Timer? _reconnectTimer;
   int _reconnectAttempts = 0;
+
+  // The longest time (ms) the network connection to the printer (TCP and the
+  // TLS handshake) may take. Without it a printer that does not answer (wrong
+  // address, other network) is given up on only after the system's own TCP
+  // timeout, about 21 s on Windows. Needs mqtt_client 10.12.0 or newer.
+  static const int _networkTimeoutMs = 8000;
   String? _ip;
   String? _accessCode;
 
@@ -300,6 +312,7 @@ class MqttService {
     newClient.logging(on: kDebugMode);
     newClient.keepAlivePeriod = 20;
     newClient.connectTimeoutPeriod = 5000;
+    newClient.connectionTimeout = _networkTimeoutMs;
 
     // Bambu printers use a self-signed certificate on the local network.
     newClient.secure = true;

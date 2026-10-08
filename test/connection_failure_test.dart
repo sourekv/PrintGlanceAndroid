@@ -39,10 +39,32 @@ void main() {
       );
     });
 
-    test('no answer from the broker without a return code is "other"', () {
+    test('no answer from the broker without a return code is unreachable', () {
       final error = NoConnectionException('not responding');
       expect(
         classifyConnectionFailure(error, MqttConnectReturnCode.noneSpecified),
+        ConnectionFailure.unreachable,
+      );
+      expect(
+        classifyConnectionFailure(error, null),
+        ConnectionFailure.unreachable,
+      );
+    });
+
+    test('the network connection timeout of the client is unreachable', () {
+      final error = NoConnectionException(
+          'the connection timeout of 8000ms has elapsed');
+      expect(
+        classifyConnectionFailure(error, MqttConnectReturnCode.noneSpecified),
+        ConnectionFailure.unreachable,
+      );
+    });
+
+    test('another refusal by the broker is "other"', () {
+      final error = NoConnectionException('broker unavailable');
+      expect(
+        classifyConnectionFailure(
+            error, MqttConnectReturnCode.brokerUnavailable),
         ConnectionFailure.other,
       );
     });

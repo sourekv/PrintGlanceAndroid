@@ -2,7 +2,7 @@ name: print_glance_android
 description: "Application for monitoring 3D printing."
 publish_to: 'none'
 
-version: 1.2.11+22
+version: 1.2.12+23
 
 environment:
   sdk: '>=3.13.1 <4.0.0'
@@ -11,7 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  mqtt_client: ^10.11.11
+  mqtt_client: ^10.12.0
   shared_preferences: ^2.5.5
   flutter_secure_storage: ^11.2.0
   package_info_plus: ^10.2.1

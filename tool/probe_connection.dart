@@ -45,6 +45,7 @@ MqttServerClient _buildClient(
   client.logging(on: false);
   client.keepAlivePeriod = 20;
   client.connectTimeoutPeriod = 5000;
+  client.connectionTimeout = 8000; // needs mqtt_client 10.12.0 or newer
   client.secure = secure;
   client.onBadCertificate = (dynamic certificate) => true;
   client.connectionMessage = MqttConnectMessage()
