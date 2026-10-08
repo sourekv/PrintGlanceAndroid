@@ -3,14 +3,18 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.13
+
+Release `v1.2.13` (build `1.2.13+24`), 8 October 2026. The assistant could not
+compile or run the code. The author built the app and confirmed on an Android
+phone that the renamed button works. The printer functions did not change since
+1.2.12.
 
 ### Changed
 - **The diagnostics button is named "Copy diagnostics"** ("Zkopírovat
   diagnostiku"), because it copies a history of the status fields and a report,
   not only the last message. The notice after copying says "Diagnostics copied
-  to the clipboard" in the same way. The behaviour did not change. The author built the app
-  and confirmed that the renaming worked.
+  to the clipboard" in the same way. The behaviour did not change.
 
 ### Removed
 - `test/widget_test.dart`, the template counter test from the Flutter generator.
