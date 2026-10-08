@@ -8,8 +8,9 @@ Commit hashes refer to the history on `main`.
 Release `v1.2.12` (build `1.2.12+23`), 8 October 2026. The assistant could not
 compile or run the code. The author ran `tool/probe_connection.dart` with the new
 library on Windows (see below); the author also built the app and tried it on an
-Android phone: the normal connection works, and with a wrong IP address the
-message "Printer not reachable" appeared after about 8 s.
+Android phone: the normal connection works, with a wrong IP address the
+message "Printer not reachable" appeared after about 8 s, and the wrong access
+code message works.
 
 ### Changed
 - **A printer that does not answer is given up on after 8 s instead of about
