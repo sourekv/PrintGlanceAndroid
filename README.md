@@ -74,8 +74,8 @@ How the work is divided: the author decides what to build, tries every change on
 | `5e8affc` | **Copy printer diagnostics:** a button in the settings copies a short history of the status fields and the last report from the printer to the clipboard (extended in `701e814`). Released in 1.2.7. |
 | `cc36359` | **New app icon:** an original design (progress ring with a printer nozzle and a laid layer) replaces the Flaticon icon; Android adaptive icon with a monochrome layer, SVG sources in `assets/icon/`. Released in 1.2.8. |
 | `87c93cb` | **Amber app icon:** the icon is amber with a dark blue progress arc instead of dark blue, because the dark icon blended into dark wallpapers. Released in 1.2.10. |
-| `9e53e23` | **Connection probe:** the development script `tool/probe_connection.dart` tries connection edge cases against the printer and prints exact exceptions and return codes. Not part of the app. Unreleased. |
-| `de0dc4a` | **Connection errors told apart:** "Wrong access code" and "Printer not reachable" are shown instead of one "Connection error", and a wrong access code is not retried; based on the probe results. Not compiled or run, not tried on a phone yet. Unreleased. |
+| `9e53e23` | **Connection probe:** the development script `tool/probe_connection.dart` tries connection edge cases against the printer and prints exact exceptions and return codes. Not part of the app. Released in 1.2.11. |
+| `de0dc4a` | **Connection errors told apart:** "Wrong access code" and "Printer not reachable" are shown instead of one "Connection error", and a wrong access code is not retried; based on the probe results. Not compiled or run, not tried on a phone when written. Released in 1.2.11. |
 | `0719581` | **Cleanup:** the unused `windows/` folder from the Flutter template is removed (`/windows/` is ignored by git), and so is the unused development dependency `flutter_launcher_icons` (`a386bcc`); two libraries are updated to newer patch versions (`2e09082`). Released in 1.2.9. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 

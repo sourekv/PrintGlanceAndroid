@@ -3,7 +3,13 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.11
+
+Release `v1.2.11` (build `1.2.11+22`), 8 October 2026. The assistant could not
+compile or run the code. The behaviour of the connection errors was measured by
+the author with the script `tool/probe_connection.dart` on Windows against a
+Bambu Lab X1E; this version of the app itself had not been tried on a phone when
+this entry was written.
 
 ### Changed
 - **Connection errors are told apart.** A wrong access code (the printer answers
