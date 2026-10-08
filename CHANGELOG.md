@@ -9,13 +9,15 @@ Commit hashes refer to the history on `main`.
 - **The diagnostics button is named "Copy diagnostics"** ("Zkopírovat
   diagnostiku"), because it copies a history of the status fields and a report,
   not only the last message. The notice after copying says "Diagnostics copied
-  to the clipboard" in the same way. The behaviour did not change.
+  to the clipboard" in the same way. The behaviour did not change. The author built the app
+  and confirmed that the renaming worked.
 
 ### Removed
 - `test/widget_test.dart`, the template counter test from the Flutter generator.
   It had nothing to do with the app and failed. The test of the sorting of
   connection errors (`test/connection_failure_test.dart`) stays. The assistant
-  could not compile or run the code; the change has not been tried by the author.
+  could not compile or run the code; the removal of the test was not checked by
+  the author separately.
 
 ## 1.2.12
 
