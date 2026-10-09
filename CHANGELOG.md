@@ -5,6 +5,14 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
+### Added
+- **`tool/list_licenses.dart`, a license report for development.** It is not
+  part of the app. It reads `.dart_tool/package_config.json` and `pubspec.lock`
+  and prints, for every package the project uses, its version, how the project
+  depends on it, the license found in its own LICENSE file and its copyright
+  line; anything that is not MIT, BSD or Apache 2.0 is marked. The assistant
+  could not compile or run the script; it has not been run yet.
+
 ### Documentation
 - **Notice for the original project.** The new file `THIRD_PARTY_NOTICES.md`
   reproduces the copyright and permission notice of the MIT License of the
