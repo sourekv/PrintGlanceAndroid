@@ -258,8 +258,9 @@ class ScenarioRunner {
     }
   }
 
-  /// Plays the steps (again and again when the scenario loops).
-  Future<void> run() async {
+  /// Plays the steps (again and again when the scenario loops, unless
+  /// [playOnce] is true: a looping scenario is then played a single time).
+  Future<void> run({bool playOnce = false}) async {
     if (started) return;
     started = true;
     log('Scenario started.');
@@ -267,7 +268,7 @@ class ScenarioRunner {
       for (var i = 0; i < scenario.steps.length && !_stopped; i++) {
         await _runStep(scenario.steps[i]);
       }
-    } while (scenario.loop && !_stopped);
+    } while (scenario.loop && !playOnce && !_stopped);
     if (!_stopped) {
       log('Scenario finished. The mock keeps answering requests.');
     }

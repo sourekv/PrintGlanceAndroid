@@ -27,6 +27,12 @@ Usage: dart run tool/mock_printer.dart [options]
 
   --scenario <name|file>  scenario to play (default: print_and_finish);
                           a name from tool/mock_printer/scenarios or a path
+  --all                   play all the scenarios one after another (the same
+                          as --scenario all); a looping scenario is played
+                          once, and between two scenarios the connection is
+                          dropped so that the app starts afresh
+  --pause <seconds>       with --all: the pause after each scenario, to look
+                          at the result (default: 15)
   --list                  list the scenarios and exit
   --code <access code>    the access code the mock accepts
                           (default: the one in the scenario, else 12345678)
@@ -58,8 +64,8 @@ class _Options {
 }
 
 _Options? _parse(List<String> args) {
-  const withValue = {'scenario', 'code', 'port', 'cert', 'key'};
-  const flagNames = {'list', 'plain', 'start-now', 'help'};
+  const withValue = {'scenario', 'code', 'port', 'cert', 'key', 'pause'};
+  const flagNames = {'list', 'plain', 'start-now', 'help', 'all'};
   final options = _Options();
   for (var i = 0; i < args.length; i++) {
     var arg = args[i];
@@ -111,6 +117,33 @@ List<File> _scenarioFiles() {
 String _nameOf(File file) {
   final name = file.uri.pathSegments.last;
   return name.substring(0, name.length - '.json'.length);
+}
+
+/// The order in which --all plays the scenarios; others follow by name.
+const List<String> _playOrder = [
+  'print_and_finish',
+  'pause_and_resume',
+  'cancelled_print',
+  'special_names',
+  'power_on',
+  'partial_reports',
+  'silent_printer',
+  'connection_loss',
+  'printer_off',
+];
+
+List<String> _allScenarioPaths() {
+  int rank(File file) {
+    final index = _playOrder.indexOf(_nameOf(file));
+    return index < 0 ? _playOrder.length : index;
+  }
+
+  final files = _scenarioFiles()
+    ..sort((a, b) {
+      final byRank = rank(a).compareTo(rank(b));
+      return byRank != 0 ? byRank : a.path.compareTo(b.path);
+    });
+  return [for (final file in files) file.path];
 }
 
 String _resolveScenario(String argument) {
@@ -188,10 +221,21 @@ Future<void> _run(List<String> args) async {
     return;
   }
 
-  final Scenario scenario;
+  final scenarioArgument = options.values['scenario'] ?? 'print_and_finish';
+  final allMode = options.flags.contains('all') || scenarioArgument == 'all';
+  final pause = double.tryParse(options.values['pause'] ?? '15');
+  if (pause == null || pause < 0) {
+    print('The pause must be a number of seconds.');
+    exit(64);
+  }
+  final List<String> paths;
+  final Scenario scenario; // the first (or the only) one
   try {
-    scenario = Scenario.load(
-        _resolveScenario(options.values['scenario'] ?? 'print_and_finish'));
+    paths = allMode ? _allScenarioPaths() : [_resolveScenario(scenarioArgument)];
+    if (paths.isEmpty) throw ScenarioException('There are no scenarios.');
+    // Load all of them now, so that a mistake shows before anything starts.
+    final loaded = [for (final path in paths) Scenario.load(path)];
+    scenario = loaded.first;
   } on ScenarioException catch (e) {
     print('Scenario error: $e');
     exit(65);
@@ -209,12 +253,22 @@ Future<void> _run(List<String> args) async {
     securityContext: context,
     log: _log,
   );
-  final runner = ScenarioRunner(broker: broker, scenario: scenario, log: _log);
-  broker.onPublish = runner.handleRequest;
-  final startNow = options.flags.contains('start-now');
+  ScenarioRunner? current = allMode
+      ? null
+      : ScenarioRunner(broker: broker, scenario: scenario, log: _log);
+  Completer<void>? subscribedSignal;
+  var stopped = false;
+  final startNow = options.flags.contains('start-now') && !allMode;
+  broker.onPublish = (topic, payload) => current?.handleRequest(topic, payload);
   broker.onSubscribed = (_) {
-    if (!runner.started && !startNow) {
-      runner.run().catchError((Object e) => _log('Scenario error: $e'));
+    if (allMode) {
+      final signal = subscribedSignal;
+      if (signal != null && !signal.isCompleted) signal.complete();
+      return;
+    }
+    final single = current;
+    if (single != null && !single.started && !startNow) {
+      single.run().catchError((Object e) => _log('Scenario error: $e'));
     }
   };
 
@@ -227,25 +281,79 @@ Future<void> _run(List<String> args) async {
   }
 
   print('Printer mock running${context == null ? ' (no TLS)' : ' (TLS)'}.');
-  print('Serial number: ${scenario.serial}   User: bblp   '
-      'Access code: $accessCode');
-  if (scenario.description.isNotEmpty) print('Scenario: ${scenario.description}');
-  print(startNow
-      ? 'The scenario starts now.'
-      : 'The scenario starts when the app has connected.');
+  if (allMode) {
+    print('User: bblp   Access code: $accessCode');
+    print('Scenarios: all ${paths.length}, one after another '
+        '(a pause of $pause s after each).');
+    print('The first one starts when the app has connected.');
+  } else {
+    print('Serial number: ${scenario.serial}   User: bblp   '
+        'Access code: $accessCode');
+    if (scenario.description.isNotEmpty) {
+      print('Scenario: ${scenario.description}');
+    }
+    print(startNow
+        ? 'The scenario starts now.'
+        : 'The scenario starts when the app has connected.');
+  }
   await _printAddresses(broker.port);
   print('Type "help" for the commands, "quit" to stop.');
   print('');
 
   Future<void> quit() async {
-    runner.stop();
+    stopped = true;
+    current?.stop();
     await broker.stop();
     exit(0);
   }
 
+  // --all: every scenario in turn. For each new one the connection is dropped,
+  // so that the app clears its data and reconnects (it does so within seconds);
+  // the scenario starts when the app has subscribed again.
+  Future<void> playAll() async {
+    final total = paths.length;
+    for (var i = 0; i < total && !stopped; i++) {
+      final item = Scenario.load(paths[i]);
+      print('');
+      _log('=== Scenario ${i + 1} of $total: ${_nameOf(File(paths[i]))} ===');
+      if (item.description.isNotEmpty) _log(item.description);
+      final next = ScenarioRunner(broker: broker, scenario: item, log: _log);
+      final signal = Completer<void>();
+      subscribedSignal = signal;
+      current = next;
+      if (i > 0) {
+        _log('-- dropping the connection so that the app starts afresh');
+        broker.dropClients();
+      }
+      var waited = 0;
+      while (!signal.isCompleted && !stopped) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        waited++;
+        if (waited % 30 == 0) {
+          _log('-- waiting for the app to connect '
+              '(press Try again in the app if it has given up)');
+        }
+      }
+      if (stopped) return;
+      await next.run(playOnce: true);
+      if (i < total - 1 && !stopped) {
+        _log('-- next scenario in $pause s');
+        await Future<void>.delayed(
+            Duration(milliseconds: (pause * 1000).round()));
+      }
+    }
+    if (!stopped) {
+      print('');
+      _log('=== All scenarios played. The mock keeps running; '
+          'type quit to stop. ===');
+    }
+  }
+
   ProcessSignal.sigint.watch().listen((_) => quit());
-  if (startNow) {
-    runner.run().catchError((Object e) => _log('Scenario error: $e'));
+  if (allMode) {
+    playAll().catchError((Object e) => _log('Scenario error: $e'));
+  } else if (startNow) {
+    current?.run().catchError((Object e) => _log('Scenario error: $e'));
   }
 
   try {
@@ -263,7 +371,7 @@ Future<void> _run(List<String> args) async {
           case 'clients':
             print('Connected clients: ${broker.clientCount}');
           case 'state':
-            print(jsonEncode(runner.state));
+            print(jsonEncode(current?.state ?? {}));
           case 'drop':
             broker.dropClients();
           case 'offline':
@@ -285,7 +393,12 @@ Future<void> _run(List<String> args) async {
                 print('Give a JSON object, e.g. report {"gcode_state":"PAUSE"}');
                 return;
               }
-              runner.publishReport(fields);
+              final active = current;
+              if (active == null) {
+                print('No scenario is running yet.');
+                return;
+              }
+              active.publishReport(fields);
             } on FormatException catch (e) {
               print('Not valid JSON: ${e.message}');
             }

@@ -300,6 +300,15 @@ void main() {
       }
     });
 
+    test('a looping scenario is played once with playOnce', () async {
+      final scenario = _scenario(
+          '{"loop": true, "steps": [{"log": "a"}, {"wait": 0.05}]}');
+      final runner = ScenarioRunner(
+          broker: MockBroker(accessCode: 'x'), scenario: scenario, log: (_) {});
+      await runner.run(playOnce: true).timeout(_wait);
+      expect(runner.started, isTrue);
+    });
+
     test('every scenario that is shipped is valid', () {
       final files = Directory('tool/mock_printer/scenarios')
           .listSync()

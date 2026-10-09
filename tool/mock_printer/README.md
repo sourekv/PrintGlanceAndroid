@@ -39,6 +39,7 @@ Nothing here has been compared with a real printer except what is said below.
    ```
    dart run tool/mock_printer.dart --list
    dart run tool/mock_printer.dart --scenario print_and_finish
+   dart run tool/mock_printer.dart --all
    ```
 
    It prints the IP addresses of the computer. If Windows asks whether Dart may
@@ -58,6 +59,8 @@ Stop with `quit` or Ctrl+C. While the mock runs you can type commands: `help`,
 | Option | Meaning |
 |--------|---------|
 | `--scenario <name or file>` | scenario to play; default `print_and_finish` |
+| `--all` | play all the scenarios one after another (same as `--scenario all`), see below |
+| `--pause <seconds>` | with `--all`: the pause after each scenario, to look at the result; default 15 |
 | `--list` | list the scenarios |
 | `--code <code>` | the access code the mock accepts (default: the scenario's, else `12345678`). To try a wrong code, type another one in the app. |
 | `--port <number>` | port, default 8883 (the app always uses 8883) |
@@ -80,6 +83,20 @@ Files in `tool/mock_printer/scenarios/`, or any path given to `--scenario`.
 | `power_on` | a printer that has just been switched on: an empty `gcode_state`, then `IDLE` |
 | `silent_printer` | connects and subscribes, but never sends anything and ignores the data request |
 | `partial_reports` | a printer that does not answer the data request and sends only parts of the state |
+
+### Playing all the scenarios
+
+`--all` plays the scenarios one after another, in the order of the table above
+(the ones you add follow, by name), and prints a heading for each. A scenario
+that loops is played once. After each scenario the mock waits for `--pause`
+seconds, so that you can look at the card. Before the next scenario the mock
+drops the connection: the app clears its data and reconnects by itself within a
+few seconds, and the next scenario starts when it has. In this way every
+scenario starts with a clean card, as for a new printer. The whole run takes
+about nine minutes, most of it `printer_off` (the mock refuses connections for
+100 s: the app gives up after about a minute, and when the mock is back you
+press **Try again** if you want to see it reconnect). If the app does not come
+back, the mock says so every 30 s and waits.
 
 ### File format
 
