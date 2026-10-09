@@ -55,7 +55,7 @@ development and is not part of the app. No package uses a copyleft license
 (GPL, LGPL, MPL).
 
 The license texts of the packages that are built into the app are shown in the
-app itself: **Settings > Open-source licenses**. Flutter collects them
+app itself: **Settings > Licenses**. Flutter collects them
 automatically when the app is built. The same screen shows the notice of the
 original project (above).
 

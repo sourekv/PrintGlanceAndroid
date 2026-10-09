@@ -6,12 +6,13 @@ Commit hashes refer to the history on `main`.
 ## Unreleased
 
 The assistant could not compile or run the code. The author built the app and
-confirmed on an Android phone that the new **Open-source licenses** button is
-present; what the license screen shows was not reported.
+confirmed on an Android phone that the new **Licenses** button is present and
+that the notice of the original project is on the license screen; the licenses
+of the packages on that screen were not described separately.
 
 ### Added
-- **Open-source licenses in the app.** The settings have a new button
-  **Open-source licenses** (`btn_licenses`; Czech "Licence open source") that
+- **Licenses in the app.** The settings have a new button
+  **Licenses** (`btn_licenses`; Czech "Licence") that
   opens Flutter's license screen (`showLicensePage`). It lists the licenses of
   the packages built into the app (Flutter collects them automatically) and the
   MIT notice of the original project talic/PrintGlance, which is registered at

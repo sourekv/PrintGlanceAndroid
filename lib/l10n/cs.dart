@@ -30,7 +30,7 @@ const Map<String, String> csTranslations = {
   'btn_copy_report': 'Zkopírovat diagnostiku',
   'diag_copied': 'Diagnostika zkopírována do schránky. Obsahuje údaje o tiskárně (např. sériové číslo), před sdílením ji zkontrolujte.',
   'diag_empty': 'Zatím nebyla přijata žádná zpráva z tiskárny.',
-  'btn_licenses': 'Licence open source',
+  'btn_licenses': 'Licence',
   'label_subtask_name': 'Úloha',
   'label_nozzle_temp': 'Tryska',
   'label_bed_temp': 'Podložka',
