@@ -8,9 +8,11 @@ Commit hashes refer to the history on `main`.
 Release `v1.2.15` (build `1.2.15+26`), 9 October 2026. The assistant could not
 compile or run the code. The author ran `flutter test` (30 tests, all passed)
 and tried the app on an Android phone against the printer mock (scenario
-`special_names`), and reported that everything works. The other scenarios of the
-mock were not described separately. Apart from the job name the printer
-functions did not change since 1.2.14.
+`special_names`), and reported that everything works. After the release the
+author ran all the scenarios with `--all` and reported that they went through
+without a problem (no details per scenario); if an error turns up later, it will
+be fixed then. Apart from the job name the printer functions did not change
+since 1.2.14.
 
 ### Added
 - **Printer mock for development, `tool/mock_printer.dart`.** It is not part of
@@ -31,8 +33,9 @@ functions did not change since 1.2.14.
 - **`--all` for the printer mock.** `dart run tool/mock_printer.dart --all`
   plays all the scenarios one after another (a looping one once), waits
   `--pause` seconds (default 15) after each, and drops the connection before the
-  next one so that the app starts with a clean card. The result of a run with
-  the app was not reported.
+  next one so that the app starts with a clean card. The author ran it
+  with the app and reported that all the scenarios went through without a
+  problem.
 - **Tests of the mock, `test/mock_printer_test.dart`** (16 tests; the author ran
   `flutter test`: 30 tests in total, all passed).
   They start the mock on a free port and connect to it with the real
