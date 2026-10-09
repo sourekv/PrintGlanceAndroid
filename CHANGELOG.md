@@ -5,8 +5,9 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-The assistant could not compile or run the code; the changes below have not
-been built or tried on a device yet.
+The assistant could not compile or run the code. The author built the app and
+confirmed on an Android phone that the new **Open-source licenses** button is
+present; what the license screen shows was not reported.
 
 ### Added
 - **Open-source licenses in the app.** The settings have a new button
