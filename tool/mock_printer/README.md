@@ -16,16 +16,22 @@ Nothing here has been compared with a real printer except what is said below.
 
 ## Quick start
 
-1. Create a throw-away certificate (once). The app accepts any certificate:
+1. Create a throw-away certificate (once). The app accepts any certificate, so
+   it can be a self-signed one. Open "Git Bash" in the project folder (in the
+   Explorer: right click in the folder, "Open Git Bash here") and run:
 
    ```
-   mkdir tool/mock_printer/certs
-   openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=mock-printer" \
+   mkdir -p tool/mock_printer/certs
+   MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
+     -subj "/CN=mock-printer" \
      -keyout tool/mock_printer/certs/key.pem -out tool/mock_printer/certs/cert.pem
    ```
 
-   (`openssl` is part of Git for Windows: use "Git Bash".) The folder is
-   ignored by git.
+   `MSYS_NO_PATHCONV=1` is needed in Git Bash only: without it Git Bash turns
+   `/CN=mock-printer` into a Windows path and `openssl` fails. The result must be
+   two files, `cert.pem` and `key.pem`, in `tool/mock_printer/certs/`; any other
+   certificate and key in PEM format can be used with `--cert` and `--key`. The
+   folder is ignored by git.
 
 2. Start the mock from the project root:
 

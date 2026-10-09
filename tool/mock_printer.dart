@@ -141,9 +141,10 @@ Future<SecurityContext?> _securityContext(_Options options) async {
   final keyPath = options.values['key'] ?? _certsFile('key.pem');
   if (!File(certPath).existsSync() || !File(keyPath).existsSync()) {
     print('The certificate "$certPath" or the key "$keyPath" is missing.');
-    print('Create a self-signed certificate (the app accepts any certificate):');
+    print('Create a self-signed certificate (the app accepts any certificate).');
+    print('In Git Bash put MSYS_NO_PATHCONV=1 before openssl:');
     print('');
-    print('  mkdir tool/mock_printer/certs');
+    print('  mkdir -p tool/mock_printer/certs');
     print('  openssl req -x509 -newkey rsa:2048 -nodes -days 3650 '
         '-subj "/CN=mock-printer" '
         '-keyout tool/mock_printer/certs/key.pem '
