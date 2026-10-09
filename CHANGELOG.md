@@ -5,8 +5,9 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-The assistant could not compile or run the code; the change below has not been
-built or tried yet.
+The assistant could not compile or run the code. The author ran `flutter test`:
+all 14 tests passed (7 of them are new). The app with this change has not been
+tried on a phone yet.
 
 ### Fixed
 - **HTML entities in the job name.** The printer sends the job name with HTML
@@ -17,7 +18,7 @@ built or tried yet.
   pass (`&amp;lt;` becomes `&lt;`); other entities and invalid references stay
   as they are. Only the job name is decoded. The raw report copied by **Copy
   diagnostics** is unchanged. New test file `test/html_entities_test.dart`
-  (7 tests, not run yet).
+  (7 tests, passed).
 
 ## 1.2.14
 
