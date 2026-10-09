@@ -3,12 +3,13 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.14
 
-The assistant could not compile or run the code. The author built the app and
-confirmed on an Android phone that the new **Licenses** button is present, that
-the notice of the original project is on the license screen and that the
-license screen works and shows all the licenses.
+Release `v1.2.14` (build `1.2.14+25`), 9 October 2026. The assistant could not
+compile or run the code. The author built the app and confirmed on an Android
+phone that the new **Licenses** button is present, that the notice of the
+original project is on the license screen and that the license screen works and
+shows all the licenses. The printer functions did not change since 1.2.13.
 
 ### Added
 - **Licenses in the app.** The settings have a new button
