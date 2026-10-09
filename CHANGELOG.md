@@ -6,9 +6,10 @@ Commit hashes refer to the history on `main`.
 ## Unreleased
 
 The assistant could not compile or run the code. The author built the app and
-confirmed on an Android phone that the new **Licenses** button is present and
-that the notice of the original project is on the license screen; the licenses
-of the packages on that screen were not described separately.
+confirmed on an Android phone that the new **Licenses** button is present, that
+the notice of the original project is on the license screen and that the list of
+licenses looks complete and works (his judgement; the list was not compared
+with the package report one by one).
 
 ### Added
 - **Licenses in the app.** The settings have a new button
