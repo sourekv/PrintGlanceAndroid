@@ -3,6 +3,19 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+The assistant could not compile or run the code; the change below has not been
+built or tried yet.
+
+### Changed
+- **The Save button looks like the other buttons.** The author noticed that the
+  frame around **Save** looked shifted down. **Save** was the only button of
+  the settings that was an `ElevatedButton` (with the shadow of Material 3); it
+  is now an `OutlinedButton`, like **Forget printer**, **Copy diagnostics** and
+  **Licenses**. The cause of the shifted frame was assumed to be that shadow and
+  was not checked on a screenshot.
+
 ## 1.2.15
 
 Release `v1.2.15` (build `1.2.15+26`), 9 October 2026. The assistant could not

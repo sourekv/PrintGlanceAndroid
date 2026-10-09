@@ -580,7 +580,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
               // Save and Forget are the last controls of the settings. The status
               // card is not part of the settings: it is shown instead of them.
-              ElevatedButton(
+              OutlinedButton(
                 onPressed: _connectToBambu, 
                 child: Text(AppLocalizations.of(context, 'btn_connect')),
               ),
