@@ -5,9 +5,11 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-The assistant could not compile or run the code. The author built the app (the
-settings still show `1.2.15 (26)`, because the version was not raised yet) and
-confirmed with a screenshot on an Android phone that the change below works.
+The assistant could not compile or run the code. The version in `pubspec.yaml`
+is already `1.2.16+27`, so that builds with these changes can be told apart
+from the released `1.2.15 (26)`. The author built the app before that (it still
+showed `1.2.15 (26)`) and confirmed with a screenshot that the Save button
+change works; the other changes below have not been tried yet.
 
 ### Fixed
 - **The last button of the settings was hidden under the navigation bar.** On

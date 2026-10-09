@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.15+26** (state of `main` as of 9 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
+Document version: matches app version **1.2.16+27** (not released yet; the last release is 1.2.15+26), state of `main` as of 9 October 2026, see the [CHANGELOG](../CHANGELOG.md).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
