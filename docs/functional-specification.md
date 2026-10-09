@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.16+27** (not released yet; the last release is 1.2.15+26), state of `main` as of 9 October 2026, see the [CHANGELOG](../CHANGELOG.md).
+Document version: matches app version **1.2.16+27** (state of `main` as of 9 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
@@ -95,7 +95,7 @@ The settings and the printer card are not shown together: while the settings are
 | Save | Button with an outline, like the other buttons of the settings (an `OutlinedButton`; it was an `ElevatedButton` up to 1.2.15). Checks and saves the printer details, hides the settings and starts the connection. |
 | Forget printer | Secondary button with a confirmation dialog (**Cancel** / **Forget printer**). |
 
-The content scrolls, and its bottom padding includes the height of the system navigation bar, so that **Forget printer** can be scrolled fully into view above it (added after 1.2.15). The settings are visible on the first start. They are hidden when the printer's details are saved (at start) and when **Save** is pressed with valid details. The language and the theme take effect and are saved at once; **Save** concerns the printer details.
+The content scrolls, and its bottom padding includes the height of the system navigation bar, so that **Forget printer** can be scrolled fully into view above it (added in 1.2.16). The settings are visible on the first start. They are hidden when the printer's details are saved (at start) and when **Save** is pressed with valid details. The language and the theme take effect and are saved at once; **Save** concerns the printer details.
 
 ### 4.3 Printer card
 
@@ -356,6 +356,7 @@ The list is based on the code and does not describe defects verified on a device
 - Version 1.2.13 (the diagnostics button renamed to "Copy diagnostics", the template test removed) was built by the author, who confirmed on an Android phone that the renaming worked. The other functions did not change since 1.2.12.
 - Version 1.2.14 (the **Licenses** button with the license screen) was built by the author and tried on an Android phone: the button is present, the notice of the original project is on the license screen, and the screen works and shows all the licenses. The printer functions did not change since 1.2.13.
 - Version 1.2.15 (HTML entities in the job name decoded; the printer mock for development) was built by the author and tried on an Android phone against the printer mock with the scenario `special_names`; the author reported that everything works. After the release the author ran all the scenarios of the mock (`--all`) and reported that they went through without a problem (no details per scenario). The entity decoding was not tried with a real printer. The printer functions did not change since 1.2.14.
+- Version 1.2.16 (the Save button as an outlined button like the others; the bottom padding of the settings for the system navigation bar) was built by the author and tried on an Android phone: a screenshot shows **Save** with the same outline as the other buttons, and the settings scroll far enough for **Forget printer** to be reached (the author reported that the scrolling works). The printer functions did not change since 1.2.15.
 - The individual functions (forgetting the printer, switching the theme, the behaviour of validation, migration of the old code) were not verified separately and systematically.
 - Other printer models have not been tried.
 - The changes since version 1.0.4 were made with the help of Claude Code, without the possibility of compiling or running the code. The overview of changes is in the [README](../README.md).

@@ -3,21 +3,21 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.16
 
-The assistant could not compile or run the code. The version in `pubspec.yaml`
-is already `1.2.16+27`, so that builds with these changes can be told apart
-from the released `1.2.15 (26)`. The author built the app before that (it still
-showed `1.2.15 (26)`) and confirmed with a screenshot that the Save button
-change works; the other changes below have not been tried yet.
+Release `v1.2.16` (build `1.2.16+27`), 9 October 2026. The assistant could not
+compile or run the code. The author built the app and confirmed on an Android
+phone that the **Save** button looks like the other buttons (a screenshot) and
+that the settings now scroll far enough for **Forget printer** (reported, "the
+scrolling works"). The printer functions did not change since 1.2.15.
 
 ### Fixed
 - **The last button of the settings was hidden under the navigation bar.** On
   the author's phone **Forget printer** was partly covered by the system
   navigation bar and could not be scrolled into view. The scrolled content now
   has a bottom padding of the height of the system bar
-  (`MediaQuery.paddingOf(context).bottom` in `lib/main.dart`). This change has
-  not been built or tried yet.
+  (`MediaQuery.paddingOf(context).bottom` in `lib/main.dart`). The author
+  confirmed that the scrolling works.
 
 ### Changed
 - **The Save button looks like the other buttons.** The author noticed that the
