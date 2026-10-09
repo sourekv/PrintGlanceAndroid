@@ -3,6 +3,22 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+The assistant could not compile or run the code; the change below has not been
+built or tried yet.
+
+### Fixed
+- **HTML entities in the job name.** The printer sends the job name with HTML
+  entities, so a name containing "&" arrived as `&amp;` and the card showed
+  "&amp;". The name is now decoded when it is read (`decodeHtmlEntities()` in
+  `lib/mqtt_service.dart`): `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;` and
+  numeric references such as `&#39;` and `&#x27;`. The text is decoded in one
+  pass (`&amp;lt;` becomes `&lt;`); other entities and invalid references stay
+  as they are. Only the job name is decoded. The raw report copied by **Copy
+  diagnostics** is unchanged. New test file `test/html_entities_test.dart`
+  (7 tests, not run yet).
+
 ## 1.2.14
 
 Release `v1.2.14` (build `1.2.14+25`), 9 October 2026. The assistant could not

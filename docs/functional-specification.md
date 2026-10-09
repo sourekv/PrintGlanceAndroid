@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.14+25** (state of `main` as of 9 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
+Document version: matches app version **1.2.14+25** plus the unreleased changes in the [CHANGELOG](../CHANGELOG.md) (state of `main` as of 9 October 2026).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
@@ -105,7 +105,7 @@ It is shown whenever the settings are hidden (also without a connection). It is 
 |------|------------|---------|
 | Connection status | always | a coloured dot and text: Connecting... (orange), Connected (green), Disconnected (grey), and in red one of: Wrong access code, Printer not reachable, Connection error (see FR-4) |
 | Printer Name | always | the entered name, otherwise `-` |
-| Task | a job is shown (see [chapter 8](#8-printer-states)) and its name is known | `subtask_name` from the printer; a long name wraps to at most two lines and then ends with `...`, so it never widens the card beyond the screen |
+| Task | a job is shown (see [chapter 8](#8-printer-states)) and its name is known | `subtask_name` from the printer, with HTML entities decoded (for example `&amp;` is shown as `&`); a long name wraps to at most two lines and then ends with `...`, so it never widens the card beyond the screen |
 | Nozzle | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Bed | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Status | always | the localized printer state, coloured by state (see [chapter 8](#8-printer-states)) |
@@ -244,7 +244,7 @@ Until the serial number is known (before the first received message), the reques
 | `printError` | `print_error` | integer | 0 | the value of the last report that contained it; 0 means none |
 | `failReason` | `fail_reason` | integer (the printer sends it as text, for example `"50348044"`) | 0 | the value of the last report that contained it; 0 means none. Together with `printError` it tells, in the state `FAILED`, a print cancelled by the user from a real failure (chapter 8) |
 | `hasJob` | derived from `rawGcodeState` | yes/no | no | yes for `RUNNING`, `PREPARE`, `PAUSE`, `FAILED` and `FINISH`, that is while a job exists (being printed, paused, failed or finished); recomputed from the current state on every message |
-| `taskName` | `subtask_name` | text | none | updated by any message that contains `subtask_name` as text |
+| `taskName` | `subtask_name` | text | none | updated by any message that contains `subtask_name` as text; HTML entities in it are decoded (`decodeHtmlEntities()`: `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;`, numeric references; other entities stay as they are) |
 | `serialNumber` | message topic | text | none | from every received message |
 | `hasData` | derived | yes/no | no | becomes yes after the first processed message with a `print` object; no again when the data is cleared. While it is no, the card shows `-` for the temperatures |
 
@@ -328,7 +328,7 @@ The list is based on the code and does not describe defects verified on a device
 7. **Serial number before the first message.** Until the printer sends its first message, the data request goes to the fallback topic `device/request`. On models that send data only after a request, the first values may therefore appear later.
 8. **Default language.** Without a saved choice the language is English, not the system language.
 9. **App window title.** The `MaterialApp` title is `PrintGlance Android`, the title in the heading and in the system is `PrintGlance`.
-10. **Automatic tests.** The only test of the app is `test/connection_failure_test.dart` (the sorting of connection errors; 7 tests, run by the author with a passing result). The app has no tests of the screens. The template counter test of the Flutter generator (`test/widget_test.dart`), which was unrelated to the app and failed, has been removed.
+10. **Automatic tests.** The tests of the app are `test/connection_failure_test.dart` (the sorting of connection errors; 7 tests, run by the author with a passing result) and `test/html_entities_test.dart` (the decoding of HTML entities in the job name; 7 tests, not run yet). The app has no tests of the screens. The template counter test of the Flutter generator (`test/widget_test.dart`), which was unrelated to the app and failed, has been removed.
 11. **No notifications.** The app does not notify about a finished or failed print.
 12. **Connection errors are sorted coarsely.** A wrong access code and an unreachable printer are told apart (see FR-4). An unreachable printer is not split further (switched off, another network, another address look the same), and every other error is "Connection error". Without a response from the printer (a wrong address, another network) the network connection is given up on after 8 s (`connectionTimeout`, `mqtt_client` 10.12.0 or newer); before 1.2.12 it took about 21 s on Windows, the system's own TCP timeout. The time on Android was not measured.
 13. **Connected without data.** When the connection is established but the printer sends no message, the app does not report it in any way and the card stays empty.

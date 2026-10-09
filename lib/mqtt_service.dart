@@ -13,6 +13,51 @@ enum MqttConnectionStateStatus {
   error,
 }
 
+/// Decodes the HTML entities that the printer leaves in the job name
+/// (`subtask_name`): a name typed as "A & B" arrives as "A &amp; B".
+///
+/// Handles `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;` and numeric references
+/// (`&#39;`, `&#x27;`). The text is decoded in one pass, so `&amp;lt;` becomes
+/// `&lt;`, not `<`. Anything else that looks like an entity, and a numeric
+/// reference that is not a valid character, is left as it is.
+String decodeHtmlEntities(String text) {
+  if (!text.contains('&')) return text;
+  return text.replaceAllMapped(
+    RegExp(r'&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);'),
+    (match) {
+      final entity = match.group(1)!;
+      if (entity.startsWith('#')) {
+        final isHex = entity.startsWith('#x') || entity.startsWith('#X');
+        final code = int.tryParse(
+          entity.substring(isHex ? 2 : 1),
+          radix: isHex ? 16 : 10,
+        );
+        if (code == null ||
+            code <= 0 ||
+            code > 0x10FFFF ||
+            (code >= 0xD800 && code <= 0xDFFF)) {
+          return match.group(0)!;
+        }
+        return String.fromCharCode(code);
+      }
+      switch (entity) {
+        case 'amp':
+          return '&';
+        case 'lt':
+          return '<';
+        case 'gt':
+          return '>';
+        case 'quot':
+          return '"';
+        case 'apos':
+          return "'";
+        default:
+          return match.group(0)!;
+      }
+    },
+  );
+}
+
 /// Why a connection attempt failed, as far as it can be told. The
 /// classification is based on the exception type and the MQTT return code,
 /// never on message texts or OS error numbers, which differ between systems.
@@ -476,7 +521,7 @@ class MqttService {
 
     final subtaskName = printData['subtask_name'];
     if (subtaskName is String) {
-      taskName = subtaskName;
+      taskName = decodeHtmlEntities(subtaskName);
     }
 
     _telemetry = _telemetry.copyWith(
