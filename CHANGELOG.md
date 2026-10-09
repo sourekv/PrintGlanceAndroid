@@ -9,7 +9,9 @@ The assistant could not compile or run the code. The author ran `flutter test`
 for the entity decoding: all 14 tests passed. The app with that change has not
 been tried on a phone yet. The printer mock below was written afterwards; the
 author ran `flutter test` (29 tests, the 14 above and the 15 new ones of the
-mock): all passed. The mock itself has not been started against the app yet.
+mock): all passed. The author also started the mock with the app on an Android
+phone (scenario `special_names`) and reported that everything works; the other
+scenarios were not tried yet.
 
 ### Added
 - **Printer mock for development, `tool/mock_printer.dart`.** It is not part of
