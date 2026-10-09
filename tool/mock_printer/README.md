@@ -11,7 +11,7 @@ with an access code, answers the app's data request and plays a **scenario**.
 
 **Status:** the tests in `test/mock_printer_test.dart` start the mock and
 connect to it with the real `mqtt_client` library; the author ran them and they
-passed (29 tests with the others). The author also tried it with the app on a phone (scenario `special_names`) and
+passed (30 tests with the others). The author also tried it with the app on a phone (scenario `special_names`) and
 reports that it works; the other scenarios were not tried yet.
 Nothing here has been compared with a real printer except what is said below.
 

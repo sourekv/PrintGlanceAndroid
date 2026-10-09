@@ -32,10 +32,9 @@ scenarios were not tried yet.
 - **`--all` for the printer mock.** `dart run tool/mock_printer.dart --all`
   plays all the scenarios one after another (a looping one once), waits
   `--pause` seconds (default 15) after each, and drops the connection before the
-  next one so that the app starts with a clean card. Not tried yet.
-- **Tests of the mock, `test/mock_printer_test.dart`** (15 tests, passed; a 16th,
-  for playing a looping scenario once, was added with `--all` and has not been
-  run).
+  next one so that the app starts with a clean card. Not tried with the app yet.
+- **Tests of the mock, `test/mock_printer_test.dart`** (16 tests; the author ran
+  `flutter test`: 30 tests in total, all passed).
   They start the mock on a free port and connect to it with the real
   `mqtt_client` library: the right and a wrong access code (the result is
   sorted by the app's `classifyConnectionFailure` as "wrong access code"), a
