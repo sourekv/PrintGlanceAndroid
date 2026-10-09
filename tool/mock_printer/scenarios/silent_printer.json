@@ -1,0 +1,12 @@
+{
+  "description": "The connection works, the mock subscribes and answers pings, but it never sends a report and ignores the data request (a printer that is connected without data).",
+  "serial": "MOCK0000000001",
+  "accessCode": "12345678",
+  "answersPushall": false,
+  "initial": {},
+  "steps": [
+    {
+      "log": "silent: nothing is sent"
+    }
+  ]
+}

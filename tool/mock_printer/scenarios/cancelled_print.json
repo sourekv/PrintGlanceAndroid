@@ -1,0 +1,47 @@
+{
+  "description": "A print is cancelled from the printer: FAILED with 50348044 in print_error, 3 s later in fail_reason, 3 s later print_error is 0 (the order seen on the X1E).",
+  "serial": "MOCK0000000001",
+  "accessCode": "12345678",
+  "initial": {
+    "gcode_state": "RUNNING",
+    "mc_percent": 42,
+    "mc_remaining_time": 12,
+    "nozzle_temper": 219.7,
+    "nozzle_target_temper": 220,
+    "bed_temper": 60.0,
+    "bed_target_temper": 60,
+    "subtask_name": "Calibration cube",
+    "fail_reason": "0",
+    "print_error": 0
+  },
+  "steps": [
+    {
+      "wait": 8
+    },
+    {
+      "report": {
+        "gcode_state": "FAILED",
+        "print_error": 50348044
+      }
+    },
+    {
+      "wait": 3
+    },
+    {
+      "report": {
+        "fail_reason": "50348044"
+      }
+    },
+    {
+      "wait": 3
+    },
+    {
+      "report": {
+        "print_error": 0
+      }
+    },
+    {
+      "log": "the card should keep showing Cancelled until the next print"
+    }
+  ]
+}

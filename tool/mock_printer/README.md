@@ -1,0 +1,152 @@
+# Printer mock
+
+A development tool, not part of the app. `tool/mock_printer.dart` pretends to
+be a Bambu Lab printer on your network, so that the app can be tried in
+situations that are hard to produce with a real printer: a cancelled print, a
+paused print, odd job names, a lost connection, a printer that is switched off,
+a printer that sends nothing.
+
+It listens on port 8883 with TLS like the printer does, accepts the user `bblp`
+with an access code, answers the app's data request and plays a **scenario**.
+
+**Status:** written without the possibility to run it. The tests in
+`test/mock_printer_test.dart` start the mock and connect to it with the real
+`mqtt_client` library; run `flutter test` first. Nothing here has been compared
+with a real printer except what is said below.
+
+## Quick start
+
+1. Create a throw-away certificate (once). The app accepts any certificate:
+
+   ```
+   mkdir tool/mock_printer/certs
+   openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -subj "/CN=mock-printer" \
+     -keyout tool/mock_printer/certs/key.pem -out tool/mock_printer/certs/cert.pem
+   ```
+
+   (`openssl` is part of Git for Windows: use "Git Bash".) The folder is
+   ignored by git.
+
+2. Start the mock from the project root:
+
+   ```
+   dart run tool/mock_printer.dart --list
+   dart run tool/mock_printer.dart --scenario print_and_finish
+   ```
+
+   It prints the IP addresses of the computer. If Windows asks whether Dart may
+   accept connections from the network, allow it on private networks (or open
+   port 8883 in the firewall).
+
+3. In the app enter the IP address of the computer, any printer name and the
+   access code the mock prints (default `12345678`). The phone and the computer
+   must be on the same network. The scenario starts when the app has connected.
+
+Stop with `quit` or Ctrl+C. While the mock runs you can type commands: `help`,
+`clients`, `state`, `drop` (drop all connections), `offline <seconds>`,
+`report {"gcode_state":"PAUSE"}`, `quit`.
+
+## Options
+
+| Option | Meaning |
+|--------|---------|
+| `--scenario <name or file>` | scenario to play; default `print_and_finish` |
+| `--list` | list the scenarios |
+| `--code <code>` | the access code the mock accepts (default: the scenario's, else `12345678`). To try a wrong code, type another one in the app. |
+| `--port <number>` | port, default 8883 (the app always uses 8883) |
+| `--plain` | no TLS; the app always uses TLS, so this is only for other clients |
+| `--cert <file>` `--key <file>` | another certificate and key (PEM) |
+| `--start-now` | start the scenario at once, not when the first client has subscribed |
+
+## Scenarios
+
+Files in `tool/mock_printer/scenarios/`, or any path given to `--scenario`.
+
+| Scenario | What it shows |
+|----------|---------------|
+| `print_and_finish` | idle, preparing, 60 s of printing with a rising bar, finished |
+| `cancelled_print` | a print cancelled from the printer: `FAILED`, then 50348044 in `print_error`, 3 s later in `fail_reason`, 3 s later `print_error` is 0 (the order seen on the X1E) |
+| `pause_and_resume` | running, paused for 15 s, running, finished |
+| `special_names` | job names with HTML entities (`&amp;` and others), a name without entities, a very long name; repeats |
+| `connection_loss` | all connections dropped after 15 s (a Wi-Fi blip): the app should reconnect by itself |
+| `printer_off` | the mock refuses connections for 100 s: the app retries for about a minute, then gives up |
+| `power_on` | a printer that has just been switched on: an empty `gcode_state`, then `IDLE` |
+| `silent_printer` | connects and subscribes, but never sends anything and ignores the data request |
+| `partial_reports` | a printer that does not answer the data request and sends only parts of the state |
+
+### File format
+
+```json
+{
+  "description": "One line that --list shows.",
+  "serial": "MOCK0000000001",
+  "accessCode": "12345678",
+  "answersPushall": true,
+  "loop": false,
+  "initial": { "gcode_state": "IDLE", "mc_percent": 0 },
+  "steps": [
+    { "wait": 3 },
+    { "report": { "gcode_state": "RUNNING", "subtask_name": "Benchy" } },
+    { "ramp": { "seconds": 60, "every": 2, "percent": [0, 100], "remaining": [20, 0],
+                "fields": { "gcode_state": "RUNNING" } } },
+    { "log": "text for the console" },
+    { "drop": true },
+    { "offline": 30 },
+    { "raw": { "print": { "gcode_state": "PAUSE" }, "other": 1 } },
+    { "raw_file": "capture.json" }
+  ]
+}
+```
+
+- `serial`: the reports are published to `device/<serial>/report`; the app
+  learns the serial number from that topic.
+- `initial`: the fields of the `print` object before the first step. The mock
+  keeps the state (the initial fields plus everything reported later) and sends
+  it whenever the app sends its data request (`pushall`), like the X1E does.
+- `answersPushall`: `false` for a printer that does not answer the data request.
+- `loop`: play the steps again after the last one (needs a `wait`, `ramp` or
+  `offline` step).
+- Every step has exactly one action. A key that starts with `_` is a comment.
+
+| Action | Meaning |
+|--------|---------|
+| `wait` | pause, in seconds |
+| `report` | send a report with these fields of the `print` object (partial reports are fine) |
+| `ramp` | send reports every `every` seconds (default 2) for `seconds`; `percent` and `remaining` go from the first to the second number (`mc_percent`, `mc_remaining_time`); `fields` are sent in every report |
+| `raw` | send this whole message as it is (an object, or text) |
+| `raw_file` | send the message in a file, path relative to the scenario (see below) |
+| `drop` | close all connections without a word, like a lost Wi-Fi |
+| `offline` | stop listening for this many seconds: connections are refused (the app sees "Printer not reachable"). A real printer that is switched off does not refuse, it does not answer, so the app waits for its 8 s time limit; the mock cannot reproduce that. |
+| `log` | print a line |
+
+### Simulating another printer
+
+The mock does not know printer models. It sends what the scenario says, so any
+printer can be simulated once its messages are known.
+
+- **From a capture.** In the app: settings, **Copy diagnostics**, paste the text
+  into a file next to the scenario (for example `capture_p1s.json`). The file may
+  be the whole text of the diagnostics: the mock takes the JSON after
+  `Last report:`. Then:
+
+  ```json
+  { "serial": "MOCKP1S0001", "initial": {}, "steps": [ { "raw_file": "capture_p1s.json" } ] }
+  ```
+
+  The report contains the serial number of the printer; do not publish captures.
+- **Behaviour.** `answersPushall: false` and partial `report` steps imitate a
+  printer that sends deltas only (`partial_reports`); `silent_printer` imitates
+  one that sends nothing; `power_on` one that has just started.
+
+## What the mock does and does not do
+
+- It checks the user name `bblp` and the access code. A wrong one gets the answer
+  "not authorized" (return code 5), as the printer does (measured on the X1E).
+- It accepts MQTT 3.1 and 3.1.1 (the app's library uses 3.1), answers
+  subscriptions and pings, closes a connection that is silent for 1.5 times its
+  keep-alive time, and replaces a connection with the same client id.
+- It delivers everything with QoS 0, keeps no sessions and routes no messages
+  between clients.
+- The reports carry only the fields a scenario puts in them. The real reports of
+  the X1E are much bigger; the app reads only a few fields (see the functional
+  specification, chapter 7).

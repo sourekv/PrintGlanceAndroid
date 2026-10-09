@@ -1,0 +1,56 @@
+{
+  "description": "A running print; after 15 s all connections are dropped (a Wi-Fi blip). The app should reconnect by itself within seconds.",
+  "serial": "MOCK0000000001",
+  "accessCode": "12345678",
+  "initial": {
+    "gcode_state": "RUNNING",
+    "mc_percent": 42,
+    "mc_remaining_time": 12,
+    "nozzle_temper": 219.7,
+    "nozzle_target_temper": 220,
+    "bed_temper": 60.0,
+    "bed_target_temper": 60,
+    "subtask_name": "Calibration cube",
+    "fail_reason": "0",
+    "print_error": 0
+  },
+  "steps": [
+    {
+      "ramp": {
+        "seconds": 15,
+        "every": 3,
+        "percent": [
+          42,
+          50
+        ],
+        "remaining": [
+          12,
+          10
+        ]
+      }
+    },
+    {
+      "drop": true
+    },
+    {
+      "log": "the app should show Connecting... and then Connected again"
+    },
+    {
+      "wait": 5
+    },
+    {
+      "ramp": {
+        "seconds": 30,
+        "every": 3,
+        "percent": [
+          50,
+          60
+        ],
+        "remaining": [
+          10,
+          8
+        ]
+      }
+    }
+  ]
+}

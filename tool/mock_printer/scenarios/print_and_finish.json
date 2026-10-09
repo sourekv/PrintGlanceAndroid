@@ -1,0 +1,72 @@
+{
+  "description": "Idle, a print of 60 s with a rising progress bar, then finished.",
+  "serial": "MOCK0000000001",
+  "accessCode": "12345678",
+  "initial": {
+    "gcode_state": "IDLE",
+    "mc_percent": 0,
+    "mc_remaining_time": 0,
+    "nozzle_temper": 25.0,
+    "nozzle_target_temper": 0,
+    "bed_temper": 24.0,
+    "bed_target_temper": 0,
+    "subtask_name": "",
+    "fail_reason": "0",
+    "print_error": 0
+  },
+  "steps": [
+    {
+      "wait": 3
+    },
+    {
+      "log": "preparing"
+    },
+    {
+      "report": {
+        "gcode_state": "PREPARE",
+        "subtask_name": "Benchy",
+        "nozzle_target_temper": 220,
+        "bed_target_temper": 60,
+        "nozzle_temper": 120.5,
+        "bed_temper": 40.2
+      }
+    },
+    {
+      "wait": 4
+    },
+    {
+      "log": "printing for 60 s"
+    },
+    {
+      "ramp": {
+        "seconds": 60,
+        "every": 2,
+        "percent": [
+          0,
+          100
+        ],
+        "remaining": [
+          20,
+          0
+        ],
+        "fields": {
+          "gcode_state": "RUNNING",
+          "subtask_name": "Benchy",
+          "nozzle_temper": 219.8,
+          "nozzle_target_temper": 220,
+          "bed_temper": 60.0,
+          "bed_target_temper": 60
+        }
+      }
+    },
+    {
+      "report": {
+        "gcode_state": "FINISH",
+        "mc_percent": 100,
+        "mc_remaining_time": 0,
+        "nozzle_target_temper": 0,
+        "bed_target_temper": 0
+      }
+    }
+  ]
+}

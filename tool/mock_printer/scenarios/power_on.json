@@ -1,0 +1,29 @@
+{
+  "description": "A printer that has just been switched on: first a report with an empty gcode_state, then IDLE with temperatures.",
+  "serial": "MOCK0000000001",
+  "accessCode": "12345678",
+  "initial": {},
+  "steps": [
+    {
+      "wait": 4
+    },
+    {
+      "report": {
+        "gcode_state": ""
+      }
+    },
+    {
+      "wait": 4
+    },
+    {
+      "report": {
+        "gcode_state": "IDLE",
+        "nozzle_temper": 31.0,
+        "bed_temper": 29.0,
+        "mc_percent": 0,
+        "mc_remaining_time": 0,
+        "subtask_name": ""
+      }
+    }
+  ]
+}

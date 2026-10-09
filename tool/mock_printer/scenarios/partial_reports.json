@@ -1,0 +1,61 @@
+{
+  "description": "A printer that does not answer the data request and sends only partial reports: temperatures first, the state and progress later, the job name last.",
+  "serial": "MOCK0000000001",
+  "accessCode": "12345678",
+  "answersPushall": false,
+  "initial": {},
+  "steps": [
+    {
+      "wait": 2
+    },
+    {
+      "report": {
+        "nozzle_temper": 30.0,
+        "bed_temper": 28.0
+      }
+    },
+    {
+      "wait": 4
+    },
+    {
+      "report": {
+        "gcode_state": "RUNNING",
+        "mc_percent": 15,
+        "mc_remaining_time": 40
+      }
+    },
+    {
+      "wait": 4
+    },
+    {
+      "report": {
+        "nozzle_temper": 219.0,
+        "bed_temper": 60.0,
+        "nozzle_target_temper": 220,
+        "bed_target_temper": 60
+      }
+    },
+    {
+      "wait": 4
+    },
+    {
+      "report": {
+        "subtask_name": "Partial reports"
+      }
+    },
+    {
+      "ramp": {
+        "seconds": 30,
+        "every": 3,
+        "percent": [
+          15,
+          60
+        ],
+        "remaining": [
+          40,
+          18
+        ]
+      }
+    }
+  ]
+}

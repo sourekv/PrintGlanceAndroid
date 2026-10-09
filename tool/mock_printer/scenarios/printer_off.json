@@ -1,0 +1,37 @@
+{
+  "description": "A running print; after 15 s the mock goes offline for 100 s (connections are refused). The app retries for about a minute, then shows the error and the Try again button; the mock comes back.",
+  "serial": "MOCK0000000001",
+  "accessCode": "12345678",
+  "initial": {
+    "gcode_state": "RUNNING",
+    "mc_percent": 42,
+    "mc_remaining_time": 12,
+    "nozzle_temper": 219.7,
+    "nozzle_target_temper": 220,
+    "bed_temper": 60.0,
+    "bed_target_temper": 60,
+    "subtask_name": "Calibration cube",
+    "fail_reason": "0",
+    "print_error": 0
+  },
+  "steps": [
+    {
+      "wait": 15
+    },
+    {
+      "offline": 100
+    },
+    {
+      "log": "back online: press Try again in the app if it has given up"
+    },
+    {
+      "report": {
+        "gcode_state": "IDLE",
+        "mc_percent": 0,
+        "mc_remaining_time": 0,
+        "nozzle_temper": 30.0,
+        "bed_temper": 28.0
+      }
+    }
+  ]
+}

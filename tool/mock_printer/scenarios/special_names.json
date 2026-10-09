@@ -1,0 +1,68 @@
+{
+  "description": "The job name changes every 8 s: HTML entities, a name without entities and a very long one. Repeats.",
+  "serial": "MOCK0000000001",
+  "accessCode": "12345678",
+  "loop": true,
+  "initial": {
+    "gcode_state": "RUNNING",
+    "mc_percent": 42,
+    "mc_remaining_time": 12,
+    "nozzle_temper": 219.7,
+    "nozzle_target_temper": 220,
+    "bed_temper": 60.0,
+    "bed_target_temper": 60,
+    "subtask_name": "Start",
+    "fail_reason": "0",
+    "print_error": 0
+  },
+  "steps": [
+    {
+      "report": {
+        "subtask_name": "Tom &amp; Jerry"
+      }
+    },
+    {
+      "wait": 8
+    },
+    {
+      "report": {
+        "subtask_name": "A &lt; B &gt; C"
+      }
+    },
+    {
+      "wait": 8
+    },
+    {
+      "report": {
+        "subtask_name": "He said &quot;hi&quot; &amp; it&#39;s fine"
+      }
+    },
+    {
+      "wait": 8
+    },
+    {
+      "report": {
+        "subtask_name": "Caf&#xE9; &amp;amp; Cake (double-escaped)"
+      }
+    },
+    {
+      "wait": 8
+    },
+    {
+      "report": {
+        "subtask_name": "Plain name without entities"
+      }
+    },
+    {
+      "wait": 8
+    },
+    {
+      "report": {
+        "subtask_name": "NAME+NAME+NAME+NAME+NAME+NAME+NAME+NAME+NAME+NAME+NAME+NAME+NAME+NAME &amp; a very long job name that has to wrap"
+      }
+    },
+    {
+      "wait": 8
+    }
+  ]
+}

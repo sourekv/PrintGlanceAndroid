@@ -52,3 +52,6 @@ app.*.map.json
 # files) on "flutter pub get" when Windows desktop is enabled; it is not part of the
 # project. Remove this line if Windows support is ever added.
 /windows/
+
+# Throw-away certificate of the printer mock (tool/mock_printer.dart)
+/tool/mock_printer/certs/

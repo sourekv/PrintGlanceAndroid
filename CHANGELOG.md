@@ -5,9 +5,35 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-The assistant could not compile or run the code. The author ran `flutter test`:
-all 14 tests passed (7 of them are new). The app with this change has not been
-tried on a phone yet.
+The assistant could not compile or run the code. The author ran `flutter test`
+for the entity decoding: all 14 tests passed. The app with that change has not
+been tried on a phone yet. The printer mock below was written afterwards and has
+not been run.
+
+### Added
+- **Printer mock for development, `tool/mock_printer.dart`.** It is not part of
+  the app. It pretends to be a Bambu Lab printer: it listens on port 8883 with
+  TLS, accepts the user `bblp` with an access code (a wrong code is refused with
+  "not authorized", as the printer does), answers the data request (`pushall`)
+  and plays a *scenario*, a JSON file of timed steps (reports, a progress ramp,
+  dropped connections, going offline, a raw message or a captured report from
+  the diagnostics of another printer). Nine scenarios are included
+  (`tool/mock_printer/scenarios/`): a print to the end, a cancelled print,
+  pause and resume, job names with HTML entities, a connection loss, a printer
+  that is switched off, power-on, a silent printer and partial reports. The
+  broker is a small MQTT 3.1/3.1.1 implementation of its own
+  (`tool/mock_printer/mock_broker.dart`), the scenario code is in
+  `tool/mock_printer/scenario.dart`, the instructions (certificate, firewall,
+  file format) are in `tool/mock_printer/README.md`. The folder for the
+  throw-away certificate is ignored by git.
+- **Tests of the mock, `test/mock_printer_test.dart`** (15 tests, not run yet).
+  They start the mock on a free port and connect to it with the real
+  `mqtt_client` library: the right and a wrong access code (the result is
+  sorted by the app's `classifyConnectionFailure` as "wrong access code"), a
+  delivered report, the answer to `pushall`, the order of the scenario steps,
+  `drop`, a stopped and restarted mock (sorted as "unreachable"), the packet
+  reader, topic matching, and the checking of the scenarios (also the shipped
+  ones).
 
 ### Fixed
 - **HTML entities in the job name.** The printer sends the job name with HTML
