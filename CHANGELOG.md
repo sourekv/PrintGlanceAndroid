@@ -3,15 +3,14 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.15
 
-The assistant could not compile or run the code. The author ran `flutter test`
-for the entity decoding: all 14 tests passed. The app with that change has not
-been tried on a phone yet. The printer mock below was written afterwards; the
-author ran `flutter test` (29 tests, the 14 above and the 15 new ones of the
-mock): all passed. The author also started the mock with the app on an Android
-phone (scenario `special_names`) and reported that everything works; the other
-scenarios were not tried yet.
+Release `v1.2.15` (build `1.2.15+26`), 9 October 2026. The assistant could not
+compile or run the code. The author ran `flutter test` (30 tests, all passed)
+and tried the app on an Android phone against the printer mock (scenario
+`special_names`), and reported that everything works. The other scenarios of the
+mock were not described separately. Apart from the job name the printer
+functions did not change since 1.2.14.
 
 ### Added
 - **Printer mock for development, `tool/mock_printer.dart`.** It is not part of
@@ -32,7 +31,8 @@ scenarios were not tried yet.
 - **`--all` for the printer mock.** `dart run tool/mock_printer.dart --all`
   plays all the scenarios one after another (a looping one once), waits
   `--pause` seconds (default 15) after each, and drops the connection before the
-  next one so that the app starts with a clean card. Not tried with the app yet.
+  next one so that the app starts with a clean card. The result of a run with
+  the app was not reported.
 - **Tests of the mock, `test/mock_printer_test.dart`** (16 tests; the author ran
   `flutter test`: 30 tests in total, all passed).
   They start the mock on a free port and connect to it with the real

@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.14+25** plus the unreleased changes in the [CHANGELOG](../CHANGELOG.md) (state of `main` as of 9 October 2026).
+Document version: matches app version **1.2.15+26** (state of `main` as of 9 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
@@ -355,6 +355,7 @@ The list is based on the code and does not describe defects verified on a device
 - Version 1.2.12 (the network connection time limit of 8 s, `mqtt_client` updated to 10.12.0): written from the library's source. The author ran `tool/probe_connection.dart` with the new library on Windows against the Bambu Lab X1E: an address nobody uses and an unroutable address now fail after about 8 s (before: about 21 s) with a `NoConnectionException` that says the connection timeout of 8000 ms has elapsed and carries no return code; the correct connection (about 1 s), the wrong access code (`notAuthorized`, about 3 s), a closed port (`SocketException`, about 2 s) and an unknown host name behave as before. The author built the app (build `1.2.12+23`) and tried it on an Android phone: the normal connection works, with a wrong IP address the message "Printer not reachable" appeared after about 8 s, and the wrong access code message works.
 - Version 1.2.13 (the diagnostics button renamed to "Copy diagnostics", the template test removed) was built by the author, who confirmed on an Android phone that the renaming worked. The other functions did not change since 1.2.12.
 - Version 1.2.14 (the **Licenses** button with the license screen) was built by the author and tried on an Android phone: the button is present, the notice of the original project is on the license screen, and the screen works and shows all the licenses. The printer functions did not change since 1.2.13.
+- Version 1.2.15 (HTML entities in the job name decoded; the printer mock for development) was built by the author and tried on an Android phone against the printer mock with the scenario `special_names`; the author reported that everything works. The other scenarios of the mock were not described separately. The entity decoding was not tried with a real printer. The printer functions did not change since 1.2.14.
 - The individual functions (forgetting the printer, switching the theme, the behaviour of validation, migration of the old code) were not verified separately and systematically.
 - Other printer models have not been tried.
 - The changes since version 1.0.4 were made with the help of Claude Code, without the possibility of compiling or running the code. The overview of changes is in the [README](../README.md).
