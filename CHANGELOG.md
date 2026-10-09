@@ -9,6 +9,14 @@ The assistant could not compile or run the code. The author built the app (the
 settings still show `1.2.15 (26)`, because the version was not raised yet) and
 confirmed with a screenshot on an Android phone that the change below works.
 
+### Fixed
+- **The last button of the settings was hidden under the navigation bar.** On
+  the author's phone **Forget printer** was partly covered by the system
+  navigation bar and could not be scrolled into view. The scrolled content now
+  has a bottom padding of the height of the system bar
+  (`MediaQuery.paddingOf(context).bottom` in `lib/main.dart`). This change has
+  not been built or tried yet.
+
 ### Changed
 - **The Save button looks like the other buttons.** The author noticed that the
   frame around **Save** looked shifted down. **Save** was the only button of

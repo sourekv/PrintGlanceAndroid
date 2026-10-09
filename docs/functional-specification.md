@@ -95,7 +95,7 @@ The settings and the printer card are not shown together: while the settings are
 | Save | Button with an outline, like the other buttons of the settings (an `OutlinedButton`; it was an `ElevatedButton` up to 1.2.15). Checks and saves the printer details, hides the settings and starts the connection. |
 | Forget printer | Secondary button with a confirmation dialog (**Cancel** / **Forget printer**). |
 
-The settings are visible on the first start. They are hidden when the printer's details are saved (at start) and when **Save** is pressed with valid details. The language and the theme take effect and are saved at once; **Save** concerns the printer details.
+The content scrolls, and its bottom padding includes the height of the system navigation bar, so that **Forget printer** can be scrolled fully into view above it (added after 1.2.15). The settings are visible on the first start. They are hidden when the printer's details are saved (at start) and when **Save** is pressed with valid details. The language and the theme take effect and are saved at once; **Save** concerns the printer details.
 
 ### 4.3 Printer card
 

@@ -422,7 +422,11 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        // The bottom padding includes the system navigation bar, so that the
+        // last button can be scrolled above it (the app is drawn edge to edge
+        // on newer Android versions).
+        padding: EdgeInsets.fromLTRB(
+            16.0, 16.0, 16.0, 16.0 + MediaQuery.paddingOf(context).bottom),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
