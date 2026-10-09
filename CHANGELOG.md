@@ -13,8 +13,10 @@ built or tried yet.
   frame around **Save** looked shifted down. **Save** was the only button of
   the settings that was an `ElevatedButton` (with the shadow of Material 3); it
   is now an `OutlinedButton`, like **Forget printer**, **Copy diagnostics** and
-  **Licenses**. The cause of the shifted frame was assumed to be that shadow and
-  was not checked on a screenshot.
+  **Licenses**. The author's screenshot of build 1.2.14 shows **Save** as a filled
+  dark button without an outline, while the other buttons have a thin outline;
+  that difference, not a shifted frame as such, is what the change removes. The
+  new look was not tried yet.
 
 ## 1.2.15
 
