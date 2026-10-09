@@ -30,6 +30,7 @@ const Map<String, String> enTranslations = {
   'btn_copy_report': 'Copy diagnostics',
   'diag_copied': 'Diagnostics copied to the clipboard. It contains printer details (e.g. the serial number); check it before sharing.',
   'diag_empty': 'No message from the printer has been received yet.',
+  'btn_licenses': 'Open-source licenses',
   'label_subtask_name': 'Task',
   'label_nozzle_temp': 'Nozzle',
   'label_bed_temp': 'Bed',

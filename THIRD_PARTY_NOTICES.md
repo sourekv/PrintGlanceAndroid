@@ -34,3 +34,34 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Packages used by the app
+
+The app uses 76 Dart and Flutter packages (direct and transitive, checked on
+9 October 2026 with `tool/list_licenses.dart`). Their licenses are:
+
+| License | Packages |
+|---------|----------|
+| BSD-3-Clause | 66 |
+| Apache-2.0 | 3 (`clock`, `fake_async`, `material_color_utilities`) |
+| MIT | 2 (`event_bus`, `yaml`) |
+| BSD-3-Clause and MIT | 1 (`mqtt_client`) |
+| Apache-2.0, BSD-3-Clause, ISC and MIT | 1 (`sky_engine`, the licenses of the Flutter engine) |
+| no LICENSE file in the package | 3 (`flutter_localizations`, `flutter_test`, `flutter_web_plugins`) |
+
+The three packages without a LICENSE file are part of the Flutter SDK and are
+covered by the BSD-3-Clause license of Flutter; `flutter_test` is used only for
+development and is not part of the app. No package uses a copyleft license
+(GPL, LGPL, MPL).
+
+The license texts of the packages that are built into the app are shown in the
+app itself: **Settings > Open-source licenses**. Flutter collects them
+automatically when the app is built. The same screen shows the notice of the
+original project (above).
+
+The check covers only the Dart and Flutter packages. The native Android
+libraries that the plugins pull in through Gradle, and the fonts, are not
+covered by it.
+
+To repeat the check after the packages have been updated, run
+`dart run tool/list_licenses.dart` from the project root.

@@ -90,6 +90,7 @@ The settings and the printer card are not shown together: while the settings are
 | Theme | A switch with three values: System, Light, Dark. |
 | App version | Informational only, selectable text, e.g. `1.2.6 (13)` (version name and build number). It is read from the installed app (`package_info_plus`), so it is always the version that is on the phone; if it cannot be read, the field is left out. |
 | Copy diagnostics | Button for diagnostics (`btn_copy_report`; named "Copy last printer message" up to version 1.2.12; renamed in 1.2.13). It copies to the clipboard a short history of the status fields (`gcode_state`, `fail_reason`, `print_error`, `mc_print_error_code`, `err`: one line with the time for every change, at most 60 lines) followed by the raw text of a recent report from the printer (the last one that contained `fail_reason`, otherwise the last one), so it can be shared when something about the printer's data has to be found out. Everything is kept only in memory and is cleared when a connection is started or ended. The report contains printer details (for example the serial number) but not the access code; the notice after copying says to check it before sharing. When nothing has been received yet, a notice says so. |
+| Open-source licenses | Button (`btn_licenses`, icon of a document) below **Copy diagnostics**. Opens Flutter's license screen (`showLicensePage`, application name `PrintGlance`, with the app version when it could be read). The screen lists the licenses of the packages built into the app, which Flutter collects automatically, and the MIT notice of the original project talic/PrintGlance (see `lib/third_party_licenses.dart`). Added after 1.2.13 (see the "Unreleased" section of the [CHANGELOG](../CHANGELOG.md)); written without the possibility of building it, not yet tried on a device. |
 | Notice | Small centred text (key `disclaimer`): the app is independent, unofficial and not affiliated with Bambu Lab. |
 | Save | Primary button. Checks and saves the printer details, hides the settings and starts the connection. |
 | Forget printer | Secondary button with a confirmation dialog (**Cancel** / **Forget printer**). |
@@ -303,7 +304,7 @@ The **Task** row and the progress bar with the percentage are shown only when `h
 | `disclaimer` | PrintGlance je nezávislá, neoficiální aplikace. Není oficiální aplikací Bambu Lab a není s touto firmou spojena, ani ji firma neschvaluje či nesponzoruje. | PrintGlance is an independent, unofficial app. It is not an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. |
 | `forget_confirm` | Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód? | Remove the saved printer and its access code from this device? |
 
-The dictionaries contain 47 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
+The dictionaries contain 48 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
 
 ## 10. Non-functional requirements and security
 
@@ -364,12 +365,13 @@ The list is based on the code and does not describe defects verified on a device
 | `lib/main.dart` | app start, theme and language, the `HomeScreen` screen (form, saving, validation, forgetting the printer), the `AppLocalizations` class |
 | `lib/mqtt_service.dart` | the `MqttService` class (connecting, retries after a connection loss, subscription, data requests, message processing), `TelemetryData`, the `MqttConnectionStateStatus` enum |
 | `lib/printer_card.dart` | the `PrinterCard` widget with the printer card |
+| `lib/third_party_licenses.dart` | registers the notice of the original project (talic/PrintGlance, MIT) with Flutter's license registry, so it appears on the license screen |
 | `lib/l10n/cs.dart`, `lib/l10n/en.dart` | text dictionaries |
 | `lib/l10n/languages.dart` | the list of supported languages |
 | `assets/icon/` | the app icon: SVG sources, 1024 px renders and a description (`assets/icon/README.md`); the Android icon resources generated from it are in `android/app/src/main/res/` |
 | `tool/probe_connection.dart` | development script, not part of the app: tries connection edge cases against the printer and prints the exact exceptions and return codes (`dart run tool/probe_connection.dart <ip> <access-code> [--watch]`) |
 | `tool/list_licenses.dart` | development script, not part of the app: lists every package the project uses with its license (MIT, BSD, Apache, ...) read from the package's own LICENSE file in the local pub cache (`dart run tool/list_licenses.dart`) |
-| `THIRD_PARTY_NOTICES.md` | the copyright and permission notice (MIT License) of the original project talic/PrintGlance, copied unchanged from its `LICENSE` file |
+| `THIRD_PARTY_NOTICES.md` | the copyright and permission notice (MIT License) of the original project talic/PrintGlance, copied unchanged from its `LICENSE` file, and a summary of the licenses of the packages |
 | `CHANGELOG.md` | overview of changes by version |
 | `release-notes/` | texts of the GitHub releases, one file per version (e.g. `v1.2.1.md`); used with `gh release create --notes-file` |
 | `android/` | Android build configuration, manifest, signing (`key.properties` is not committed to the repository) |

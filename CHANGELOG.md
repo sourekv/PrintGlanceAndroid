@@ -5,22 +5,38 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
+The assistant could not compile or run the code; the changes below have not
+been built or tried on a device yet.
+
 ### Added
+- **Open-source licenses in the app.** The settings have a new button
+  **Open-source licenses** (`btn_licenses`; Czech "Licence open source") that
+  opens Flutter's license screen (`showLicensePage`). It lists the licenses of
+  the packages built into the app (Flutter collects them automatically) and the
+  MIT notice of the original project talic/PrintGlance, which is registered at
+  start (`lib/third_party_licenses.dart`, `registerThirdPartyLicenses()` in
+  `main()`). Until now the app showed none of these notices, although the
+  licenses of the packages and of the original project require them to be
+  delivered with the app. The dictionaries now have 48 keys.
 - **`tool/list_licenses.dart`, a license report for development.** It is not
   part of the app. It reads `.dart_tool/package_config.json` and `pubspec.lock`
   and prints, for every package the project uses, its version, how the project
   depends on it, the license found in its own LICENSE file and its copyright
-  line; anything that is not MIT, BSD or Apache 2.0 is marked. The assistant
-  could not compile or run the script; it has not been run yet.
+  line; anything that is not MIT, BSD or Apache 2.0 is marked. The author ran
+  it on 9 October 2026: 76 packages, 66 BSD-3-Clause, 3 Apache-2.0, 2 MIT,
+  `mqtt_client` BSD-3-Clause and MIT, `sky_engine` Apache-2.0, BSD-3-Clause,
+  ISC and MIT, and 3 Flutter SDK packages without a LICENSE file
+  (`flutter_localizations`, `flutter_test`, `flutter_web_plugins`). No package
+  uses a copyleft license (GPL, LGPL, MPL). The script covers only Dart and
+  Flutter packages, not the native Android libraries or the fonts.
 
 ### Documentation
-- **Notice for the original project.** The new file `THIRD_PARTY_NOTICES.md`
-  reproduces the copyright and permission notice of the MIT License of the
-  original project talic/PrintGlance (Copyright (c) 2026 Armin Talić), copied
-  unchanged from its `LICENSE` file, and the README links to it. The MIT License
-  requires this notice to stay with copies of the work. The license of this
-  project itself has not been chosen yet. The notice is not shown in the app
-  yet.
+- **Notices.** The new file `THIRD_PARTY_NOTICES.md` reproduces the copyright
+  and permission notice of the MIT License of the original project
+  talic/PrintGlance (Copyright (c) 2026 Armin Talić), copied unchanged from its
+  `LICENSE` file, and the README links to it. The MIT License requires this
+  notice to stay with copies of the work. The file also summarises the licenses
+  of the packages. The license of this project itself has not been chosen yet.
 
 ## 1.2.13
 

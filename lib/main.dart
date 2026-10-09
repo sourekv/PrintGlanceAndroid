@@ -7,13 +7,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:print_glance_android/printer_card.dart';
 import 'mqtt_service.dart';
+import 'third_party_licenses.dart';
 import 'l10n/cs.dart';
 import 'l10n/en.dart';
 import 'l10n/languages.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+  registerThirdPartyLicenses();
+
   final prefs = await SharedPreferences.getInstance();
   _HomeScreenState.currentOverrideLang = prefs.getString('app_language');
   _HomeScreenState.currentThemeMode = prefs.getString('app_theme');
@@ -555,6 +557,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 onPressed: _copyLastReport,
                 icon: const Icon(Icons.copy, size: 18),
                 label: Text(AppLocalizations.of(context, 'btn_copy_report')),
+              ),
+              const SizedBox(height: 12),
+
+              OutlinedButton.icon(
+                onPressed: () => showLicensePage(
+                  context: context,
+                  applicationName: 'PrintGlance',
+                  applicationVersion: _appVersion,
+                ),
+                icon: const Icon(Icons.description_outlined, size: 18),
+                label: Text(AppLocalizations.of(context, 'btn_licenses')),
               ),
               const SizedBox(height: 24),
 
