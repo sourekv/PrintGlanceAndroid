@@ -23,7 +23,7 @@ PrintGlance is an independent, unofficial project. It is **not** an official Bam
 This project is a port and rewrite of the original **PrintGlance** macOS script, which was originally developed in Python. The core logic of securing local MQTT handshakes with Bambu Lab hardware has been ported into the Flutter framework to allow it to run as a mobile companion application.
 
 **Credits to the original creator:**
-- Original Repository: [talic/PrintGlance](https://github.com/talic/PrintGlance)
+- Original Repository: [talic/PrintGlance](https://github.com/talic/PrintGlance) (MIT License; its copyright and permission notice are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md))
 
 ---
 

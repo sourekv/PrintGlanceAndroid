@@ -3,6 +3,17 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+### Documentation
+- **Notice for the original project.** The new file `THIRD_PARTY_NOTICES.md`
+  reproduces the copyright and permission notice of the MIT License of the
+  original project talic/PrintGlance (Copyright (c) 2026 Armin Talić), copied
+  unchanged from its `LICENSE` file, and the README links to it. The MIT License
+  requires this notice to stay with copies of the work. The license of this
+  project itself has not been chosen yet. The notice is not shown in the app
+  yet.
+
 ## 1.2.13
 
 Release `v1.2.13` (build `1.2.13+24`), 8 October 2026. The assistant could not

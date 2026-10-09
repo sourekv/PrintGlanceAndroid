@@ -368,6 +368,7 @@ The list is based on the code and does not describe defects verified on a device
 | `lib/l10n/languages.dart` | the list of supported languages |
 | `assets/icon/` | the app icon: SVG sources, 1024 px renders and a description (`assets/icon/README.md`); the Android icon resources generated from it are in `android/app/src/main/res/` |
 | `tool/probe_connection.dart` | development script, not part of the app: tries connection edge cases against the printer and prints the exact exceptions and return codes (`dart run tool/probe_connection.dart <ip> <access-code> [--watch]`) |
+| `THIRD_PARTY_NOTICES.md` | the copyright and permission notice (MIT License) of the original project talic/PrintGlance, copied unchanged from its `LICENSE` file |
 | `CHANGELOG.md` | overview of changes by version |
 | `release-notes/` | texts of the GitHub releases, one file per version (e.g. `v1.2.1.md`); used with `gh release create --notes-file` |
 | `android/` | Android build configuration, manifest, signing (`key.properties` is not committed to the repository) |
