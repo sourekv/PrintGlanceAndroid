@@ -5,8 +5,9 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-The assistant could not compile or run the code; the change below has not been
-built or tried yet.
+The assistant could not compile or run the code. The author built the app (the
+settings still show `1.2.15 (26)`, because the version was not raised yet) and
+confirmed with a screenshot on an Android phone that the change below works.
 
 ### Changed
 - **The Save button looks like the other buttons.** The author noticed that the
@@ -15,8 +16,9 @@ built or tried yet.
   is now an `OutlinedButton`, like **Forget printer**, **Copy diagnostics** and
   **Licenses**. The author's screenshot of build 1.2.14 shows **Save** as a filled
   dark button without an outline, while the other buttons have a thin outline;
-  that difference, not a shifted frame as such, is what the change removes. The
-  new look was not tried yet.
+  that difference, not a shifted frame as such, is what the change removes. A
+  screenshot of the new build shows **Save** with the same outline as the
+  other buttons.
 
 ## 1.2.15
 
