@@ -7,8 +7,9 @@ Commit hashes refer to the history on `main`.
 
 The assistant could not compile or run the code. The author ran `flutter test`
 for the entity decoding: all 14 tests passed. The app with that change has not
-been tried on a phone yet. The printer mock below was written afterwards and has
-not been run.
+been tried on a phone yet. The printer mock below was written afterwards; the
+author ran `flutter test` (29 tests, the 14 above and the 15 new ones of the
+mock): all passed. The mock itself has not been started against the app yet.
 
 ### Added
 - **Printer mock for development, `tool/mock_printer.dart`.** It is not part of
@@ -26,7 +27,7 @@ not been run.
   `tool/mock_printer/scenario.dart`, the instructions (certificate, firewall,
   file format) are in `tool/mock_printer/README.md`. The folder for the
   throw-away certificate is ignored by git.
-- **Tests of the mock, `test/mock_printer_test.dart`** (15 tests, not run yet).
+- **Tests of the mock, `test/mock_printer_test.dart`** (15 tests, passed).
   They start the mock on a free port and connect to it with the real
   `mqtt_client` library: the right and a wrong access code (the result is
   sorted by the app's `classifyConnectionFailure` as "wrong access code"), a

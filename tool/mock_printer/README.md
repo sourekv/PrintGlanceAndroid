@@ -9,10 +9,10 @@ a printer that sends nothing.
 It listens on port 8883 with TLS like the printer does, accepts the user `bblp`
 with an access code, answers the app's data request and plays a **scenario**.
 
-**Status:** written without the possibility to run it. The tests in
-`test/mock_printer_test.dart` start the mock and connect to it with the real
-`mqtt_client` library; run `flutter test` first. Nothing here has been compared
-with a real printer except what is said below.
+**Status:** the tests in `test/mock_printer_test.dart` start the mock and
+connect to it with the real `mqtt_client` library; the author ran them and they
+passed (29 tests with the others). The mock has not been tried with the app yet.
+Nothing here has been compared with a real printer except what is said below.
 
 ## Quick start
 
