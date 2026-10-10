@@ -13,7 +13,7 @@ new layout, the green **Save**, the red **Forget printer** and the two text
 buttons side by side on one row. The author also looked at the light theme: he reported that it is displayed
 correctly and sent screenshots of the whole English and Czech settings screen,
 where the frame, the green **Save**, the red **Forget printer**, the two text
-buttons and the notice at the end are all readable. A genuinely narrow screen was not tried, but a screenshot with much larger text than usual (dark theme, English) shows the two text buttons wrapped into two rows and everything else readable and not cut off. The printer functions did not change since 1.2.16.
+buttons and the notice at the end are all readable. A genuinely narrow screen was not tried, but a screenshot with the size set to the maximum the phone allows (the author's phone, dark theme, English) shows the two text buttons wrapped into two rows and everything else readable and not cut off. The printer functions did not change since 1.2.16.
 
 ### Changed
 - **The settings are rearranged and the buttons have a hierarchy.** The author
