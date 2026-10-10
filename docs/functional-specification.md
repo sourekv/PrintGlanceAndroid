@@ -77,9 +77,11 @@ Screenshots taken on an Android phone while an X1E was printing (the serial numb
 |------------------------|--------------------|----------------------|------------------|
 | <img src="images/main-en.jpg" alt="Printer card, English" width="200"> | <img src="images/settings-en.jpg" alt="Settings, English" width="200"> | <img src="images/main-cs.jpg" alt="Printer card, Czech" width="200"> | <img src="images/settings-cs.jpg" alt="Settings, Czech" width="200"> |
 
-The settings in the light theme (Czech, version 1.2.17 build 30, scrolled down):
+The settings in the light theme (version 1.2.17, build 30; the English one from the top, the Czech one scrolled down):
 
-<img src="images/settings-cs-light.jpg" alt="Settings in the light theme, Czech" width="200">
+| Settings, light theme (English) | Settings, light theme (Czech) |
+|---------------------------------|-------------------------------|
+| <img src="images/settings-en-light.jpg" alt="Settings in the light theme, English" width="200"> | <img src="images/settings-cs-light.jpg" alt="Settings in the light theme, Czech" width="200"> |
 
 ### 4.1 Top bar
 
