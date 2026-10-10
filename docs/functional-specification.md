@@ -71,6 +71,12 @@ PrintGlance is an **independent, unofficial project**. It is not an official Bam
 
 The app has a single screen (`HomeScreen`) with scrollable content.
 
+Screenshots of version 1.2.16 (27) taken on an Android phone while an X1E was printing (the serial number is partly hidden). The printer card and the settings, in English and in Czech:
+
+| Printer card (English) | Settings (English) | Printer card (Czech) | Settings (Czech) |
+|------------------------|--------------------|----------------------|------------------|
+| <img src="images/main-en.jpg" alt="Printer card, English" width="200"> | <img src="images/settings-en.jpg" alt="Settings, English" width="200"> | <img src="images/main-cs.jpg" alt="Printer card, Czech" width="200"> | <img src="images/settings-cs.jpg" alt="Settings, Czech" width="200"> |
+
 ### 4.1 Top bar
 
 - Title: **PrintGlance** (key `title`), centred.

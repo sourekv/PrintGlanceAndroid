@@ -8,6 +8,13 @@ A lightweight, modern application built with Flutter to monitor the live printin
 - **Full Localization:** Native support for both English and Czech, neatly separated into localized dictionaries (`lib/l10n/`).
 - **Visual Progress Bar:** A smooth, graphical progress indicator that fills up dynamically as your print job progresses.
 
+## Screenshots
+Taken on an Android phone with version 1.2.16 (27) while an X1E was printing: the printer card and the settings, in English and in Czech. The serial number is partly hidden.
+
+| Printer card (English) | Settings (English) | Printer card (Czech) | Settings (Czech) |
+|------------------------|--------------------|----------------------|------------------|
+| <img src="docs/images/main-en.jpg" alt="Printer card, English" width="220"> | <img src="docs/images/settings-en.jpg" alt="Settings, English" width="220"> | <img src="docs/images/main-cs.jpg" alt="Printer card, Czech" width="220"> | <img src="docs/images/settings-cs.jpg" alt="Settings, Czech" width="220"> |
+
 ## Disclaimer
 PrintGlance is an independent, unofficial project. It is **not** an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. "Bambu Lab" and related names are used only to describe which printers the app works with and belong to their respective owners. The same notice is shown at the end of the settings in the app.
 
