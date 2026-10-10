@@ -22,6 +22,7 @@ const Map<String, String> enTranslations = {
   'label_printer_status': 'Status',
   'settings_language': 'App Language',
   'settings_theme': 'Theme',
+  'label_printer_group': 'Printer',
   'theme_system': 'System',
   'theme_light': 'Light',
   'theme_dark': 'Dark',

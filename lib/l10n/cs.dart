@@ -22,6 +22,7 @@ const Map<String, String> csTranslations = {
   'label_printer_status': 'Stav',
   'settings_language': 'Jazyk aplikace',
   'settings_theme': 'Vzhled',
+  'label_printer_group': 'Tiskárna',
   'theme_system': 'Systém',
   'theme_light': 'Světlý',
   'theme_dark': 'Tmavý',

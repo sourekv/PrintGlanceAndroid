@@ -423,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SingleChildScrollView(
         // The bottom padding includes the system navigation bar, so that the
-        // last button can be scrolled above it (the app is drawn edge to edge
+        // last element can be scrolled above it (the app is drawn edge to edge
         // on newer Android versions).
         padding: EdgeInsets.fromLTRB(
             16.0, 16.0, 16.0, 16.0 + MediaQuery.paddingOf(context).bottom),
@@ -431,72 +431,6 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_showSettings) ...[
-              TextField(
-                controller: _nameController,
-                decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context, 'label_printer_name'),
-                  hintText: 'X1E',
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              TextField(
-                controller: _ipController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) {
-                  if (_ipErrorKey != null) setState(() => _ipErrorKey = null);
-                },
-                decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context, 'ip_label'),
-                  hintText: AppLocalizations.of(context, 'ip_hint'),
-                  errorText: _ipErrorKey == null
-                      ? null
-                      : AppLocalizations.of(context, _ipErrorKey!),
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              TextField(
-                controller: _codeController,
-                obscureText: _obscureCode,
-                onChanged: (_) {
-                  if (_codeErrorKey != null) setState(() => _codeErrorKey = null);
-                },
-                decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context, 'code_label'),
-                  errorText: _codeErrorKey == null
-                      ? null
-                      : AppLocalizations.of(context, _codeErrorKey!),
-                  border: const OutlineInputBorder(),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureCode ? Icons.visibility_off : Icons.visibility,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscureCode = !_obscureCode;
-                      });
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Informational only: the serial number is learned from the
-              // printer's messages, so it is shown once the printer has answered.
-              if (_telemetry.serialNumber != null) ...[
-                InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context, 'label_serial_number'),
-                    border: const OutlineInputBorder(),
-                  ),
-                  child: SelectableText(_telemetry.serialNumber!),
-                ),
-                const SizedBox(height: 24),
-              ],
-
               InkWell(
                 onTap: () => _showLanguageDialog(context),
                 borderRadius: BorderRadius.circular(4.0),
@@ -546,6 +480,97 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 24),
 
+              // The printer details and Save form one unit: they are framed together
+              // (the same kind of frame as the one around Theme). Language and
+              // Theme are outside it because they apply as soon as they are chosen.
+              InputDecorator(
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context, 'label_printer_group'),
+                  border: const OutlineInputBorder(),
+                  contentPadding:
+                      const EdgeInsets.fromLTRB(12.0, 20.0, 12.0, 16.0),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      controller: _nameController,
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context, 'label_printer_name'),
+                        hintText: 'X1E',
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    TextField(
+                      controller: _ipController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      onChanged: (_) {
+                        if (_ipErrorKey != null) setState(() => _ipErrorKey = null);
+                      },
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context, 'ip_label'),
+                        hintText: AppLocalizations.of(context, 'ip_hint'),
+                        errorText: _ipErrorKey == null
+                            ? null
+                            : AppLocalizations.of(context, _ipErrorKey!),
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    TextField(
+                      controller: _codeController,
+                      obscureText: _obscureCode,
+                      onChanged: (_) {
+                        if (_codeErrorKey != null) setState(() => _codeErrorKey = null);
+                      },
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context, 'code_label'),
+                        errorText: _codeErrorKey == null
+                            ? null
+                            : AppLocalizations.of(context, _codeErrorKey!),
+                        border: const OutlineInputBorder(),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscureCode ? Icons.visibility_off : Icons.visibility,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscureCode = !_obscureCode;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Informational only: the serial number is learned from the
+                    // printer's messages, so it is shown once the printer has
+                    // answered.
+                    if (_telemetry.serialNumber != null) ...[
+                      InputDecorator(
+                        decoration: InputDecoration(
+                          labelText:
+                              AppLocalizations.of(context, 'label_serial_number'),
+                          border: const OutlineInputBorder(),
+                        ),
+                        child: SelectableText(_telemetry.serialNumber!),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: _connectToBambu,
+                      child: Text(AppLocalizations.of(context, 'btn_connect')),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+
               if (_appVersion != null) ...[
                 InputDecorator(
                   decoration: InputDecoration(
@@ -557,21 +582,38 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 24),
               ],
 
-              OutlinedButton.icon(
-                onPressed: _copyLastReport,
-                icon: const Icon(Icons.copy, size: 18),
-                label: Text(AppLocalizations.of(context, 'btn_copy_report')),
+              // Rarely used buttons: text only, side by side (they wrap into two
+              // rows on a very narrow screen).
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8.0,
+                runSpacing: 4.0,
+                children: [
+                  TextButton.icon(
+                    onPressed: _copyLastReport,
+                    icon: const Icon(Icons.copy, size: 18),
+                    label: Text(AppLocalizations.of(context, 'btn_copy_report')),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => showLicensePage(
+                      context: context,
+                      applicationName: 'PrintGlance',
+                      applicationVersion: _appVersion,
+                    ),
+                    icon: const Icon(Icons.description_outlined, size: 18),
+                    label: Text(AppLocalizations.of(context, 'btn_licenses')),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
 
-              OutlinedButton.icon(
-                onPressed: () => showLicensePage(
-                  context: context,
-                  applicationName: 'PrintGlance',
-                  applicationVersion: _appVersion,
+              // Forget is rare and destructive: a text button in the error colour.
+              TextButton(
+                onPressed: _forgetPrinter,
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
                 ),
-                icon: const Icon(Icons.description_outlined, size: 18),
-                label: Text(AppLocalizations.of(context, 'btn_licenses')),
+                child: Text(AppLocalizations.of(context, 'btn_forget')),
               ),
               const SizedBox(height: 24),
 
@@ -579,20 +621,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 AppLocalizations.of(context, 'disclaimer'),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 24),
-
-              // Save and Forget are the last controls of the settings. The status
-              // card is not part of the settings: it is shown instead of them.
-              OutlinedButton(
-                onPressed: _connectToBambu, 
-                child: Text(AppLocalizations.of(context, 'btn_connect')),
-              ),
-              const SizedBox(height: 12),
-
-              OutlinedButton(
-                onPressed: _forgetPrinter,
-                child: Text(AppLocalizations.of(context, 'btn_forget')),
               ),
             ] else ...[
               PrinterCard(

@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.16+27** (state of `main` as of 9 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
+Document version: matches app version **1.2.17+28** (state of `main` as of 10 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
@@ -71,7 +71,7 @@ PrintGlance is an **independent, unofficial project**. It is not an official Bam
 
 The app has a single screen (`HomeScreen`) with scrollable content.
 
-Screenshots of version 1.2.16 (27) taken on an Android phone while an X1E was printing (the serial number is partly hidden). The printer card and the settings, in English and in Czech:
+Screenshots of version 1.2.16 (27) taken on an Android phone while an X1E was printing (the serial number is partly hidden). They show the layout of the settings before 1.2.17 (see [4.2](#42-settings-shown-instead-of-the-printer-card)). The printer card and the settings, in English and in Czech:
 
 | Printer card (English) | Settings (English) | Printer card (Czech) | Settings (Czech) |
 |------------------------|--------------------|----------------------|------------------|
@@ -84,24 +84,25 @@ Screenshots of version 1.2.16 (27) taken on an Android phone while an X1E was pr
 
 ### 4.2 Settings (shown instead of the printer card)
 
-The settings and the printer card are not shown together: while the settings are open, the card is hidden. Elements from top to bottom:
+The settings and the printer card are not shown together: while the settings are open, the card is hidden. Elements from top to bottom (the order changed in 1.2.17; the screenshots above show the earlier order until they are retaken):
 
 | Element | Description |
 |---------|-------------|
+| App Language | Choice from a dialog: Čeština, English. It takes effect and is saved at once, so it is outside the **Printer** frame. |
+| Theme | A switch with three values: System, Light, Dark. It takes effect and is saved at once, so it is outside the **Printer** frame. |
+| Printer frame | A frame with the label **Printer** (`label_printer_group`; the same kind of frame as the one around **Theme**) around the name, IP address and access code fields, the serial number (when it is shown) and **Save**, so that the printer details and **Save** form one unit. Added in 1.2.17. |
 | Printer Name | Text field, optional. Hint `X1E`. |
 | Printer IP Address | Text field with a numeric keyboard. Hint e.g. `192.168.1.50`. Shows the error `error_ip_invalid`. |
 | Access Code | Text field, hidden by default. The eye icon toggles the display. Shows the error `error_code_required`. |
 | Serial number | Informational only, selectable text (can be copied). It appears only after the printer has sent its first message; until then it is missing. |
-| App Language | Choice from a dialog: Čeština, English. |
-| Theme | A switch with three values: System, Light, Dark. |
+| Save | Inside the **Printer** frame, below the fields. A filled button (a `FilledButton`), the only filled button of the settings; before 1.2.17 it was an `OutlinedButton` at the end of the settings and, up to 1.2.15, an `ElevatedButton`. Checks and saves the printer details, hides the settings and starts the connection. |
 | App version | Informational only, selectable text, e.g. `1.2.6 (13)` (version name and build number). It is read from the installed app (`package_info_plus`), so it is always the version that is on the phone; if it cannot be read, the field is left out. |
-| Copy diagnostics | Button for diagnostics (`btn_copy_report`; named "Copy last printer message" up to version 1.2.12; renamed in 1.2.13). It copies to the clipboard a short history of the status fields (`gcode_state`, `fail_reason`, `print_error`, `mc_print_error_code`, `err`: one line with the time for every change, at most 60 lines) followed by the raw text of a recent report from the printer (the last one that contained `fail_reason`, otherwise the last one), so it can be shared when something about the printer's data has to be found out. Everything is kept only in memory and is cleared when a connection is started or ended. The report contains printer details (for example the serial number) but not the access code; the notice after copying says to check it before sharing. When nothing has been received yet, a notice says so. |
-| Licenses | Button (`btn_licenses`, icon of a document) below **Copy diagnostics**. Opens Flutter's license screen (`showLicensePage`, application name `PrintGlance`, with the app version when it could be read). The screen lists the licenses of the packages built into the app, which Flutter collects automatically, and the MIT notice of the original project talic/PrintGlance (see `lib/third_party_licenses.dart`). Added in 1.2.14 (see the [CHANGELOG](../CHANGELOG.md)); the author built it and confirmed on an Android phone that the button is present, that the notice of the original project is on the license screen, and that the screen works and shows all the licenses. |
-| Notice | Small centred text (key `disclaimer`): the app is independent, unofficial and not affiliated with Bambu Lab. |
-| Save | Button with an outline, like the other buttons of the settings (an `OutlinedButton`; it was an `ElevatedButton` up to 1.2.15). Checks and saves the printer details, hides the settings and starts the connection. |
-| Forget printer | Secondary button with a confirmation dialog (**Cancel** / **Forget printer**). |
+| Copy diagnostics | Text button with an icon, side by side with **Licenses** (they wrap into two rows on a very narrow screen; before 1.2.17 an outlined button of its own). Button for diagnostics (`btn_copy_report`; named "Copy last printer message" up to version 1.2.12; renamed in 1.2.13). It copies to the clipboard a short history of the status fields (`gcode_state`, `fail_reason`, `print_error`, `mc_print_error_code`, `err`: one line with the time for every change, at most 60 lines) followed by the raw text of a recent report from the printer (the last one that contained `fail_reason`, otherwise the last one), so it can be shared when something about the printer's data has to be found out. Everything is kept only in memory and is cleared when a connection is started or ended. The report contains printer details (for example the serial number) but not the access code; the notice after copying says to check it before sharing. When nothing has been received yet, a notice says so. |
+| Licenses | Text button with an icon (`btn_licenses`, icon of a document), next to **Copy diagnostics** (before 1.2.17 below it, outlined). Opens Flutter's license screen (`showLicensePage`, application name `PrintGlance`, with the app version when it could be read). The screen lists the licenses of the packages built into the app, which Flutter collects automatically, and the MIT notice of the original project talic/PrintGlance (see `lib/third_party_licenses.dart`). Added in 1.2.14 (see the [CHANGELOG](../CHANGELOG.md)); the author built it and confirmed on an Android phone that the button is present, that the notice of the original project is on the license screen, and that the screen works and shows all the licenses. |
+| Forget printer | A text button in the error colour of the theme (red), because it is rare and destructive; it opens a confirmation dialog (**Cancel** / **Forget printer**). Before 1.2.17 it was an outlined button like the others. |
+| Notice | The last element. Small centred text (key `disclaimer`): the app is independent, unofficial and not affiliated with Bambu Lab. |
 
-The content scrolls, and its bottom padding includes the height of the system navigation bar, so that **Forget printer** can be scrolled fully into view above it (added in 1.2.16). The settings are visible on the first start. They are hidden when the printer's details are saved (at start) and when **Save** is pressed with valid details. The language and the theme take effect and are saved at once; **Save** concerns the printer details.
+The content scrolls, and its bottom padding includes the height of the system navigation bar, so that the last element can be scrolled fully into view above it (added in 1.2.16, when the last element was **Forget printer**). The settings are visible on the first start. They are hidden when the printer's details are saved (at start) and when **Save** is pressed with valid details. The language and the theme take effect and are saved at once; **Save** concerns the printer details.
 
 ### 4.3 Printer card
 
@@ -310,7 +311,7 @@ The **Task** row and the progress bar with the percentage are shown only when `h
 | `disclaimer` | PrintGlance je nezávislá, neoficiální aplikace. Není oficiální aplikací Bambu Lab a není s touto firmou spojena, ani ji firma neschvaluje či nesponzoruje. | PrintGlance is an independent, unofficial app. It is not an official Bambu Lab application and is not affiliated with, endorsed by or sponsored by Bambu Lab. |
 | `forget_confirm` | Odstranit z tohoto zařízení uloženou tiskárnu a její přístupový kód? | Remove the saved printer and its access code from this device? |
 
-The dictionaries contain 48 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
+The dictionaries contain 49 keys, identical in both languages, and each of them is used in the code (the `state_*` keys are composed dynamically from `gcode_state`).
 
 ## 10. Non-functional requirements and security
 
@@ -363,6 +364,7 @@ The list is based on the code and does not describe defects verified on a device
 - Version 1.2.14 (the **Licenses** button with the license screen) was built by the author and tried on an Android phone: the button is present, the notice of the original project is on the license screen, and the screen works and shows all the licenses. The printer functions did not change since 1.2.13.
 - Version 1.2.15 (HTML entities in the job name decoded; the printer mock for development) was built by the author and tried on an Android phone against the printer mock with the scenario `special_names`; the author reported that everything works. After the release the author ran all the scenarios of the mock (`--all`) and reported that they went through without a problem (no details per scenario). The entity decoding was not tried with a real printer. The printer functions did not change since 1.2.14.
 - Version 1.2.16 (the Save button as an outlined button like the others; the bottom padding of the settings for the system navigation bar) was built by the author and tried on an Android phone: a screenshot shows **Save** with the same outline as the other buttons, and the settings scroll far enough for **Forget printer** to be reached (the author reported that the scrolling works). The printer functions did not change since 1.2.15.
+- Version 1.2.17 (the new layout of the settings: **Language** and **Theme** on top, the framed **Printer** group with **Save** as a filled button, **Copy diagnostics** and **Licenses** as text buttons side by side, **Forget printer** as a red text button) was written by the assistant, who could not compile or run it. It has **not been built or tried on a phone yet**. The printer functions did not change since 1.2.16.
 - The individual functions (forgetting the printer, switching the theme, the behaviour of validation, migration of the old code) were not verified separately and systematically.
 - Other printer models have not been tried.
 - The changes since version 1.0.4 were made with the help of Claude Code, without the possibility of compiling or running the code. The overview of changes is in the [README](../README.md).

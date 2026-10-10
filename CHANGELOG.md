@@ -3,6 +3,33 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## 1.2.17
+
+Build `1.2.17+28`, prepared on 10 October 2026 (not released yet). The assistant
+could not compile or run the code, and the author has not built or tried this
+version yet. The printer functions did not change since 1.2.16.
+
+### Changed
+- **The settings are rearranged and the buttons have a hierarchy.** The author
+  noticed that **Save**, the most important button, was at the very end of the
+  settings and looked like the rarely used buttons. The layout was drawn and
+  agreed with the author before it was written (`lib/main.dart`):
+  - **Language** and **Theme** are at the top; they take effect and are saved at
+    once, so they are not part of **Save**.
+  - The name, IP address and access code fields, the serial number (when it is
+    shown) and **Save** are in one frame labelled **Printer** (the same kind of
+    frame that already surrounds **Theme**), so the printer details and
+    **Save** form one unit. New key `label_printer_group` ("Printer" /
+    "Tiskárna"); the dictionaries now have 49 keys.
+  - **Save** is a filled button (`FilledButton`), the only one in the settings.
+  - **App version** follows the frame.
+  - **Copy diagnostics** and **Licenses** are text buttons side by side (they
+    wrap into two rows on a very narrow screen).
+  - **Forget printer** is a text button in the error colour (red).
+  - The notice is the last element.
+  The colours still come from the Material 3 theme; changing the seed colour of
+  the theme is not part of this change.
+
 ## 1.2.16
 
 Release `v1.2.16` (build `1.2.16+27`), 9 October 2026. The assistant could not

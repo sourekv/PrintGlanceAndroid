@@ -9,7 +9,7 @@ A lightweight, modern application built with Flutter to monitor the live printin
 - **Visual Progress Bar:** A smooth, graphical progress indicator that fills up dynamically as your print job progresses.
 
 ## Screenshots
-Taken on an Android phone with version 1.2.16 (27) while an X1E was printing: the printer card and the settings, in English and in Czech. The serial number is partly hidden.
+Taken on an Android phone with version 1.2.16 (27) while an X1E was printing: the printer card and the settings, in English and in Czech. The serial number is partly hidden. The settings are shown in the layout of version 1.2.16; version 1.2.17 rearranges them (see the [CHANGELOG](CHANGELOG.md)), and the screenshots will be retaken.
 
 | Printer card (English) | Settings (English) | Printer card (Czech) | Settings (Czech) |
 |------------------------|--------------------|----------------------|------------------|
