@@ -613,13 +613,14 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Forget is rare and destructive: a red outlined button (the error
-              // colour of the theme for the text and the outline).
-              OutlinedButton(
+              // Forget is a filled button like Save, but red because it is
+              // destructive (a dark shade, like the green of Save, so that the
+              // white text is easy to read). A confirmation dialog follows.
+              FilledButton(
                 onPressed: _forgetPrinter,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error,
-                  side: BorderSide(color: Theme.of(context).colorScheme.error),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.red.shade700,
+                  foregroundColor: Colors.white,
                 ),
                 child: Text(AppLocalizations.of(context, 'btn_forget')),
               ),

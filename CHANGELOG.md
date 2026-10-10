@@ -5,7 +5,7 @@ Commit hashes refer to the history on `main`.
 
 ## 1.2.17
 
-Build `1.2.17+29` (`+28` had the same layout with theme-coloured buttons), prepared on 10 October 2026 (not released yet). The assistant
+Build `1.2.17+30` (`+28` and `+29` had the same layout with other button colours), prepared on 10 October 2026 (not released yet). The assistant
 could not compile or run the code, and the author has not built or tried this
 version yet. The printer functions did not change since 1.2.16.
 
@@ -24,12 +24,15 @@ version yet. The printer functions did not change since 1.2.16.
   - **Save** is a green filled button (`FilledButton`, `Colors.green.shade700` with
     white text; green like the "Connected" and "Printing" colours of the card, in a
     dark shade so that the text is easy to read), the only filled button in the
-    settings. The author asked for it, in the spirit of the drawing.
+    settings apart from **Forget printer**. The author asked for it, in the spirit
+    of the drawing.
   - **App version** follows the frame.
   - **Copy diagnostics** and **Licenses** are text buttons side by side (they
     wrap into two rows on a very narrow screen).
-  - **Forget printer** is a red outlined button (the error colour of the theme
-    for the text and the outline), as the author asked.
+  - **Forget printer** is a red filled button like **Save** (`Colors.red.shade700`
+    with white text). The author wanted it "similar to Save"; the assistant
+    first made it a red outlined button (build `+29`) and then a red filled
+    one, because that is what was meant.
   - The notice is the last element.
   The other colours still come from the Material 3 theme; changing the seed
   colour of the theme is not part of this change.
