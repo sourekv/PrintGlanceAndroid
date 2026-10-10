@@ -15,7 +15,7 @@ Taken on an Android phone while an X1E was printing: the printer card (version 1
 |------------------------|--------------------|----------------------|------------------|
 | <img src="docs/images/main-en.jpg" alt="Printer card, English" width="220"> | <img src="docs/images/settings-en.jpg" alt="Settings, English" width="220"> | <img src="docs/images/main-cs.jpg" alt="Printer card, Czech" width="220"> | <img src="docs/images/settings-cs.jpg" alt="Settings, Czech" width="220"> |
 
-The settings in the light theme (build 30; the English one from the top, the Czech one scrolled down):
+The settings in the light theme (build 30, both from the top):
 
 | Settings, light theme (English) | Settings, light theme (Czech) |
 |---------------------------------|-------------------------------|
