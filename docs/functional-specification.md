@@ -71,17 +71,12 @@ PrintGlance is an **independent, unofficial project**. It is not an official Bam
 
 The app has a single screen (`HomeScreen`) with scrollable content.
 
-Screenshots taken on an Android phone while an X1E was printing (the serial number is partly hidden): the printer card is from version 1.2.16 (27) and the settings are from version 1.2.17 (30), with the dark theme. The printer card and the settings, in English and in Czech:
+Screenshots taken on an Android phone with versions 1.2.16 and 1.2.17 (the serial number is partly hidden). Each state is shown once in each language; the themes are mixed on purpose, to show both:
 
-| Printer card (English) | Settings (English) | Printer card (Czech) | Settings (Czech) |
-|------------------------|--------------------|----------------------|------------------|
-| <img src="images/main-en.jpg" alt="Printer card, English" width="200"> | <img src="images/settings-en.jpg" alt="Settings, English" width="200"> | <img src="images/main-cs.jpg" alt="Printer card, Czech" width="200"> | <img src="images/settings-cs.jpg" alt="Settings, Czech" width="200"> |
-
-The whole settings screen in the light theme (version 1.2.17, build 30):
-
-| Settings, light theme (English) | Settings, light theme (Czech) |
-|---------------------------------|-------------------------------|
-| <img src="images/settings-en-light.jpg" alt="Settings in the light theme, English" width="200"> | <img src="images/settings-cs-light.jpg" alt="Settings in the light theme, Czech" width="200"> |
+| | Printer card (printing, dark theme) | Printer card (not reachable, light theme) | Settings |
+|---|---|---|---|
+| English | <img src="images/main-en.jpg" alt="Printer card, printing, English" width="180"> | <img src="images/error-en-light.jpg" alt="Printer card, not reachable, English" width="180"> | <img src="images/settings-en.jpg" alt="Settings, English, dark theme" width="180"><br>dark theme |
+| Czech | <img src="images/main-cs.jpg" alt="Printer card, printing, Czech" width="180"> | <img src="images/error-cs-light.jpg" alt="Printer card, not reachable, Czech" width="180"> | <img src="images/settings-cs-light.jpg" alt="Settings, Czech, light theme" width="180"><br>light theme (the whole screen) |
 
 ### 4.1 Top bar
 
