@@ -71,7 +71,7 @@ PrintGlance is an **independent, unofficial project**. It is not an official Bam
 
 The app has a single screen (`HomeScreen`) with scrollable content.
 
-Screenshots of version 1.2.16 (27) taken on an Android phone while an X1E was printing (the serial number is partly hidden). They show the layout of the settings before 1.2.17 (see [4.2](#42-settings-shown-instead-of-the-printer-card)). The printer card and the settings, in English and in Czech:
+Screenshots taken on an Android phone while an X1E was printing (the serial number is partly hidden): the printer card is from version 1.2.16 (27) and the settings are from version 1.2.17 (30), with the dark theme. The printer card and the settings, in English and in Czech:
 
 | Printer card (English) | Settings (English) | Printer card (Czech) | Settings (Czech) |
 |------------------------|--------------------|----------------------|------------------|
@@ -84,7 +84,7 @@ Screenshots of version 1.2.16 (27) taken on an Android phone while an X1E was pr
 
 ### 4.2 Settings (shown instead of the printer card)
 
-The settings and the printer card are not shown together: while the settings are open, the card is hidden. Elements from top to bottom (the order changed in 1.2.17; the screenshots above show the earlier order until they are retaken):
+The settings and the printer card are not shown together: while the settings are open, the card is hidden. Elements from top to bottom (the order changed in 1.2.17):
 
 | Element | Description |
 |---------|-------------|
@@ -364,7 +364,7 @@ The list is based on the code and does not describe defects verified on a device
 - Version 1.2.14 (the **Licenses** button with the license screen) was built by the author and tried on an Android phone: the button is present, the notice of the original project is on the license screen, and the screen works and shows all the licenses. The printer functions did not change since 1.2.13.
 - Version 1.2.15 (HTML entities in the job name decoded; the printer mock for development) was built by the author and tried on an Android phone against the printer mock with the scenario `special_names`; the author reported that everything works. After the release the author ran all the scenarios of the mock (`--all`) and reported that they went through without a problem (no details per scenario). The entity decoding was not tried with a real printer. The printer functions did not change since 1.2.14.
 - Version 1.2.16 (the Save button as an outlined button like the others; the bottom padding of the settings for the system navigation bar) was built by the author and tried on an Android phone: a screenshot shows **Save** with the same outline as the other buttons, and the settings scroll far enough for **Forget printer** to be reached (the author reported that the scrolling works). The printer functions did not change since 1.2.15.
-- Version 1.2.17 (the new layout of the settings: **Language** and **Theme** on top, the framed **Printer** group with **Save** as a filled button, **Copy diagnostics** and **Licenses** as text buttons side by side, **Forget printer** as a red filled button, **Save** green) was written by the assistant, who could not compile or run it. It has **not been built or tried on a phone yet**. The printer functions did not change since 1.2.16.
+- Version 1.2.17 (the new layout of the settings: **Language** and **Theme** on top, the framed **Printer** group with **Save** as a filled button, **Copy diagnostics** and **Licenses** as text buttons side by side, **Forget printer** as a red filled button, **Save** green) was written by the assistant, who could not compile or run it. The author built it (build `1.2.17+30`) and sent screenshots from an Android phone, in English and in Czech, with the dark theme: they show the order described in [4.2](#42-settings-shown-instead-of-the-printer-card), the **Printer** frame with **Save** inside, the green **Save**, the red **Forget printer**, and **Copy diagnostics** and **Licenses** side by side on one row (in both languages). Not shown or not reported as tried: the light theme, pressing **Save** and **Forget printer** with the new look, and a very narrow screen (where the two text buttons should wrap into two rows). The printer functions did not change since 1.2.16.
 - The individual functions (forgetting the printer, switching the theme, the behaviour of validation, migration of the old code) were not verified separately and systematically.
 - Other printer models have not been tried.
 - The changes since version 1.0.4 were made with the help of Claude Code, without the possibility of compiling or running the code. The overview of changes is in the [README](../README.md).

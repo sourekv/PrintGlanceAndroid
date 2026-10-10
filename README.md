@@ -9,7 +9,7 @@ A lightweight, modern application built with Flutter to monitor the live printin
 - **Visual Progress Bar:** A smooth, graphical progress indicator that fills up dynamically as your print job progresses.
 
 ## Screenshots
-Taken on an Android phone with version 1.2.16 (27) while an X1E was printing: the printer card and the settings, in English and in Czech. The serial number is partly hidden. The settings are shown in the layout of version 1.2.16; version 1.2.17 rearranges them (see the [CHANGELOG](CHANGELOG.md)), and the screenshots will be retaken.
+Taken on an Android phone while an X1E was printing: the printer card (version 1.2.16, build 27) and the settings (version 1.2.17, build 30, dark theme), in English and in Czech. The serial number is partly hidden.
 
 | Printer card (English) | Settings (English) | Printer card (Czech) | Settings (Czech) |
 |------------------------|--------------------|----------------------|------------------|
@@ -91,9 +91,9 @@ How the work is divided: the author decides what to build, tries every change on
 | `c453110` | **Printer mock, all scenarios:** `--all` plays every scenario one after another (with a pause and a dropped connection between them). The author ran all the scenarios with the app and reports that they went through without a problem. Included in 1.2.15. |
 | `8e23a5a` | **Save button:** it is an outlined button like the others (it was an elevated button whose shadow looked like a frame shifted down). Confirmed on a phone screenshot. Released in 1.2.16. |
 | `965e371` | **Bottom of the settings:** the last button (Forget printer) could not be scrolled above the system navigation bar; the scrolled content now has a bottom padding of the bar's height. The author confirmed that the scrolling works. Released in 1.2.16. |
-| `4bc5a2c` | **Settings layout:** language and theme on top, the printer fields and **Save** in one frame labelled "Printer", **Save** as the only filled button, **Copy diagnostics** and **Licenses** as text buttons side by side, **Forget printer** as a red text button. Agreed with the author on drawings; not compiled or tried yet. Prepared for 1.2.17. |
-| `fc69193` | **Green Save, red Forget printer:** **Save** is a green filled button (`Colors.green.shade700`, white text) and **Forget printer** is a red outlined button, as the author asked after seeing the drawing. Build 1.2.17+29. Not compiled or tried yet. Prepared for 1.2.17. |
-| `cc53f79` | **Forget printer all red:** **Forget printer** is a red filled button like **Save** (`Colors.red.shade700`, white text) instead of the red outlined one, as the author wanted. Build 1.2.17+30. Not compiled or tried yet. Prepared for 1.2.17. |
+| `4bc5a2c` | **Settings layout:** language and theme on top, the printer fields and **Save** in one frame labelled "Printer", **Save** as the only filled button, **Copy diagnostics** and **Licenses** as text buttons side by side, **Forget printer** as a red text button. Agreed with the author on drawings. A phone screenshot of build 1.2.17+30 shows the new layout. Prepared for 1.2.17. |
+| `fc69193` | **Green Save, red Forget printer:** **Save** is a green filled button (`Colors.green.shade700`, white text) and **Forget printer** is a red outlined button, as the author asked after seeing the drawing. Build 1.2.17+29; the red outlined **Forget printer** was replaced in the next commit. Prepared for 1.2.17. |
+| `cc53f79` | **Forget printer all red:** **Forget printer** is a red filled button like **Save** (`Colors.red.shade700`, white text) instead of the red outlined one, as the author wanted. Build 1.2.17+30; a phone screenshot shows the green **Save** and the red **Forget printer**. Prepared for 1.2.17. |
 | `0719581` | **Cleanup:** the unused `windows/` folder from the Flutter template is removed (`/windows/` is ignored by git), and so is the unused development dependency `flutter_launcher_icons` (`a386bcc`); two libraries are updated to newer patch versions (`2e09082`). Released in 1.2.9. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
