@@ -5,7 +5,7 @@ Commit hashes refer to the history on `main`.
 
 ## 1.2.17
 
-Build `1.2.17+28`, prepared on 10 October 2026 (not released yet). The assistant
+Build `1.2.17+29` (`+28` had the same layout with theme-coloured buttons), prepared on 10 October 2026 (not released yet). The assistant
 could not compile or run the code, and the author has not built or tried this
 version yet. The printer functions did not change since 1.2.16.
 
@@ -21,14 +21,18 @@ version yet. The printer functions did not change since 1.2.16.
     frame that already surrounds **Theme**), so the printer details and
     **Save** form one unit. New key `label_printer_group` ("Printer" /
     "Tiskárna"); the dictionaries now have 49 keys.
-  - **Save** is a filled button (`FilledButton`), the only one in the settings.
+  - **Save** is a green filled button (`FilledButton`, `Colors.green.shade700` with
+    white text; green like the "Connected" and "Printing" colours of the card, in a
+    dark shade so that the text is easy to read), the only filled button in the
+    settings. The author asked for it, in the spirit of the drawing.
   - **App version** follows the frame.
   - **Copy diagnostics** and **Licenses** are text buttons side by side (they
     wrap into two rows on a very narrow screen).
-  - **Forget printer** is a text button in the error colour (red).
+  - **Forget printer** is a red outlined button (the error colour of the theme
+    for the text and the outline), as the author asked.
   - The notice is the last element.
-  The colours still come from the Material 3 theme; changing the seed colour of
-  the theme is not part of this change.
+  The other colours still come from the Material 3 theme; changing the seed
+  colour of the theme is not part of this change.
 
 ## 1.2.16
 

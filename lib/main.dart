@@ -562,8 +562,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
 
                     const SizedBox(height: 8),
+                    // Green like the "Connected" and "Printing" colours of the card;
+                    // a dark shade (700) so that the white text is easy to read.
                     FilledButton(
                       onPressed: _connectToBambu,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.green.shade700,
+                        foregroundColor: Colors.white,
+                      ),
                       child: Text(AppLocalizations.of(context, 'btn_connect')),
                     ),
                   ],
@@ -607,11 +613,13 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Forget is rare and destructive: a text button in the error colour.
-              TextButton(
+              // Forget is rare and destructive: a red outlined button (the error
+              // colour of the theme for the text and the outline).
+              OutlinedButton(
                 onPressed: _forgetPrinter,
-                style: TextButton.styleFrom(
+                style: OutlinedButton.styleFrom(
                   foregroundColor: Theme.of(context).colorScheme.error,
+                  side: BorderSide(color: Theme.of(context).colorScheme.error),
                 ),
                 child: Text(AppLocalizations.of(context, 'btn_forget')),
               ),
