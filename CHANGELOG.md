@@ -3,6 +3,16 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+Prepared for the next version; not built or tried yet. The assistant could not
+compile or run the code.
+
+- **Spacing in the Printer frame.** The space above the first field (Printer
+  Name) is larger (28 instead of 20 logical pixels), so the floating label of
+  the field no longer touches the **Printer** label of the frame (seen in the
+  author's screenshots of 1.2.17). Cosmetic only.
+
 ## 1.2.17
 
 Release `v1.2.17` (build `1.2.17+30`), 10 October 2026; `+28` and `+29` had the
