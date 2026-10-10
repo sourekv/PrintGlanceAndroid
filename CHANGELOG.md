@@ -11,9 +11,9 @@ the code. The author built this build and sent
 screenshots from an Android phone (English and Czech, dark theme) that show the
 new layout, the green **Save**, the red **Forget printer** and the two text
 buttons side by side on one row. The author also looked at the light theme: he reported that it is displayed
-correctly and sent screenshots of the English and the Czech settings (both from
-the top), where the frame, the green **Save**, the red **Forget printer** and
-the two text buttons are all readable. A very narrow screen was not reported as tried. The printer functions did not change since 1.2.16.
+correctly and sent screenshots of the whole English and Czech settings screen,
+where the frame, the green **Save**, the red **Forget printer**, the two text
+buttons and the notice at the end are all readable. A very narrow screen was not reported as tried. The printer functions did not change since 1.2.16.
 
 ### Changed
 - **The settings are rearranged and the buttons have a hierarchy.** The author
