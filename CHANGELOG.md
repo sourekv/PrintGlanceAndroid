@@ -5,8 +5,9 @@ Commit hashes refer to the history on `main`.
 
 ## 1.2.17
 
-Build `1.2.17+30` (`+28` and `+29` had the same layout with other button colours), prepared on 10 October 2026 (not released yet). The assistant
-could not compile or run the code. The author built this build and sent
+Release `v1.2.17` (build `1.2.17+30`), 10 October 2026; `+28` and `+29` had the
+same layout with other button colours. The assistant could not compile or run
+the code. The author built this build and sent
 screenshots from an Android phone (English and Czech, dark theme) that show the
 new layout, the green **Save**, the red **Forget printer** and the two text
 buttons side by side on one row. The light theme and a very narrow screen were
