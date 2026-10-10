@@ -10,8 +10,9 @@ same layout with other button colours. The assistant could not compile or run
 the code. The author built this build and sent
 screenshots from an Android phone (English and Czech, dark theme) that show the
 new layout, the green **Save**, the red **Forget printer** and the two text
-buttons side by side on one row. The light theme and a very narrow screen were
-not reported as tried. The printer functions did not change since 1.2.16.
+buttons side by side on one row. The author also looked at the light theme and
+reported that it is displayed correctly (no screenshot). A very narrow screen
+was not reported as tried. The printer functions did not change since 1.2.16.
 
 ### Changed
 - **The settings are rearranged and the buttons have a hierarchy.** The author
