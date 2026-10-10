@@ -41,12 +41,10 @@ class _PrintGlanceAppState extends State<PrintGlanceApp> {
       title: 'PrintGlance Android',
       theme: ThemeData(
         brightness: Brightness.light,
-        primarySwatch: Colors.green,
         useMaterial3: true,
       ),
       darkTheme: ThemeData(
         brightness: Brightness.dark,
-        primarySwatch: Colors.green,
         useMaterial3: true,
       ),
       themeMode: _HomeScreenState.themeModeFromName(_HomeScreenState.currentThemeMode),

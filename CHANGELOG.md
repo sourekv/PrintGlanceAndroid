@@ -12,6 +12,10 @@ compile or run the code.
   Name) is larger (28 instead of 20 logical pixels), so the floating label of
   the field no longer touches the **Printer** label of the frame (seen in the
   author's screenshots of 1.2.17). Cosmetic only.
+- **Unused theme setting removed.** `primarySwatch: Colors.green` is removed
+  from both themes. With Material 3 it had no visible effect (the app is shown
+  in the default purple scheme, as the screenshots of 1.2.17 show), so the look
+  should stay the same. To be confirmed on a phone with the next build.
 
 ## 1.2.17
 
