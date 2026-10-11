@@ -24,7 +24,9 @@ only in the version number, and it was not installed separately.
 - **Documentation.** The settings were also checked with the text size set to
   the maximum the phone allows: **Copy diagnostics** and **Licenses** wrap
   into two rows and nothing is cut off. The confirmation dialog of **Forget
-  printer** was seen opening. The serial number is documented as missing until
+  printer** was seen opening, and its **Cancel** button works as expected (the
+  author's report, after the release); pressing **Save** and the confirming
+  **Forget printer** button was not reported as tried. The serial number is documented as missing until
   the printer has sent its first message after every start of the app.
 
 The printer functions did not change since 1.2.17.
