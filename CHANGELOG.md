@@ -5,7 +5,7 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Prepared for the next version; not built or tried yet. The assistant could not
+Prepared for the next version; build number raised to `+31` (version `1.2.17+31`) so that the new build can be told from `+30` on a phone; not tried yet. The assistant could not
 compile or run the code.
 
 - **Spacing in the Printer frame.** The space above the first field (Printer
