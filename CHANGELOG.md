@@ -5,7 +5,7 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Prepared for the next version; build number raised to `+32` (version `1.2.17+32`) so that a new build can be told from the earlier ones on a phone. Build `+31` was tried by the author: the version showed correctly, but the larger spacing described below had no visible effect there, so it was done differently in `+32` (not tried yet). The assistant could not
+Prepared for the next version; build number raised to `+32` (version `1.2.17+32`) so that a new build can be told from the earlier ones on a phone. Build `+31` was tried by the author: the version showed correctly, but the larger spacing described below had no visible effect there, so it was done differently in `+32`. Build `+32` was also tried by the author: screenshots (English and Czech, light and dark) show the first field lower than in `+31`, with a clear gap below the **Printer** label. The assistant could not
 compile or run the code.
 
 - **Spacing in the Printer frame.** The space above the first field (Printer
