@@ -26,7 +26,8 @@ only in the version number, and it was not installed separately.
   into two rows and nothing is cut off. The confirmation dialog of **Forget
   printer** was seen opening, and, according to the author's report after the
   release, its **Cancel** button works as expected and the confirming **Forget
-  printer** button works; pressing **Save** was not reported as tried. The serial number is documented as missing until
+  printer** button works. The author then removed the printer and added it
+  again and reported that **Save** works too. The serial number is documented as missing until
   the printer has sent its first message after every start of the app.
 
 The printer functions did not change since 1.2.17.
