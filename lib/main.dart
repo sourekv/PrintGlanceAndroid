@@ -486,11 +486,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   labelText: AppLocalizations.of(context, 'label_printer_group'),
                   border: const OutlineInputBorder(),
                   contentPadding:
-                      const EdgeInsets.fromLTRB(12.0, 28.0, 12.0, 16.0),
+                      const EdgeInsets.fromLTRB(12.0, 20.0, 12.0, 16.0),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Space between the frame's label and the floating label of the
+                    // first field (a larger top contentPadding had no visible effect).
+                    const SizedBox(height: 10),
                     TextField(
                       controller: _nameController,
                       decoration: InputDecoration(

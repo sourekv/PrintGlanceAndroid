@@ -5,17 +5,19 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Prepared for the next version; build number raised to `+31` (version `1.2.17+31`) so that the new build can be told from `+30` on a phone; not tried yet. The assistant could not
+Prepared for the next version; build number raised to `+32` (version `1.2.17+32`) so that a new build can be told from the earlier ones on a phone. Build `+31` was tried by the author: the version showed correctly, but the larger spacing described below had no visible effect there, so it was done differently in `+32` (not tried yet). The assistant could not
 compile or run the code.
 
 - **Spacing in the Printer frame.** The space above the first field (Printer
-  Name) is larger (28 instead of 20 logical pixels), so the floating label of
+  Name) is larger (a separate 10-pixel spacer above the field; raising the
+  frame's top padding to 28 pixels in `+31` changed nothing visible), so the floating label of
   the field no longer touches the **Printer** label of the frame (seen in the
   author's screenshots of 1.2.17). Cosmetic only.
 - **Unused theme setting removed.** `primarySwatch: Colors.green` is removed
   from both themes. With Material 3 it had no visible effect (the app is shown
   in the default purple scheme, as the screenshots of 1.2.17 show), so the look
-  should stay the same. To be confirmed on a phone with the next build.
+  should stay the same. Confirmed by the author's screenshots of build `+31`
+  (English and Czech, light and dark): the look is unchanged.
 
 ## 1.2.17
 
