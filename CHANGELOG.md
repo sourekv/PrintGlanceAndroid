@@ -3,21 +3,31 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.18
 
-Prepared for the next version; build number raised to `+32` (version `1.2.17+32`) so that a new build can be told from the earlier ones on a phone. Build `+31` was tried by the author: the version showed correctly, but the larger spacing described below had no visible effect there, so it was done differently in `+32`. Build `+32` was also tried by the author: screenshots (English and Czech, light and dark) show the first field lower than in `+31`, with a clear gap below the **Printer** label. The assistant could not
-compile or run the code.
+Release `v1.2.18` (build `1.2.18+33`), 11 October 2026. A cosmetic release. The
+assistant could not compile or run the code. The author tried build
+`1.2.17+31` and `1.2.17+32` on an Android phone (screenshots in English and
+Czech, light and dark theme); the released build has the same code and differs
+only in the version number, and it was not installed separately.
 
-- **Spacing in the Printer frame.** The space above the first field (Printer
-  Name) is larger (a separate 10-pixel spacer above the field; raising the
-  frame's top padding to 28 pixels in `+31` changed nothing visible), so the floating label of
-  the field no longer touches the **Printer** label of the frame (seen in the
-  author's screenshots of 1.2.17). Cosmetic only.
-- **Unused theme setting removed.** `primarySwatch: Colors.green` is removed
-  from both themes. With Material 3 it had no visible effect (the app is shown
-  in the default purple scheme, as the screenshots of 1.2.17 show), so the look
-  should stay the same. Confirmed by the author's screenshots of build `+31`
-  (English and Czech, light and dark): the look is unchanged.
+- **Spacing in the Printer frame** (`fc84363`, `10bdf6f`). The first field
+  (Printer Name) sits lower, so its floating label no longer touches the
+  **Printer** label of the frame (seen in the screenshots of 1.2.17). A larger
+  top padding of the frame (`+31`) changed nothing visible, so a separate
+  10-pixel spacer above the field is used (`+32`). Confirmed by the author's
+  screenshots of `+32`: a clear gap below the **Printer** label.
+- **Unused theme setting removed** (`cf019c2`). `primarySwatch: Colors.green`
+  is removed from both themes. With Material 3 it had no visible effect (the
+  app is shown in the default purple scheme). Confirmed by the author's
+  screenshots of `+31`: the look is unchanged.
+- **Documentation.** The settings were also checked with the text size set to
+  the maximum the phone allows: **Copy diagnostics** and **Licenses** wrap
+  into two rows and nothing is cut off. The confirmation dialog of **Forget
+  printer** was seen opening. The serial number is documented as missing until
+  the printer has sent its first message after every start of the app.
+
+The printer functions did not change since 1.2.17.
 
 ## 1.2.17
 
