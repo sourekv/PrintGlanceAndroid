@@ -5,14 +5,15 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Build number raised to `+34` (`1.2.18+34`) so that the test build can be told from the released `1.2.18+33` on a phone. Not built or tried yet. The assistant could not compile or run the code.
+Build number raised to `+34` (`1.2.18+34`) so that the test build can be told from the released `1.2.18+33` on a phone. The assistant could not compile or run the code. Build `+34` was built and tried by the author.
 
 - **Forget printer as wide as Save.** The red **Forget printer** button has
   the same width as the green **Save** button, which sits inside the
   **Printer** frame (before, it was as wide as the whole screen content and so
   wider than **Save**). The height was already the same. The inset of 16
   logical pixels on each side was measured on the author's screenshots, so the
-  width should match; this is to be confirmed on a phone.
+  width should match; the author's screenshot of build `+34` shows the two buttons
+  with the same width (the left and right edges line up).
 
 ## 1.2.18
 
