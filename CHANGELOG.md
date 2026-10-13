@@ -5,7 +5,7 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Not built or tried yet. The assistant could not compile or run the code.
+Build number raised to `+34` (`1.2.18+34`) so that the test build can be told from the released `1.2.18+33` on a phone. Not built or tried yet. The assistant could not compile or run the code.
 
 - **Forget printer as wide as Save.** The red **Forget printer** button has
   the same width as the green **Save** button, which sits inside the
