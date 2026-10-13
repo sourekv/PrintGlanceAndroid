@@ -7,8 +7,10 @@ Commit hashes refer to the history on `main`.
 
 Release `v1.2.19` (build `1.2.19+35`), 13 October 2026. A cosmetic release. The
 assistant could not compile or run the code. The author tried build
-`1.2.18+34` on an Android phone; the released build has the same code and
-differs only in the version number, and it was not installed separately.
+`1.2.18+34` on an Android phone (same code, only the version number differs)
+and then also installed the released build `1.2.19+35`: a screenshot of its
+settings (English, dark theme) shows "1.2.19 (35)" and the two buttons with the
+same width.
 
 - **Forget printer as wide as Save** (`b5ebb57`). The red **Forget printer**
   button has the same width as the green **Save** button, which sits inside the
