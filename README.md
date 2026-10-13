@@ -90,6 +90,7 @@ How the work is divided: the author decides what to build, tries every change on
 | `fc84363` | **Spacing in the Printer frame, first attempt:** the top padding of the frame is raised from 20 to 28. It had no visible effect on the author's phone (build 1.2.17+31); replaced in the next commit. |
 | `10bdf6f` | **Spacing in the Printer frame:** a separate 10-pixel spacer above the first field (Printer Name), so its label no longer touches the label of the frame. Build 1.2.17+32; the author's phone screenshots show a clear gap. Released in 1.2.18. |
 | `cf019c2` | **Unused theme setting removed:** `primarySwatch: Colors.green` is removed from both themes (Material 3 ignored it). The author's phone screenshots (build 1.2.17+31) show the look unchanged. Released in 1.2.18. |
+| `b5ebb57` | **Forget printer as wide as Save:** the red button is inset by 16 logical pixels on each side, like **Save** inside the **Printer** frame (the inset was measured on screenshots). Build 1.2.18+34; the author's phone screenshot shows the same width. Released in 1.2.19. |
 | `0719581` | **Cleanup:** the unused `windows/` folder from the Flutter template is removed (`/windows/` is ignored by git), and so is the unused development dependency `flutter_launcher_icons` (`a386bcc`); two libraries are updated to newer patch versions (`2e09082`). Released in 1.2.9. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
