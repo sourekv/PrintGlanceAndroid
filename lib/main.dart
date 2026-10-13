@@ -617,13 +617,19 @@ class _HomeScreenState extends State<HomeScreen> {
               // Forget is a filled button like Save, but red because it is
               // destructive (a dark shade, like the green of Save, so that the
               // white text is easy to read). A confirmation dialog follows.
-              FilledButton(
-                onPressed: _forgetPrinter,
-                style: FilledButton.styleFrom(
-                  backgroundColor: Colors.red.shade700,
-                  foregroundColor: Colors.white,
+              // It is as wide as Save, which sits inside the Printer frame: the
+              // 16 logical pixels on both sides are the frame's border and padding
+              // (measured on the author's screenshots, not computed).
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: FilledButton(
+                  onPressed: _forgetPrinter,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Colors.red.shade700,
+                    foregroundColor: Colors.white,
+                  ),
+                  child: Text(AppLocalizations.of(context, 'btn_forget')),
                 ),
-                child: Text(AppLocalizations.of(context, 'btn_forget')),
               ),
               const SizedBox(height: 24),
 

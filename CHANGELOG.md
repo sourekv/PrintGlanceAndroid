@@ -3,6 +3,17 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+Not built or tried yet. The assistant could not compile or run the code.
+
+- **Forget printer as wide as Save.** The red **Forget printer** button has
+  the same width as the green **Save** button, which sits inside the
+  **Printer** frame (before, it was as wide as the whole screen content and so
+  wider than **Save**). The height was already the same. The inset of 16
+  logical pixels on each side was measured on the author's screenshots, so the
+  width should match; this is to be confirmed on a phone.
+
 ## 1.2.18
 
 Release `v1.2.18` (build `1.2.18+33`), 11 October 2026. A cosmetic release. The
