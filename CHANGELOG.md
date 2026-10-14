@@ -5,7 +5,7 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Build number raised to `+39` (`1.2.19+39`) so that the test build can be told from the released `1.2.19+35`. Not built or tried yet. The assistant could not compile or run the code.
+Build number raised to `+39` (`1.2.19+39`) so that the test build can be told from the released `1.2.19+35`. The assistant could not compile or run the code. The author built it and sent a screenshot of the card during a print (remaining time 5 min, 89 %, job name with `+`), said that it is great, and nothing overflowed.
 
 - **New card layout with the remaining time as the main figure.** Inspired by
   the touchscreen of the printer and approved by the author on a mockup. The
@@ -16,9 +16,9 @@ Build number raised to `+39` (`1.2.19+39`) so that the test build can be told fr
   status, task, remaining time, progress bar with the percentage, nozzle,
   bed, Try again. The temperatures keep two rows with the target values and
   moved below the bar. The remaining time is still shown only in the states
-  `RUNNING` and `PREPARE`. Not checked: very long times such as
-  "12 h 30 min" on a narrow screen or with a large system font (34 may widen the
-  card); to be tried on a phone.
+  `RUNNING` and `PREPARE`. Tried on the phone only with a short time
+  ("5 min"). Not checked: very long times such as "12 h 30 min" on a narrow
+  screen or with a large system font (34 may widen the card).
 
 ## 1.2.19
 
