@@ -5,7 +5,7 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Not built or tried yet. The assistant could not compile or run the code.
+Build number raised to `+36` (`1.2.19+36`) so that the test build can be told from the released `1.2.19+35`. Not built or tried yet. The assistant could not compile or run the code.
 
 - **Larger percentage and remaining time on the card.** The percentage under
   the progress bar and the remaining time (the label, the time, the separator)
