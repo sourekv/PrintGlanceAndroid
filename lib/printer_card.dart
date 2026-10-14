@@ -113,6 +113,13 @@ class PrinterCard extends StatelessWidget {
     }
   }
 
+  // The remaining time is shown while the print is running (PREPARE: only with
+  // a known time). A printer reporting 0 minutes while RUNNING is taken as "less
+  // than one minute left".
+  bool get _showRemainingTime =>
+      (gcodeState == 'RUNNING') ||
+      (gcodeState == 'PREPARE' && remainingMinutes > 0);
+
   String _formatRemainingTime(BuildContext context, int totalMinutes) {
     if (totalMinutes <= 0) return '-';
     
@@ -250,16 +257,16 @@ class PrinterCard extends StatelessWidget {
 
                 // Zbývající čas jako hlavní údaj: malý popisek a velké číslo.
                 // Jen během tisku, jinak je zbývající čas bezvýznamný.
-                if (hasJob &&
-                    remainingMinutes > 0 &&
-                    (gcodeState == 'RUNNING' || gcodeState == 'PREPARE')) ...[
+                if (hasJob && _showRemainingTime) ...[
                   const SizedBox(height: 14),
                   Text(
                     '${AppLocalizations.of(context, 'label_remaining_time')}:',
                     style: const TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                   Text(
-                    _formatRemainingTime(context, remainingMinutes),
+                    remainingMinutes > 0
+                        ? _formatRemainingTime(context, remainingMinutes)
+                        : '< 1 ${AppLocalizations.of(context, 'unit_minutes')}',
                     style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold),
                   ),
                 ],
