@@ -37,7 +37,7 @@ const Map<String, String> csTranslations = {
   'label_bed_temp': 'Podložka',
   'label_remaining_time': 'Zbývá',
   'unit_hours': 'h',
-  'unit_minutes': 'min',
+  'unit_minutes': 'm',
   'mqtt_status_connecting': 'Připojování...',
   'mqtt_status_connected': 'Připojeno',
   'mqtt_status_disconnected': 'Odpojeno',
