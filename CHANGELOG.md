@@ -5,11 +5,11 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Build number raised to `+39` (`1.2.19+39`) so that the test build can be told from the released `1.2.19+35`. The assistant could not compile or run the code. The author built it and sent a screenshot of the card during a print (remaining time 5 min, 89 %, job name with `+`), said that it is great, and nothing overflowed.
+Build number raised to `+40` (`1.2.19+40`) so that the test build can be told from the released `1.2.19+35`. The assistant could not compile or run the code. The author built build `+39` and sent a screenshot of the card during a print (remaining time 5 min, 89 %, job name with `+`), said that it is great, and nothing overflowed. Then the author asked for a colon after the label; this is in build `+40`, not tried yet.
 
 - **New card layout with the remaining time as the main figure.** Inspired by
   the touchscreen of the printer and approved by the author on a mockup. The
-  remaining time is now a small grey label ("Remaining") with the time under it
+  remaining time is now a small grey label with a colon ("Remaining:") with the time under it
   in font size 34, bold. The percentage stays under the progress bar in font
   size 18, bold, in the colour of the state, without the remaining time
   next to it. The order of the rows is: connection status, printer name,

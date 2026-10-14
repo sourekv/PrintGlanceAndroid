@@ -255,7 +255,7 @@ class PrinterCard extends StatelessWidget {
                     (gcodeState == 'RUNNING' || gcodeState == 'PREPARE')) ...[
                   const SizedBox(height: 14),
                   Text(
-                    AppLocalizations.of(context, 'label_remaining_time'),
+                    '${AppLocalizations.of(context, 'label_remaining_time')}:',
                     style: const TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                   Text(
