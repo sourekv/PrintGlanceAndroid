@@ -213,7 +213,7 @@ class PrinterCard extends StatelessWidget {
                     children: [
                       Text(
                         '${AppLocalizations.of(context, 'label_subtask_name')}: ',
-                        style: const TextStyle(fontSize: 14, color: Colors.grey),
+                        style: const TextStyle(fontSize: 16, color: Colors.grey),
                       ),
                       // A long job name wraps to at most two lines (then
                       // ends with "...") instead of widening the card.
@@ -222,7 +222,7 @@ class PrinterCard extends StatelessWidget {
                           taskName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                         ),
                       ),
                     ],
@@ -237,16 +237,16 @@ class PrinterCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       '${AppLocalizations.of(context, 'label_nozzle_temp')}: ',
-                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+                      style: const TextStyle(fontSize: 16, color: Colors.grey),
                     ),
                     Text(
                       hasData ? '${nozzleTemp.round()}°C' : '-',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     if (hasData && nozzleTargetTemp > 0)
                       Text(
                         ' / ${nozzleTargetTemp.round()}°C',
-                        style: const TextStyle(fontSize: 14, color: Colors.grey),
+                        style: const TextStyle(fontSize: 16, color: Colors.grey),
                       ),
                   ],
                 ),
@@ -259,16 +259,16 @@ class PrinterCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       '${AppLocalizations.of(context, 'label_bed_temp')}: ',
-                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+                      style: const TextStyle(fontSize: 16, color: Colors.grey),
                     ),
                     Text(
                       hasData ? '${bedTemp.round()}°C' : '-',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                     ),
                     if (hasData && bedTargetTemp > 0)
                       Text(
                         ' / ${bedTargetTemp.round()}°C',
-                        style: const TextStyle(fontSize: 14, color: Colors.grey),
+                        style: const TextStyle(fontSize: 16, color: Colors.grey),
                       ),
                   ],
                 ),
@@ -303,7 +303,7 @@ class PrinterCard extends StatelessWidget {
                       Text(
                         '$percentText%',
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: _getStateColor(_displayState),
                         ),
@@ -312,16 +312,16 @@ class PrinterCard extends StatelessWidget {
                       // actually running.
                       if (remainingMinutes > 0 &&
                           (gcodeState == 'RUNNING' || gcodeState == 'PREPARE')) ...[
-                        const Text(' · ', style: TextStyle(fontSize: 18, color: Colors.grey)),
-                        const Icon(Icons.timer_outlined, size: 20, color: Colors.grey),
+                        const Text(' · ', style: TextStyle(fontSize: 16, color: Colors.grey)),
+                        const Icon(Icons.timer_outlined, size: 18, color: Colors.grey),
                         const SizedBox(width: 4),
                         Text(
                           '${AppLocalizations.of(context, 'label_remaining_time')}: ',
-                          style: const TextStyle(fontSize: 18, color: Colors.grey),
+                          style: const TextStyle(fontSize: 16, color: Colors.grey),
                         ),
                         Text(
                           _formatRemainingTime(context, remainingMinutes),
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ],
