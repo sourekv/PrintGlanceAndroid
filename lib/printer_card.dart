@@ -303,7 +303,7 @@ class PrinterCard extends StatelessWidget {
                       Text(
                         '$percentText%',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 18,
                           fontWeight: FontWeight.bold,
                           color: _getStateColor(_displayState),
                         ),
@@ -312,16 +312,16 @@ class PrinterCard extends StatelessWidget {
                       // actually running.
                       if (remainingMinutes > 0 &&
                           (gcodeState == 'RUNNING' || gcodeState == 'PREPARE')) ...[
-                        const Text(' · ', style: TextStyle(fontSize: 14, color: Colors.grey)),
-                        const Icon(Icons.timer_outlined, size: 16, color: Colors.grey),
+                        const Text(' · ', style: TextStyle(fontSize: 18, color: Colors.grey)),
+                        const Icon(Icons.timer_outlined, size: 20, color: Colors.grey),
                         const SizedBox(width: 4),
                         Text(
                           '${AppLocalizations.of(context, 'label_remaining_time')}: ',
-                          style: const TextStyle(fontSize: 14, color: Colors.grey),
+                          style: const TextStyle(fontSize: 18, color: Colors.grey),
                         ),
                         Text(
                           _formatRemainingTime(context, remainingMinutes),
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                       ],
                     ],

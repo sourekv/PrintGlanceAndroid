@@ -118,7 +118,7 @@ It is shown whenever the settings are hidden (also without a connection). It is 
 | Bed | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Status | always | the localized printer state, coloured by state (see [chapter 8](#8-printer-states)) |
 | Try again | the connection status is an error (red) | a button that starts the connection again with the entered details (including the input check, see FR-2) |
-| Progress bar | a job is shown (see [chapter 8](#8-printer-states)) | a bar over the full width of the card, filled according to the progress, colour by state; under it the percentage and, if more than 0 minutes remain and the state is `RUNNING` or `PREPARE`, the remaining time after a dot, e.g. `42% · Remaining: 2 h 15 m` (`45 m` in English when less than an hour, `45 min` in Czech) |
+| Progress bar | a job is shown (see [chapter 8](#8-printer-states)) | a bar over the full width of the card, filled according to the progress, colour by state; under it the percentage and, if more than 0 minutes remain and the state is `RUNNING` or `PREPARE`, the remaining time after a dot, e.g. `42% · Remaining: 2 h 15 m` (`45 m` in English when less than an hour, `45 min` in Czech); the text is in font size 18 (14 before the next release after 1.2.19; not yet tried on a phone) |
 
 Temperatures are rounded to whole numbers. Units of the remaining time: `h` and `min` (Czech), `h` and `m` (English).
 

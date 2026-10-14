@@ -3,6 +3,18 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+Not built or tried yet. The assistant could not compile or run the code.
+
+- **Larger percentage and remaining time on the card.** The percentage under
+  the progress bar and the remaining time (the label, the time, the separator)
+  are shown in font size 18 instead of 14, and the timer icon in size 20
+  instead of 16, as the author asked. Possible risk, not checked: on a very
+  narrow screen or with a large system font the row can become wider than the
+  card allows; to be tried on a phone, also with a long time such as
+  "12 h 30 min" and with 100 %.
+
 ## 1.2.19
 
 Release `v1.2.19` (build `1.2.19+35`), 13 October 2026. A cosmetic release. The
