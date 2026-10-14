@@ -5,18 +5,20 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Build number raised to `+38` (`1.2.19+38`) so that the test build can be told from the released `1.2.19+35`. Not built or tried yet. The assistant could not compile or run the code.
+Build number raised to `+39` (`1.2.19+39`) so that the test build can be told from the released `1.2.19+35`. Not built or tried yet. The assistant could not compile or run the code.
 
-- **Larger percentage and remaining time on the card.** Only these two items
-  are larger: the percentage under the progress bar and the remaining time (the
-  label, the time and the separator) are shown in font size 18 instead of 14,
-  all the same size, and the timer icon in size 20 instead of 16. The rest of
-  the card keeps its sizes (16 for the printer name and the state, 14 for the
-  job name and the temperatures, 12 for the connection line). A version in
-  which all the card text had size 16 was prepared and withdrawn at the
-  author's request. Possible risk, not checked: on a very narrow screen or with
-  a large system font the row can become wider than the card allows; to be
-  tried on a phone, also with a long time such as "12 h 30 min" and with 100 %.
+- **New card layout with the remaining time as the main figure.** Inspired by
+  the touchscreen of the printer and approved by the author on a mockup. The
+  remaining time is now a small grey label ("Remaining") with the time under it
+  in font size 34, bold. The percentage stays under the progress bar in font
+  size 18, bold, in the colour of the state, without the remaining time
+  next to it. The order of the rows is: connection status, printer name,
+  status, task, remaining time, progress bar with the percentage, nozzle,
+  bed, Try again. The temperatures keep two rows with the target values and
+  moved below the bar. The remaining time is still shown only in the states
+  `RUNNING` and `PREPARE`. Not checked: very long times such as
+  "12 h 30 min" on a narrow screen or with a large system font (34 may widen the
+  card); to be tried on a phone.
 
 ## 1.2.19
 

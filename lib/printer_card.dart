@@ -204,7 +204,26 @@ class PrinterCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                
+
+                // Stav tiskárny
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Text(
+                      '${AppLocalizations.of(context, 'label_printer_status')}: ',
+                      style: const TextStyle(fontSize: 16, color: Colors.grey),
+                    ),
+                    Text(
+                      AppLocalizations.of(context, 'state_${_displayState.toLowerCase()}'),
+                      style: TextStyle(
+                        fontSize: 16, 
+                        fontWeight: FontWeight.bold, 
+                        color: _getStateColor(_displayState),
+                      ),
+                    ),
+                  ],
+                ),
+
                 // Úloha / Soubor
                 if (hasJob && taskName != '-') ...[
                   const SizedBox(height: 8),
@@ -226,6 +245,37 @@ class PrinterCard extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                ],
+
+                // Zbývající čas jako hlavní údaj: malý popisek a velké číslo.
+                // Jen během tisku, jinak je zbývající čas bezvýznamný.
+                if (hasJob &&
+                    remainingMinutes > 0 &&
+                    (gcodeState == 'RUNNING' || gcodeState == 'PREPARE')) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    AppLocalizations.of(context, 'label_remaining_time'),
+                    style: const TextStyle(fontSize: 14, color: Colors.grey),
+                  ),
+                  Text(
+                    _formatRemainingTime(context, remainingMinutes),
+                    style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold),
+                  ),
+                ],
+
+                // Průběh tisku: pruh přes celou šířku karty, pod ním procenta.
+                if (hasJob) ...[
+                  const SizedBox(height: 8),
+                  Row(children: [Expanded(child: _buildProgressBar())]),
+                  const SizedBox(height: 6),
+                  Text(
+                    '$percentText%',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: _getStateColor(_displayState),
+                    ),
                   ),
                 ],
 
@@ -273,58 +323,13 @@ class PrinterCard extends StatelessWidget {
                   ],
                 ),
 
-                // Stav tiskárny
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Text(
-                      '${AppLocalizations.of(context, 'label_printer_status')}: ',
-                      style: const TextStyle(fontSize: 16, color: Colors.grey),
-                    ),
-                    Text(
-                      AppLocalizations.of(context, 'state_${_displayState.toLowerCase()}'),
-                      style: TextStyle(
-                        fontSize: 16, 
-                        fontWeight: FontWeight.bold, 
-                        color: _getStateColor(_displayState),
-                      ),
-                    ),
-                  ],
-                ),
-
-                // Průběh tisku: pruh přes celou šířku karty, pod ním procenta a
-                // zbývající čas.
-                if (hasJob) ...[
+                // Ruční opakování po vyčerpání automatických pokusů
+                if (mqttStatus == MqttConnectionStateStatus.error && onRetry != null) ...[
                   const SizedBox(height: 12),
-                  Row(children: [Expanded(child: _buildProgressBar())]),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Text(
-                        '$percentText%',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: _getStateColor(_displayState),
-                        ),
-                      ),
-                      // The remaining time is only meaningful while the print is
-                      // actually running.
-                      if (remainingMinutes > 0 &&
-                          (gcodeState == 'RUNNING' || gcodeState == 'PREPARE')) ...[
-                        const Text(' · ', style: TextStyle(fontSize: 18, color: Colors.grey)),
-                        const Icon(Icons.timer_outlined, size: 20, color: Colors.grey),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${AppLocalizations.of(context, 'label_remaining_time')}: ',
-                          style: const TextStyle(fontSize: 18, color: Colors.grey),
-                        ),
-                        Text(
-                          _formatRemainingTime(context, remainingMinutes),
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ],
+                  OutlinedButton.icon(
+                    onPressed: onRetry,
+                    icon: const Icon(Icons.refresh, size: 18),
+                    label: Text(AppLocalizations.of(context, 'btn_retry')),
                   ),
                 ],
 
