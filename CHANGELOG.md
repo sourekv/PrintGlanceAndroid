@@ -5,17 +5,18 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Build number raised to `+37` (`1.2.19+37`) so that the test build can be told from the released `1.2.19+35`. Not built or tried yet. The assistant could not compile or run the code.
+Build number raised to `+38` (`1.2.19+38`) so that the test build can be told from the released `1.2.19+35`. Not built or tried yet. The assistant could not compile or run the code.
 
-- **One font size on the printer card.** All the text of the card is now in
-  font size 16 (the author asked for a uniform look): the printer name, the
-  state, the job name, the temperatures, and the percentage and remaining time
-  under the progress bar (they were 14, and 18 in an intermediate test
-  version). Only the small connection line at the top keeps size 12. The timer
-  icon is 18. Possible risk, not checked: on a very narrow screen or with a
-  large system font the row with the percentage and the remaining time can
-  become wider than the card allows; to be tried on a phone, also with a long
-  time such as "12 h 30 min" and with 100 %.
+- **Larger percentage and remaining time on the card.** Only these two items
+  are larger: the percentage under the progress bar and the remaining time (the
+  label, the time and the separator) are shown in font size 18 instead of 14,
+  all the same size, and the timer icon in size 20 instead of 16. The rest of
+  the card keeps its sizes (16 for the printer name and the state, 14 for the
+  job name and the temperatures, 12 for the connection line). A version in
+  which all the card text had size 16 was prepared and withdrawn at the
+  author's request. Possible risk, not checked: on a very narrow screen or with
+  a large system font the row can become wider than the card allows; to be
+  tried on a phone, also with a long time such as "12 h 30 min" and with 100 %.
 
 ## 1.2.19
 
