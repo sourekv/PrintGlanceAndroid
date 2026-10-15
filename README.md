@@ -95,6 +95,8 @@ How the work is divided: the author decides what to build, tries every change on
 | `f023045` | **Colon after the label:** "Remaining:" (build 1.2.19+40). Shown on the author's screenshots. Released in 1.2.20. |
 | `d1d33fc` | **`< 1 m`:** while `RUNNING` with 0 minutes reported the card shows "< 1 m" (build 1.2.19+41). Shown on the author's screenshots at 92 % and 97 %. Released in 1.2.20. |
 | `d6d2a7a` | **Czech unit of minutes is `m`:** "2 h 15 m", as in English (build 1.2.19+42). Shown on the author's screenshots. Released in 1.2.20. |
+| `40e0503` | **Fix: Try again button shown twice:** a duplicated block of the button in the card (my mistake in `3ffdb94`), visible in the error state; present in 1.2.20. Not tried on a phone. Released in 1.2.21. |
+| `958582d` | **"No name" for an empty job name:** the card shows "Task: no name" ("Úloha: bez názvu") instead of an empty value. Build 1.2.21+45. Not tried on a phone. Released in 1.2.21. |
 | `0719581` | **Cleanup:** the unused `windows/` folder from the Flutter template is removed (`/windows/` is ignored by git), and so is the unused development dependency `flutter_launcher_icons` (`a386bcc`); two libraries are updated to newer patch versions (`2e09082`). Released in 1.2.9. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 

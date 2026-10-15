@@ -3,19 +3,25 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.21
 
-Build number `+44` (`1.2.20+44`). Not built or tried yet. The assistant could not
-compile or run the code.
+Release `v1.2.21` (build `1.2.21+45`), 15 October 2026. The assistant could not
+compile or run the code. The author has not tried this build yet; the error that
+the first change fixes was seen by the author on a phone screenshot.
 
-- **Fixed: the Try again button appeared twice.** When the connection was in
-  an error state, the card showed two **Try again** buttons one under the other.
-  The cause was a mistake of the assistant when the card was rearranged in
-  `3ffdb94`: the block of the button was copied twice. The duplicate is gone.
-  The error appeared in the test builds `1.2.19+39` to `+42` and in the
-  released `1.2.20`; the author noticed it on a phone screenshot ("Printer not
+- **Fixed: the Try again button appeared twice** (`40e0503`). When the connection
+  was in an error state, the card showed two **Try again** buttons one under the
+  other. The cause was a mistake of the assistant when the card was rearranged
+  in `3ffdb94`: the block of the button was copied twice. The duplicate is gone.
+  The error was in the test builds `1.2.19+39` to `+42` and in the released
+  `1.2.20`; the author noticed it on a phone screenshot ("Printer not
   reachable"). The tests during a print did not show it, because the button is
   shown only in the error state.
+- **"No name" for an empty job name** (`958582d`). When the printer sends an empty
+  `subtask_name`, the card shows "Task: no name" ("Úloha: bez názvu" in Czech,
+  grey) instead of the label with an empty value. The author asked for a short
+  text after seeing a longer proposal. New key `label_no_task_name`; the
+  dictionaries have 50 keys.
 
 ## 1.2.20
 
