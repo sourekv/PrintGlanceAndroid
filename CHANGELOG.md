@@ -5,20 +5,43 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Build number raised to `+42` (`1.2.19+42`) so that the test build can be told from the released `1.2.19+35`. The assistant could not compile or run the code. The author built build `+39` and sent a screenshot of the card during a print (remaining time 5 min, 89 %, job name with `+`), said that it is great, and nothing overflowed. Then the author asked for a colon after the label; this is in build `+40`. A screenshot at 98 % showed the remaining time missing, because the printer reported 0 minutes (the value is not visible in the app; that the printer sends 0 in the last minute is not verified). At the author's request, build `+41` shows `< 1 min` in the state `RUNNING` when the printer reports 0 minutes; in `PREPARE` the time is still hidden at 0. The author then said that writing `min` is unnecessary, so since `+42` the Czech unit is `m` as in English (`1 h 15 m`, `< 1 m`). Builds `+40` to `+42` are not tried yet.
+Build number `+42` (`1.2.19+42`), so that the test build can be told from the
+released `1.2.19+35`. Nothing has been released since `v1.2.19` (13 October
+2026), which still has the old card (remaining time in font size 14 next to the
+percentage). The assistant could not compile or run the code. The author built
+the test builds and tried them on an Android phone with a Bambu Lab X1E.
 
 - **New card layout with the remaining time as the main figure.** Inspired by
   the touchscreen of the printer and approved by the author on a mockup. The
-  remaining time is now a small grey label with a colon ("Remaining:") with the time under it
-  in font size 34, bold. The percentage stays under the progress bar in font
-  size 18, bold, in the colour of the state, without the remaining time
-  next to it. The order of the rows is: connection status, printer name,
-  status, task, remaining time, progress bar with the percentage, nozzle,
-  bed, Try again. The temperatures keep two rows with the target values and
-  moved below the bar. The remaining time is still shown only in the states
-  `RUNNING` and `PREPARE`. Tried on the phone only with a short time
-  ("5 min"). Not checked: very long times such as "12 h 30 min" on a narrow
-  screen or with a large system font (34 may widen the card).
+  remaining time is a small grey label with a colon ("Remaining:" / "Zbývá:")
+  with the time under it in font size 34, bold. The timer icon is gone. The
+  percentage stays under the progress bar in font size 18, bold, in the colour
+  of the state, without the remaining time next to it. The order of the rows is:
+  connection status, printer name, status, task, remaining time, progress bar
+  with the percentage, nozzle, bed, Try again. The temperatures keep two rows
+  with the target values and moved below the bar.
+- **`< 1 m` in the last minutes.** In the state `RUNNING` with 0 minutes
+  reported by the printer the card shows `< 1 m` instead of hiding the
+  remaining time (build `+41`). In `PREPARE` the time is still hidden at 0.
+- **The Czech unit of minutes is `m`**, as in English (build `+42`, at the
+  author's request): `2 h 15 m`, `5 m`, `< 1 m`.
+
+Tried by the author (screenshots, builds `+39` to `+42`):
+
+- the new layout during a print: `5 m` at 89 %, `2 h 27 m` and `2 h 21 m`, and a
+  print followed from `13 m` (0 %) down to `1 m` (85 %), the card was not wider
+  than the screen;
+- the colon after the label;
+- the format with the Czech unit `m` (`2 h 21 m`, `13 m`);
+- `< 1 m`: shown at 92 % and again at 97 % (about two minutes before the end;
+  the printer reports 0 minutes in the last minutes), the temperature rows then
+  show the nozzle and bed without a target value;
+- the finished print: state "Finished", the bar full, 100 %, no remaining time;
+- at 98 % with the build `+39` the remaining time was missing (0 minutes
+  reported), which led to `< 1 m`.
+
+Not tried: a large system font, a very narrow screen, a very long time such as
+`12 h 30 m`, `PREPARE` with 0 minutes.
 
 ## 1.2.19
 
