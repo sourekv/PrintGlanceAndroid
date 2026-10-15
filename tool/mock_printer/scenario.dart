@@ -46,7 +46,7 @@ class Scenario {
 
   final String description;
 
-  /// The serial number; the reports are published to device/<serial>/report.
+  /// The serial number; the reports are published to `device/<serial>/report`.
   final String serial;
 
   /// The access code the mock expects, unless the command line gives another.
