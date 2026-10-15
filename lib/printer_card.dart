@@ -243,13 +243,20 @@ class PrinterCard extends StatelessWidget {
                       ),
                       // A long job name wraps to at most two lines (then
                       // ends with "...") instead of widening the card.
+                      // The printer sometimes sends an empty name; then the card
+                      // says so instead of showing an empty value.
                       Flexible(
-                        child: Text(
-                          taskName,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                        ),
+                        child: taskName.trim().isEmpty
+                            ? Text(
+                                AppLocalizations.of(context, 'label_no_task_name'),
+                                style: const TextStyle(fontSize: 14, color: Colors.grey),
+                              )
+                            : Text(
+                                taskName,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                              ),
                       ),
                     ],
                   ),

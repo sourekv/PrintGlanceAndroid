@@ -33,6 +33,7 @@ const Map<String, String> csTranslations = {
   'diag_empty': 'Zatím nebyla přijata žádná zpráva z tiskárny.',
   'btn_licenses': 'Licence',
   'label_subtask_name': 'Úloha',
+  'label_no_task_name': 'bez názvu',
   'label_nozzle_temp': 'Tryska',
   'label_bed_temp': 'Podložka',
   'label_remaining_time': 'Zbývá',
