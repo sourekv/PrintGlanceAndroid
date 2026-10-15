@@ -6,8 +6,9 @@ Commit hashes refer to the history on `main`.
 ## 1.2.21
 
 Release `v1.2.21` (build `1.2.21+45`), 15 October 2026. The assistant could not
-compile or run the code. The author has not tried this build yet; the error that
-the first change fixes was seen by the author on a phone screenshot.
+compile or run the code. The author installed the released build `1.2.21+45` on
+his phone (reported in chat); the two changes have not been tried yet. The error
+that the first change fixes was seen by the author on a phone screenshot.
 
 - **Fixed: the Try again button appeared twice** (`40e0503`). When the connection
   was in an error state, the card showed two **Try again** buttons one under the
