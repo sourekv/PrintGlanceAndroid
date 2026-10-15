@@ -3,6 +3,20 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+Build number `+44` (`1.2.20+44`). Not built or tried yet. The assistant could not
+compile or run the code.
+
+- **Fixed: the Try again button appeared twice.** When the connection was in
+  an error state, the card showed two **Try again** buttons one under the other.
+  The cause was a mistake of the assistant when the card was rearranged in
+  `3ffdb94`: the block of the button was copied twice. The duplicate is gone.
+  The error appeared in the test builds `1.2.19+39` to `+42` and in the
+  released `1.2.20`; the author noticed it on a phone screenshot ("Printer not
+  reachable"). The tests during a print did not show it, because the button is
+  shown only in the error state.
+
 ## 1.2.20
 
 Release `v1.2.20` (build `1.2.20+43`), 15 October 2026. The card shows the

@@ -339,16 +339,6 @@ class PrinterCard extends StatelessWidget {
                     label: Text(AppLocalizations.of(context, 'btn_retry')),
                   ),
                 ],
-
-                // Ruční opakování po vyčerpání automatických pokusů
-                if (mqttStatus == MqttConnectionStateStatus.error && onRetry != null) ...[
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: onRetry,
-                    icon: const Icon(Icons.refresh, size: 18),
-                    label: Text(AppLocalizations.of(context, 'btn_retry')),
-                  ),
-                ],
               ],
             ),
           ),
