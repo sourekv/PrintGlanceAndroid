@@ -91,6 +91,10 @@ How the work is divided: the author decides what to build, tries every change on
 | `10bdf6f` | **Spacing in the Printer frame:** a separate 10-pixel spacer above the first field (Printer Name), so its label no longer touches the label of the frame. Build 1.2.17+32; the author's phone screenshots show a clear gap. Released in 1.2.18. |
 | `cf019c2` | **Unused theme setting removed:** `primarySwatch: Colors.green` is removed from both themes (Material 3 ignored it). The author's phone screenshots (build 1.2.17+31) show the look unchanged. Released in 1.2.18. |
 | `b5ebb57` | **Forget printer as wide as Save:** the red button is inset by 16 logical pixels on each side, like **Save** inside the **Printer** frame (the inset was measured on screenshots). Build 1.2.18+34; the author's phone screenshot shows the same width. Released in 1.2.19. |
+| `3ffdb94` | **Remaining time as the main figure:** a large time (font size 34) under the label "Remaining", the progress bar and the percentage below it, the temperatures under the bar. Test builds 1.2.19+39 to +42; the author's phone screenshots show the layout during a print and after it. Released in 1.2.20. |
+| `f023045` | **Colon after the label:** "Remaining:" (build 1.2.19+40). Shown on the author's screenshots. Released in 1.2.20. |
+| `d1d33fc` | **`< 1 m`:** while `RUNNING` with 0 minutes reported the card shows "< 1 m" (build 1.2.19+41). Shown on the author's screenshots at 92 % and 97 %. Released in 1.2.20. |
+| `d6d2a7a` | **Czech unit of minutes is `m`:** "2 h 15 m", as in English (build 1.2.19+42). Shown on the author's screenshots. Released in 1.2.20. |
 | `0719581` | **Cleanup:** the unused `windows/` folder from the Flutter template is removed (`/windows/` is ignored by git), and so is the unused development dependency `flutter_launcher_icons` (`a386bcc`); two libraries are updated to newer patch versions (`2e09082`). Released in 1.2.9. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 

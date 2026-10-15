@@ -3,15 +3,16 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.20
 
-Build number `+42` (`1.2.19+42`), so that the test build can be told from the
-released `1.2.19+35`. Nothing has been released since `v1.2.19` (13 October
-2026), which still has the old card (remaining time in font size 14 next to the
-percentage). The assistant could not compile or run the code. The author built
-the test builds and tried them on an Android phone with a Bambu Lab X1E.
+Release `v1.2.20` (build `1.2.20+43`), 15 October 2026. The card shows the
+remaining time as the main figure. The assistant could not compile or run the
+code. The author built and tried the test builds `1.2.19+39` to `1.2.19+42` on
+an Android phone with a Bambu Lab X1E (the same code; only the version number
+differs from `1.2.20+43`). The released build itself was not tried before the
+release.
 
-- **New card layout with the remaining time as the main figure.** Inspired by
+- **New card layout with the remaining time as the main figure** (`3ffdb94`, colon `f023045`). Inspired by
   the touchscreen of the printer and approved by the author on a mockup. The
   remaining time is a small grey label with a colon ("Remaining:" / "Zbývá:")
   with the time under it in font size 34, bold. The timer icon is gone. The
@@ -20,10 +21,10 @@ the test builds and tried them on an Android phone with a Bambu Lab X1E.
   connection status, printer name, status, task, remaining time, progress bar
   with the percentage, nozzle, bed, Try again. The temperatures keep two rows
   with the target values and moved below the bar.
-- **`< 1 m` in the last minutes.** In the state `RUNNING` with 0 minutes
+- **`< 1 m` in the last minutes** (`d1d33fc`). In the state `RUNNING` with 0 minutes
   reported by the printer the card shows `< 1 m` instead of hiding the
   remaining time (build `+41`). In `PREPARE` the time is still hidden at 0.
-- **The Czech unit of minutes is `m`**, as in English (build `+42`, at the
+- **The Czech unit of minutes is `m`**, as in English (`d6d2a7a`, build `+42`, at the
   author's request): `2 h 15 m`, `5 m`, `< 1 m`.
 
 Tried by the author (screenshots, builds `+39` to `+42`):
