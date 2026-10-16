@@ -1,6 +1,6 @@
 # PrintGlance – Functional Specification
 
-Document version: matches app version **1.2.21+45** (state of `main` as of 15 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
+Document version: matches app version **1.2.21+46** (state of `main` as of 15 October 2026, see the [CHANGELOG](../CHANGELOG.md)).
 
 This document describes what the app does and how it behaves according to the source code. It is not a description of verified behaviour: what has been tried on a real device is summarised in the chapter [Verification status](#12-verification-status). The keys, field names and values below correspond to the code in `lib/`.
 
@@ -107,18 +107,18 @@ The content scrolls, and its bottom padding includes the height of the system na
 
 ### 4.3 Printer card
 
-It is shown whenever the settings are hidden (also without a connection). It is a single column. Rows are in this order: connection status, printer name, status, task, remaining time (the large figure), progress bar with the percentage, nozzle and bed temperatures, and the Try again button. The remaining time, the progress bar and the percentage appear while a job is shown.
+It is shown whenever the settings are hidden (also without a connection). It is a single column. Rows are in this order: the header (connection dot, printer name and status on one line, for example `X1E – Printing`), the connection status text (only when not connected), the task name, remaining time (the large figure), progress bar with the percentage, the nozzle and bed temperatures on one row, and the Try again button. The remaining time, the progress bar and the percentage appear while a job is shown.
 
 | Item | Shown when | Content |
 |------|------------|---------|
-| Connection status | always | a coloured dot and text: Connecting... (orange), Connected (green), Disconnected (grey), and in red one of: Wrong access code, Printer not reachable, Connection error (see FR-4) |
-| Printer Name | always | the entered name, otherwise `-` |
-| Status | always | the localized printer state, coloured by state (see [chapter 8](#8-printer-states)) |
-| Task | a job is shown (see [chapter 8](#8-printer-states)) and its name is known | `subtask_name` from the printer, with HTML entities decoded (for example `&amp;` is shown as `&`); a long name wraps to at most two lines and then ends with `...`, so it never widens the card beyond the screen; when the printer sends an empty name the card shows "no name" in grey (since 1.2.21) |
+| Connection status | always | a coloured dot at the start of the header (green connected, orange connecting, grey disconnected, red error); when not connected, a line of coloured text under the header: Connecting... (orange), Disconnected (grey), and in red one of: Wrong access code, Printer not reachable, Connection error (see FR-4); no text while connected |
+| Printer Name | always | in the header after the dot, bold; the entered name, otherwise `-`; one line, a long name ends with `...` |
+| Status | always | in the header after a dash (` – `), bold: the localized printer state, coloured by state (see [chapter 8](#8-printer-states)) |
+| Task | a job is shown (see [chapter 8](#8-printer-states)) and its name is known | without a label; `subtask_name` from the printer, with HTML entities decoded (for example `&amp;` is shown as `&`); a long name wraps to at most two lines and then ends with `...`, so it never widens the card beyond the screen; when the printer sends an empty name the card shows "no name" in grey (since 1.2.21) |
 | Remaining time | a job is shown and the state is `RUNNING`, or `PREPARE` with more than 0 minutes remaining | the main figure of the card (since 1.2.20; test builds 1.2.19+39 to +42): a small grey label with a colon (`label_remaining_time` + `:`, "Remaining:" / "Zbývá:") and under it the time in font size 34, bold, e.g. `2 h 15 m` or `45 m`; without an icon. In `RUNNING` with 0 minutes reported by the printer the card shows `< 1 m`; the printer reports 0 in the last minutes of a print (the author saw `< 1 m` at 92 % and at 97 %). The author tried it on a phone: `13 m` to `1 m`, `2 h 21 m`, `< 1 m` and the finished state without a time; a large system font and `PREPARE` with 0 minutes have not been tried |
 | Progress bar | a job is shown (see [chapter 8](#8-printer-states)) | a bar over the full width of the card, filled according to the progress, colour by state; under it the percentage in font size 18, bold, in the colour of the state (since 1.2.20 without the remaining time, which has its own row; the percentage was in font size 14 up to 1.2.19; tried on a phone during a print and after it finished (100 %, full bar)) |
-| Nozzle | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
-| Bed | always | the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
+| Nozzle | always | flame icon, no word (the word is only a screen-reader label); the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
+| Bed | always | grid icon, no word (screen-reader label only); on the same row as the nozzle, on a narrow screen it wraps under it; the current temperature in °C, after a slash the target temperature if greater than 0; `-` while no data has been received |
 | Try again | the connection status is an error (red) | a button that starts the connection again with the entered details (including the input check, see FR-2) |
 
 Temperatures are rounded to whole numbers. Units of the remaining time: `h` and `m` in both languages (Czech `min` was shortened to `m` in 1.2.20 at the author's request; tried on a phone).

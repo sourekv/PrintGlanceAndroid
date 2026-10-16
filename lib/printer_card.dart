@@ -136,6 +136,41 @@ class PrinterCard extends StatelessWidget {
     }
   }
 
+  // One temperature: an icon, the current value and, in grey, the target value
+  // when it is greater than 0. The words "Nozzle" / "Bed" are only read by
+  // screen readers.
+  Widget _buildTemperature(
+    BuildContext context, {
+    required IconData icon,
+    required Color iconColor,
+    required String label,
+    required double temp,
+    required double target,
+  }) {
+    final String value = hasData ? '${temp.round()}°C' : '-';
+    final bool showTarget = hasData && target > 0;
+    return Semantics(
+      label: '$label: $value${showTarget ? ' / ${target.round()}°C' : ''}',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: iconColor),
+          const SizedBox(width: 4),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          ),
+          if (showTarget)
+            Text(
+              ' / ${target.round()}°C',
+              style: const TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+        ],
+      ),
+    );
+  }
+
   // The progress bar is drawn by hand: LinearProgressIndicator reports an
   // infinite intrinsic width and would break the IntrinsicWidth of the card.
   Widget _buildProgressBar() {
@@ -174,91 +209,83 @@ class PrinterCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Indikátor MQTT připojení
-                Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: _getMqttStatusColor(),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      _getMqttStatusText(context),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: _getMqttStatusColor(),
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                // Název tiskárny
-                Row(
-                  children: [
-                    Text(
-                      '${AppLocalizations.of(context, 'label_printer_name')}: ',
-                      style: const TextStyle(fontSize: 16, color: Colors.grey),
-                    ),
-                    Text(
-                      printerName,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-
-                // Stav tiskárny
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Text(
-                      '${AppLocalizations.of(context, 'label_printer_status')}: ',
-                      style: const TextStyle(fontSize: 16, color: Colors.grey),
-                    ),
-                    Text(
-                      AppLocalizations.of(context, 'state_${_displayState.toLowerCase()}'),
-                      style: TextStyle(
-                        fontSize: 16, 
-                        fontWeight: FontWeight.bold, 
-                        color: _getStateColor(_displayState),
-                      ),
-                    ),
-                  ],
-                ),
-
-                // Úloha / Soubor
-                if (hasJob && taskName != '-') ...[
-                  const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                // Hlavička: tečka připojení, název tiskárny a stav na jednom
+                // řádku ("● X1E – Tiskne"). Dlouhý název se zkrátí na "...".
+                Semantics(
+                  label: '${AppLocalizations.of(context, 'label_printer_name')}: '
+                      '$printerName, '
+                      '${AppLocalizations.of(context, 'label_printer_status')}: '
+                      '${AppLocalizations.of(context, 'state_${_displayState.toLowerCase()}')}',
+                  excludeSemantics: true,
+                  child: Row(
                     children: [
-                      Text(
-                        '${AppLocalizations.of(context, 'label_subtask_name')}: ',
-                        style: const TextStyle(fontSize: 14, color: Colors.grey),
+                      Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          color: _getMqttStatusColor(),
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                      // A long job name wraps to at most two lines (then
-                      // ends with "...") instead of widening the card.
-                      // The printer sometimes sends an empty name; then the card
-                      // says so instead of showing an empty value.
+                      const SizedBox(width: 8),
                       Flexible(
-                        child: taskName.trim().isEmpty
-                            ? Text(
-                                AppLocalizations.of(context, 'label_no_task_name'),
-                                style: const TextStyle(fontSize: 14, color: Colors.grey),
-                              )
-                            : Text(
-                                taskName,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                              ),
+                        child: Text(
+                          printerName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const Text(
+                        ' – ',
+                        style: TextStyle(fontSize: 18, color: Colors.grey),
+                      ),
+                      Text(
+                        AppLocalizations.of(context, 'state_${_displayState.toLowerCase()}'),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: _getStateColor(_displayState),
+                        ),
                       ),
                     ],
+                  ),
+                ),
+
+                // Stav připojení jako text jen když něco není v pořádku; při
+                // připojení stačí zelená tečka v hlavičce.
+                if (mqttStatus != MqttConnectionStateStatus.connected) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    _getMqttStatusText(context),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: _getMqttStatusColor(),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+
+                // Úloha / Soubor (bez popisku; prázdný název z tiskárny je "bez názvu")
+                if (hasJob && taskName != '-') ...[
+                  const SizedBox(height: 8),
+                  Semantics(
+                    label: '${AppLocalizations.of(context, 'label_subtask_name')}: '
+                        '${taskName.trim().isEmpty ? AppLocalizations.of(context, 'label_no_task_name') : taskName}',
+                    excludeSemantics: true,
+                    // A long job name wraps to at most two lines (then ends with
+                    // "...") instead of widening the card.
+                    child: taskName.trim().isEmpty
+                        ? Text(
+                            AppLocalizations.of(context, 'label_no_task_name'),
+                            style: const TextStyle(fontSize: 14, color: Colors.grey),
+                          )
+                        : Text(
+                            taskName,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                          ),
                   ),
                 ],
 
@@ -293,47 +320,30 @@ class PrinterCard extends StatelessWidget {
                   ),
                 ],
 
-                // Teplota trysky
-                const SizedBox(height: 8),
-                Row(
+                // Teploty na jednom řádku, jen s ikonami; na úzké obrazovce se
+                // druhá dvojice zalomí pod první.
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Icon(Icons.local_fire_department, size: 16, color: Colors.orangeAccent),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${AppLocalizations.of(context, 'label_nozzle_temp')}: ',
-                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+                    _buildTemperature(
+                      context,
+                      icon: Icons.local_fire_department,
+                      iconColor: Colors.orangeAccent,
+                      label: AppLocalizations.of(context, 'label_nozzle_temp'),
+                      temp: nozzleTemp,
+                      target: nozzleTargetTemp,
                     ),
-                    Text(
-                      hasData ? '${nozzleTemp.round()}°C' : '-',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    _buildTemperature(
+                      context,
+                      icon: Icons.grid_on,
+                      iconColor: Colors.blueAccent,
+                      label: AppLocalizations.of(context, 'label_bed_temp'),
+                      temp: bedTemp,
+                      target: bedTargetTemp,
                     ),
-                    if (hasData && nozzleTargetTemp > 0)
-                      Text(
-                        ' / ${nozzleTargetTemp.round()}°C',
-                        style: const TextStyle(fontSize: 14, color: Colors.grey),
-                      ),
-                  ],
-                ),
-
-                // Teplota podložky
-                const SizedBox(height: 4),
-                Row(
-                  children: [
-                    const Icon(Icons.grid_on, size: 16, color: Colors.blueAccent),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${AppLocalizations.of(context, 'label_bed_temp')}: ',
-                      style: const TextStyle(fontSize: 14, color: Colors.grey),
-                    ),
-                    Text(
-                      hasData ? '${bedTemp.round()}°C' : '-',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                    ),
-                    if (hasData && bedTargetTemp > 0)
-                      Text(
-                        ' / ${bedTargetTemp.round()}°C',
-                        style: const TextStyle(fontSize: 14, color: Colors.grey),
-                      ),
                   ],
                 ),
 

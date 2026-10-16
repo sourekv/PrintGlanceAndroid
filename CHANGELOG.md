@@ -3,6 +3,20 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+Test build `1.2.21+46` (not released). The assistant could not compile or run the
+code; nothing of this has been tried on a phone yet.
+
+- **Simpler printer card.** The connection dot, the printer name and the state
+  share one header row, for example "● X1E – Printing"; a long printer name is
+  shortened with `...`. The text "Connected" is no longer shown (the green dot
+  says it); any other connection status is still shown as a coloured line under
+  the header. The label "Task:" is gone, only the job name is shown (or the grey
+  "no name"). The nozzle and bed temperatures share one row with icons only,
+  without the words "Nozzle" and "Bed"; on a narrow screen the bed moves under
+  the nozzle. The words stay as labels for screen readers.
+
 ## 1.2.21
 
 Release `v1.2.21` (build `1.2.21+45`), 15 October 2026. The assistant could not
