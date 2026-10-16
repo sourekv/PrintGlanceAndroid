@@ -7,7 +7,7 @@ Commit hashes refer to the history on `main`.
 
 Release `v1.2.21` (build `1.2.21+45`), 15 October 2026. The assistant could not
 compile or run the code. The author installed the released build `1.2.21+45` on
-his phone (reported in chat); the author confirmed that the **Try again** button is shown only once; "no name" has not been tried yet. The error
+his phone (reported in chat); the author confirmed that the **Try again** button is shown only once; "no name" was seen on a phone screenshot on 16 October 2026 (a running print with an empty job name: "Úloha: bez názvu" in grey, remaining time 39 m, 0 %). The error
 that the first change fixes was seen by the author on a phone screenshot.
 
 - **Fixed: the Try again button appeared twice** (`40e0503`). When the connection
