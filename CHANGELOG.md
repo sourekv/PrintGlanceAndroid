@@ -5,7 +5,7 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Test build `1.2.21+47` (not released). The assistant could not compile or run the
+Test build `1.2.21+48` (not released). The assistant could not compile or run the
 code. The author ran the card on his phone (a debug build, then a release build
 started with `flutter run --release`): the header row, the status line "Printer not
 reachable" with **Try again**, and the idle state with both temperatures on one row

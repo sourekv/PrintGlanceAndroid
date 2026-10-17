@@ -46,6 +46,14 @@ android {
         release {
             // Použije náš vytvořený podpis namísto "debug"
             signingConfig = signingConfigs.getByName("release")
+            // R8 shrinking is on for release builds; proguard-rules.pro adds
+            // the keep rules that package:jni needs (see that file).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
     }
 }
