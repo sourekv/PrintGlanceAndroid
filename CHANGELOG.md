@@ -3,36 +3,40 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.22
 
-Test build `1.2.21+48` (not released). The assistant could not compile or run the
-code. The author ran the card on his phone (a debug build, then release builds
-started with `flutter run --release`): the header row, the status line "Printer not
-reachable" with **Try again**, and the idle state with both temperatures on one row
-were seen on screenshots. A running print with the new header, a very long printer
-name, a large system font and a narrow screen have not been tried.
+Release `v1.2.22` (build `1.2.22+49`), 17 October 2026. The assistant could not
+compile or run the code. The author built and tried the test builds `1.2.21+46`
+to `1.2.21+48` (the same code; only the version number differs from 1.2.22+49)
+on his phone with a Bambu Lab X1E, as debug builds and as release builds started
+with `flutter run --release`, and sent screenshots: the new header row, the status
+line "Printer not reachable" with **Try again**, the idle state and a running print
+(a long job name, the remaining time, the bar with 0 %, both temperatures on one
+row with their target values). The released build 1.2.22+49 itself has not been
+tried. Not tried: a large system font, a narrow screen, a very long printer name,
+the paused, failed and finished states and an empty job name with the new layout,
+installing over an older version with saved settings, a long run with
+`mqtt_client` 10.13.0.
 
-- **Simpler printer card.** The connection dot, the printer name and the state
-  share one header row, for example "● X1E – Printing"; a long printer name is
-  shortened with `...`. The text "Connected" is no longer shown (the green dot
-  says it); any other connection status is still shown as a coloured line under
-  the header. The label "Task:" is gone, only the job name is shown (or the grey
-  "no name"). The nozzle and bed temperatures share one row with icons only,
-  without the words "Nozzle" and "Bed"; on a narrow screen the bed moves under
-  the nozzle. The words stay as labels for screen readers.
-- **Temperatures stay on one row (build 47).** In build 46 the bed wrapped under the
-  nozzle in the idle state, because the gap between them was not counted in the
-  width of the card. Seen on a phone screenshot of a debug build; the idle state with
-  both values on one row was then seen in a release build.
-- **Release builds work with the upgraded packages (build 48).** After
-  `flutter pub upgrade` (`shared_preferences_android` 2.5.0,
-  `shared_preferences_foundation` 2.6.0, `mqtt_client` 10.13.0, `vm_service`
-  15.4.0) a release build stayed on a black start screen, because R8 renames Kotlin
-  classes that `package:jni` looks up by name. `android/app/proguard-rules.pro` now
-  keeps them (limitation 18 in the specification). The author ran a release build
-  with the upgraded packages on his phone and reported that it runs and looks
-  fine; installing it over an older version with saved settings has not been
-  tried.
+- **Simpler printer card** (`b1f9c17`, `1e575f9`). The connection dot, the printer
+  name and the state share one header row, for example "● X1E – Printing"; a long
+  printer name is shortened with `...`. The text "Connected" is no longer shown
+  (the green dot says it); any other connection status is still shown as a
+  coloured line under the header. The label "Task:" is gone, only the job name is
+  shown (or the grey "no name"). The nozzle and bed temperatures share one row
+  with icons only, without the words "Nozzle" and "Bed"; on a narrow screen the
+  bed moves under the nozzle. The words stay as labels for screen readers. In the
+  first test build the bed wrapped under the nozzle even on a wide screen,
+  because the gap between the two values was not counted in the width of the
+  card; the author saw it on a screenshot and it is fixed.
+- **Release builds work with the upgraded packages** (`e19d390`, `f671ddf`).
+  `flutter pub upgrade` raised `shared_preferences_android` to 2.5.0,
+  `shared_preferences_foundation` to 2.6.0, `mqtt_client` to 10.13.0 and
+  `vm_service` to 15.4.0. With them a release build stayed on a black start
+  screen, because R8 renames Kotlin classes that `package:jni` looks up by name
+  (`NoSuchMethodError` in `SharedPreferences.getInstance()`). The new
+  `android/app/proguard-rules.pro` keeps them (limitation 18 in the
+  specification) and the upgraded `pubspec.lock` is committed.
 
 ## 1.2.21
 

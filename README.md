@@ -97,6 +97,10 @@ How the work is divided: the author decides what to build, tries every change on
 | `d6d2a7a` | **Czech unit of minutes is `m`:** "2 h 15 m", as in English (build 1.2.19+42). Shown on the author's screenshots. Released in 1.2.20. |
 | `40e0503` | **Fix: Try again button shown twice:** a duplicated block of the button in the card (my mistake in `3ffdb94`), visible in the error state; present in 1.2.20. Confirmed on the author's phone (one button). Released in 1.2.21. |
 | `958582d` | **"No name" for an empty job name:** the card shows "Task: no name" ("Úloha: bez názvu") instead of an empty value. Build 1.2.21+45. Seen on the author's phone screenshot of a running print with an empty job name. Released in 1.2.21. |
+| `b1f9c17` | **Simpler printer card:** one header row ("X1E – Printing"), no "Task:" label, temperatures on one row with icons only. Build 1.2.21+46. Seen on the author's phone screenshots. Released in 1.2.22. |
+| `1e575f9` | **Temperatures on one row:** the gap between the values is part of the item, not of the `Wrap` (the card is an `IntrinsicWidth`); in build 46 the bed wrapped under the nozzle. Build 1.2.21+47. Seen on the author's phone screenshot. Released in 1.2.22. |
+| `e19d390` | **R8 keep rules for `package:jni`:** `android/app/proguard-rules.pro` keeps six Kotlin classes, so a release build with `shared_preferences_android` 2.5.0 no longer stays on a black screen. Build 1.2.21+48. The author ran it on his phone. Released in 1.2.22. |
+| `f671ddf` | **Upgraded dependencies:** `shared_preferences_android` 2.5.0, `shared_preferences_foundation` 2.6.0, `mqtt_client` 10.13.0, `vm_service` 15.4.0 (`pubspec.lock`). Committed by the author. Released in 1.2.22. |
 | `0719581` | **Cleanup:** the unused `windows/` folder from the Flutter template is removed (`/windows/` is ignored by git), and so is the unused development dependency `flutter_launcher_icons` (`a386bcc`); two libraries are updated to newer patch versions (`2e09082`). Released in 1.2.9. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
