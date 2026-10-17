@@ -6,7 +6,11 @@ Commit hashes refer to the history on `main`.
 ## Unreleased
 
 Test build `1.2.21+47` (not released). The assistant could not compile or run the
-code; nothing of this has been tried on a phone yet.
+code. The author ran the card on his phone (a debug build, then a release build
+started with `flutter run --release`): the header row, the status line "Printer not
+reachable" with **Try again**, and the idle state with both temperatures on one row
+were seen on screenshots. A running print with the new header, a very long printer
+name, a large system font and a narrow screen have not been tried.
 
 - **Simpler printer card.** The connection dot, the printer name and the state
   share one header row, for example "● X1E – Printing"; a long printer name is
@@ -16,6 +20,14 @@ code; nothing of this has been tried on a phone yet.
   "no name"). The nozzle and bed temperatures share one row with icons only,
   without the words "Nozzle" and "Bed"; on a narrow screen the bed moves under
   the nozzle. The words stay as labels for screen readers.
+- **Temperatures stay on one row (build 47).** In build 46 the bed wrapped under the
+  nozzle in the idle state, because the gap between them was not counted in the
+  width of the card. Seen on a phone screenshot of a debug build; the idle state with
+  both values on one row was then seen in a release build.
+- **Dependencies not upgraded.** `flutter pub upgrade` raises
+  `shared_preferences_android` to 2.5.0, with which the release build stays on a
+  black screen (see limitation 18 in the specification). `pubspec.lock` stays on
+  2.4.28.
 
 ## 1.2.21
 
