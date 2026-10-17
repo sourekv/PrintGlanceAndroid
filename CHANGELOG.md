@@ -6,7 +6,7 @@ Commit hashes refer to the history on `main`.
 ## Unreleased
 
 Test build `1.2.21+48` (not released). The assistant could not compile or run the
-code. The author ran the card on his phone (a debug build, then a release build
+code. The author ran the card on his phone (a debug build, then release builds
 started with `flutter run --release`): the header row, the status line "Printer not
 reachable" with **Try again**, and the idle state with both temperatures on one row
 were seen on screenshots. A running print with the new header, a very long printer
@@ -24,10 +24,15 @@ name, a large system font and a narrow screen have not been tried.
   nozzle in the idle state, because the gap between them was not counted in the
   width of the card. Seen on a phone screenshot of a debug build; the idle state with
   both values on one row was then seen in a release build.
-- **Dependencies not upgraded.** `flutter pub upgrade` raises
-  `shared_preferences_android` to 2.5.0, with which the release build stays on a
-  black screen (see limitation 18 in the specification). `pubspec.lock` stays on
-  2.4.28.
+- **Release builds work with the upgraded packages (build 48).** After
+  `flutter pub upgrade` (`shared_preferences_android` 2.5.0,
+  `shared_preferences_foundation` 2.6.0, `mqtt_client` 10.13.0, `vm_service`
+  15.4.0) a release build stayed on a black start screen, because R8 renames Kotlin
+  classes that `package:jni` looks up by name. `android/app/proguard-rules.pro` now
+  keeps them (limitation 18 in the specification). The author ran a release build
+  with the upgraded packages on his phone and reported that it runs and looks
+  fine; installing it over an older version with saved settings has not been
+  tried.
 
 ## 1.2.21
 
