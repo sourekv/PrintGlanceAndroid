@@ -12,11 +12,13 @@ on his phone with a Bambu Lab X1E, as debug builds and as release builds started
 with `flutter run --release`, and sent screenshots: the new header row, the status
 line "Printer not reachable" with **Try again**, the idle state and a running print
 (a long job name, the remaining time, the bar with 0 %, both temperatures on one
-row with their target values). The released build 1.2.22+49 itself has not been
-tried. Not tried: a large system font, a narrow screen, a very long printer name,
-the paused, failed and finished states and an empty job name with the new layout,
-installing over an older version with saved settings, a long run with
-`mqtt_client` 10.13.0.
+row with their target values) and the finished state (100 %, no remaining time).
+The author also copied `app-release.apk` of build 1.2.22+49 to his phone and
+installed it over the earlier test build: the app starts, the settings show
+"1.2.22 (49)" and the saved printer details were kept. Not tried: a large system
+font, a narrow screen, a very long printer name, the paused and failed states and
+an empty job name with the new layout, installing over the released 1.2.21, a long
+run with `mqtt_client` 10.13.0.
 
 - **Simpler printer card** (`b1f9c17`, `1e575f9`). The connection dot, the printer
   name and the state share one header row, for example "● X1E – Printing"; a long
