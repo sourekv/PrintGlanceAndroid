@@ -146,6 +146,7 @@ class PrinterCard extends StatelessWidget {
     required String label,
     required double temp,
     required double target,
+    double gapAfter = 0,
   }) {
     final String value = hasData ? '${temp.round()}°C' : '-';
     final bool showTarget = hasData && target > 0;
@@ -166,6 +167,9 @@ class PrinterCard extends StatelessWidget {
               ' / ${target.round()}°C',
               style: const TextStyle(fontSize: 14, color: Colors.grey),
             ),
+          // The gap is part of the item, not of the Wrap: the Wrap's spacing is
+          // not counted in its intrinsic width (the card is an IntrinsicWidth).
+          SizedBox(width: gapAfter),
         ],
       ),
     );
@@ -324,7 +328,6 @@ class PrinterCard extends StatelessWidget {
                 // druhá dvojice zalomí pod první.
                 const SizedBox(height: 10),
                 Wrap(
-                  spacing: 16,
                   runSpacing: 4,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
@@ -335,6 +338,7 @@ class PrinterCard extends StatelessWidget {
                       label: AppLocalizations.of(context, 'label_nozzle_temp'),
                       temp: nozzleTemp,
                       target: nozzleTargetTemp,
+                      gapAfter: 16,
                     ),
                     _buildTemperature(
                       context,

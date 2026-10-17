@@ -5,7 +5,7 @@ Commit hashes refer to the history on `main`.
 
 ## Unreleased
 
-Test build `1.2.21+46` (not released). The assistant could not compile or run the
+Test build `1.2.21+47` (not released). The assistant could not compile or run the
 code; nothing of this has been tried on a phone yet.
 
 - **Simpler printer card.** The connection dot, the printer name and the state
