@@ -293,34 +293,46 @@ class PrinterCard extends StatelessWidget {
                   ),
                 ],
 
-                // Zbývající čas jako hlavní údaj: malý popisek a velké číslo.
-                // Jen během tisku, jinak je zbývající čas bezvýznamný.
+                // Zbývající čas jako hlavní údaj: velké číslo a za ním malý šedý
+                // popisek ("do konce") na stejné účaří. Jen během tisku, jinak je
+                // zbývající čas bezvýznamný. Je to jeden Text.rich, takže se
+                // popisek na úzké obrazovce zalomí pod číslo.
                 if (hasJob && _showRemainingTime) ...[
-                  const SizedBox(height: 14),
-                  Text(
-                    '${AppLocalizations.of(context, 'label_remaining_time')}:',
-                    style: const TextStyle(fontSize: 14, color: Colors.grey),
-                  ),
-                  Text(
-                    remainingMinutes > 0
-                        ? _formatRemainingTime(context, remainingMinutes)
-                        : '< 1 ${AppLocalizations.of(context, 'unit_minutes')}',
-                    style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold),
+                  const SizedBox(height: 12),
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: remainingMinutes > 0
+                              ? _formatRemainingTime(context, remainingMinutes)
+                              : '< 1 ${AppLocalizations.of(context, 'unit_minutes')}',
+                          style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold),
+                        ),
+                        TextSpan(
+                          text: '  ${AppLocalizations.of(context, 'label_remaining_time')}',
+                          style: const TextStyle(fontSize: 14, color: Colors.grey),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
 
-                // Průběh tisku: pruh přes celou šířku karty, pod ním procenta.
+                // Průběh tisku: pruh přes šířku karty a vpravo od něj procenta.
                 if (hasJob) ...[
                   const SizedBox(height: 8),
-                  Row(children: [Expanded(child: _buildProgressBar())]),
-                  const SizedBox(height: 6),
-                  Text(
-                    '$percentText%',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: _getStateColor(_displayState),
-                    ),
+                  Row(
+                    children: [
+                      Expanded(child: _buildProgressBar()),
+                      const SizedBox(width: 10),
+                      Text(
+                        '$percentText%',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: _getStateColor(_displayState),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
 

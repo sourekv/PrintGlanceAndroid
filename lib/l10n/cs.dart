@@ -36,7 +36,7 @@ const Map<String, String> csTranslations = {
   'label_no_task_name': 'bez názvu',
   'label_nozzle_temp': 'Tryska',
   'label_bed_temp': 'Podložka',
-  'label_remaining_time': 'Zbývá',
+  'label_remaining_time': 'do konce',
   'unit_hours': 'h',
   'unit_minutes': 'm',
   'mqtt_status_connecting': 'Připojování...',

@@ -3,6 +3,18 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## Unreleased
+
+Test build `1.2.22+50` (not released). The assistant could not compile or run the
+code; nothing of this has been tried on a phone yet.
+
+- **Two rows less on the printer card.** The remaining time is the large figure
+  followed on the same line by a small grey label "do konce" / "left" (the label
+  "Zbývá:" / "Remaining:" above the time is gone), and the percentage is to the
+  right of the progress bar instead of under it. On a narrow screen the label
+  wraps under the time. The translation key `label_remaining_time` now holds
+  "do konce" / "left".
+
 ## 1.2.22
 
 Release `v1.2.22` (build `1.2.22+49`), 17 October 2026. The assistant could not

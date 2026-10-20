@@ -36,7 +36,7 @@ const Map<String, String> enTranslations = {
   'label_no_task_name': 'no name',
   'label_nozzle_temp': 'Nozzle',
   'label_bed_temp': 'Bed',
-  'label_remaining_time': 'Remaining',
+  'label_remaining_time': 'left',
   'unit_hours': 'h',
   'unit_minutes': 'm',
   'mqtt_status_connecting': 'Connecting...',
