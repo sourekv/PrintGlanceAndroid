@@ -3,17 +3,22 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.23
 
-Test build `1.2.22+50` (not released). The assistant could not compile or run the
-code; nothing of this has been tried on a phone yet.
+Release `v1.2.23` (build `1.2.23+51`), 20 October 2026. The assistant could not
+compile or run the code. The author ran the test build `1.2.22+50` (the same code;
+only the version number differs from 1.2.23+51) on his phone with a Bambu Lab X1E
+and sent screenshots of a running print in Czech and in English. The released
+build 1.2.23+51 itself has not been tried. Not tried: a large system font, a
+narrow screen, a long time such as `12 h 30 m`, `< 1 m` and `PREPARE` with the new
+label, the paused, failed and finished states with the percentage next to the bar.
 
-- **Two rows less on the printer card.** The remaining time is the large figure
-  followed on the same line by a small grey label "do konce" / "left" (the label
-  "Zbývá:" / "Remaining:" above the time is gone), and the percentage is to the
-  right of the progress bar instead of under it. On a narrow screen the label
-  wraps under the time. The translation key `label_remaining_time` now holds
-  "do konce" / "left".
+- **Two rows less on the printer card** (`2ff25f8`). The remaining time is the
+  large figure followed on the same line by a small grey label "do konce" /
+  "left" (the label "Zbývá:" / "Remaining:" above the time is gone), and the
+  percentage is to the right of the progress bar instead of under it. On a
+  narrow screen the label wraps under the time. The translation key
+  `label_remaining_time` now holds "do konce" / "left".
 
 ## 1.2.22
 
