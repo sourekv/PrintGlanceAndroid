@@ -294,7 +294,7 @@ class PrinterCard extends StatelessWidget {
                 ],
 
                 // Zbývající čas jako hlavní údaj: velké číslo a za ním malý šedý
-                // popisek ("do konce") na stejné účaří. Jen během tisku, jinak je
+                // popisek ("zbývá" / "left") na stejné účaří. Jen během tisku, jinak je
                 // zbývající čas bezvýznamný. Je to jeden Text.rich, takže se
                 // popisek na úzké obrazovce zalomí pod číslo.
                 if (hasJob && _showRemainingTime) ...[
