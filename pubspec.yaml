@@ -2,7 +2,7 @@ name: print_glance_android
 description: "Application for monitoring 3D printing."
 publish_to: 'none'
 
-version: 1.2.23+52
+version: 1.2.24+53
 
 environment:
   sdk: '>=3.13.1 <4.0.0'

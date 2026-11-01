@@ -3,14 +3,17 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## Unreleased
+## 1.2.24
 
-Test build `1.2.23+52` (not released). The assistant could not compile or run the
-code; nothing of this has been tried on a phone yet.
+Release `v1.2.24` (build `1.2.24+53`), 1 November 2026. The assistant could not
+compile or run the code. The author decided that such a small change does not need
+to be tried on a phone before the release; neither the test build `1.2.23+52` nor
+the released build `1.2.24+53` has been tried.
 
-- **Czech label after the remaining time is one word.** "do konce" is replaced
-  by "zbývá" (for example "27 m zbývá"). The English label "left" is unchanged.
-  Only the value of the translation key `label_remaining_time` changes.
+- **Czech label after the remaining time is one word** (`cc97e60`). "do konce" is
+  replaced by "zbývá" (for example "27 m zbývá"). The English label "left" is
+  unchanged. Only the value of the translation key `label_remaining_time`
+  changes.
 
 ## 1.2.23
 

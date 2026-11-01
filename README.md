@@ -102,6 +102,7 @@ How the work is divided: the author decides what to build, tries every change on
 | `e19d390` | **R8 keep rules for `package:jni`:** `android/app/proguard-rules.pro` keeps six Kotlin classes, so a release build with `shared_preferences_android` 2.5.0 no longer stays on a black screen. Build 1.2.21+48. The author ran it on his phone. Released in 1.2.22. |
 | `f671ddf` | **Upgraded dependencies:** `shared_preferences_android` 2.5.0, `shared_preferences_foundation` 2.6.0, `mqtt_client` 10.13.0, `vm_service` 15.4.0 (`pubspec.lock`). Committed by the author. Released in 1.2.22. |
 | `2ff25f8` | **Two rows less on the card:** the remaining time is followed by the label "do konce" / "left" on the same line, the percentage is to the right of the bar. Build 1.2.22+50. Seen on the author's phone screenshots in Czech and English. Released in 1.2.23. |
+| `cc97e60` | **Czech label "zbývá":** the label after the remaining time is one word instead of "do konce" ("27 m zbývá"); English "left" is unchanged. Build 1.2.23+52. Not tried on a phone. Released in 1.2.24. |
 | `0719581` | **Cleanup:** the unused `windows/` folder from the Flutter template is removed (`/windows/` is ignored by git), and so is the unused development dependency `flutter_launcher_icons` (`a386bcc`); two libraries are updated to newer patch versions (`2e09082`). Released in 1.2.9. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
