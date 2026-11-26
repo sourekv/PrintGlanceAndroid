@@ -41,7 +41,7 @@ The code was later reviewed and further developed with **Claude** (Anthropic), u
 
 Besides Gemini AI (see above), the code is developed with [Claude Code](https://claude.com/claude-code). It began as a review of `lib/main.dart`, `lib/mqtt_service.dart` and `lib/printer_card.dart` focused on security and robustness, and grew into regular development: features, fixes, translations, the app icon, the functional specification, the changelog and the release notes. The changes are made directly on `main`, one commit per topic, so the history doubles as a changelog.
 
-How the work is divided: the author decides what to build, tries every change on a real printer (a **Bambu Lab X1E**) and an Android phone, builds the APK and creates the GitHub releases; the assistant writes the code and the documentation and checks the published releases afterwards. The assistant cannot compile or run the code, so the documentation records only what the author has confirmed.
+How the work is divided: the author decides what to build, tries every change on a real printer (a **Bambu Lab X1E**) and an Android phone, builds the APK and creates the GitHub releases; the assistant writes the code and the documentation and checks the published releases afterwards. Up to 1.2.24 the assistant could not compile or run the code. Since 1.3.0 Claude Code runs on the author's computer and also runs `flutter analyze`, the tests and the release build; it still cannot run the app on a phone or reach the printer, so the documentation records only what the author has confirmed there.
 
 ### Changes made with Claude Code
 
@@ -104,16 +104,17 @@ How the work is divided: the author decides what to build, tries every change on
 | `f671ddf` | **Upgraded dependencies:** `shared_preferences_android` 2.5.0, `shared_preferences_foundation` 2.6.0, `mqtt_client` 10.13.0, `vm_service` 15.4.0 (`pubspec.lock`). Committed by the author. Released in 1.2.22. |
 | `2ff25f8` | **Two rows less on the card:** the remaining time is followed by the label "do konce" / "left" on the same line, the percentage is to the right of the bar. Build 1.2.22+50. Seen on the author's phone screenshots in Czech and English. Released in 1.2.23. |
 | `cc97e60` | **Czech label "zbývá":** the label after the remaining time is one word instead of "do konce" ("27 m zbývá"); English "left" is unchanged. Build 1.2.23+52. Not tried on a phone. Released in 1.2.24. |
+| `ce8264a` | **Diagnostics page:** **Diagnostics** replaces **Copy diagnostics**; a log of every connection step and every message to and from the printer (the access code masked) in memory and in a file rotated at 1 MB, with Share, Save a copy, Clear log and Copy status history. New packages `path_provider`, `share_plus`, `flutter_file_dialog`. Build 1.3.0+54, built and tested with Claude Code on the author's computer (analysis, 39 tests, release build); the author tried it on a phone and reports that it works. Released in 1.3.0. |
 | `0719581` | **Cleanup:** the unused `windows/` folder from the Flutter template is removed (`/windows/` is ignored by git), and so is the unused development dependency `flutter_launcher_icons` (`a386bcc`); two libraries are updated to newer patch versions (`2e09082`). Released in 1.2.9. |
 | `7a1a4a4` | **English documentation:** the functional specification is now English and replaces the Czech version. |
 
 ### Known notes and ideas
 
-- The assistant could not compile or run the code; the changes were built and tested by the author on a **Bambu Lab X1E** with an Android phone, where the app works. Other printer models have not been tested.
+- Up to 1.2.24 the assistant could not compile or run the code (since 1.3.0 it runs the analysis, the tests and the build, but not the app); the changes were built and tested by the author on a **Bambu Lab X1E** with an Android phone, where the app works. Other printer models have not been tested.
 - The `device/<serial>/request` topic follows the Bambu LAN protocol. Before the first report arrives the serial number is unknown, so models that only send data after a request may need a moment (or an extra reconnect) to show data; this was not tested on models other than the X1E.
 - The IP field accepts only IPv4 addresses, host names are rejected.
 - Not done yet: support for more than one printer.
 
 ### Using Claude Code on this project
 
-Open the project folder in Claude Code and describe the change you want, or ask for a review of the current state of the code, for example "review the code for security and robustness issues and list what you would change". Ask it to commit each change separately with a descriptive message and to document in English; the list above can then be kept up to date from `git log`. Build and test the result yourself, because the assistant cannot run the app.
+Open the project folder in Claude Code and describe the change you want, or ask for a review of the current state of the code, for example "review the code for security and robustness issues and list what you would change". Ask it to commit each change separately with a descriptive message and to document in English; the list above can then be kept up to date from `git log`. Claude Code can run `flutter analyze`, the tests and the build, but try the result on a phone yourself, because the assistant cannot run the app there.
