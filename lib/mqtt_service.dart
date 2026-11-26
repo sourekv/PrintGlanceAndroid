@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show SocketException;
+import 'dart:io' show SocketException, X509Certificate;
 import 'dart:math';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
+
+import 'diagnostic_log.dart';
 
 enum MqttConnectionStateStatus {
   disconnected,
@@ -100,6 +102,19 @@ ConnectionFailure classifyConnectionFailure(
   return ConnectionFailure.other;
 }
 
+/// The type and text of an error from connecting, with the operating system's
+/// error number and the address for a socket error, for the diagnostic log.
+String describeConnectionError(Object error) {
+  if (error is SocketException) {
+    final os = error.osError;
+    return 'SocketException: "${error.message}"'
+        '${os != null ? ', OS error ${os.errorCode} "${os.message}"' : ''}'
+        '${error.address != null ? ', address ${error.address!.address}' : ''}'
+        '${error.port != null ? ', port ${error.port}' : ''}';
+  }
+  return '${error.runtimeType}: $error';
+}
+
 class TelemetryData {
   final String rawGcodeState;
   final double progressValue;
@@ -172,6 +187,14 @@ class TelemetryData {
 }
 
 class MqttService {
+  MqttService({this.log});
+
+  /// Where the communication with the printer is recorded (see
+  /// [DiagnosticLog]); null records nothing.
+  final DiagnosticLog? log;
+
+  void _log(String kind, String text) => log?.add(kind, text);
+
   MqttServerClient? client;
   Timer? updateTimer;
   StreamSubscription<List<MqttReceivedMessage<MqttMessage?>>>? _messagesSubscription;
@@ -288,6 +311,7 @@ class MqttService {
     final serial = _telemetry.serialNumber;
     final requestTopic = serial != null ? 'device/$serial/request' : 'device/request';
 
+    _log('OUT', 'PUBLISH $requestTopic ${jsonEncode(requestJson)}');
     client!.publishMessage(requestTopic, MqttQos.atMostOnce, builder.payload!);
   }
 
@@ -314,6 +338,10 @@ class MqttService {
       oldClient.onDisconnected = null;
       oldClient.onAutoReconnect = null;
       oldClient.onAutoReconnected = null;
+      oldClient.onSubscribed = null;
+      oldClient.onSubscribeFail = null;
+      oldClient.pingCallback = null;
+      oldClient.pongCallback = null;
       oldClient.disconnect();
     }
   }
@@ -326,6 +354,8 @@ class MqttService {
 
     _ip = ip;
     _accessCode = accessCode;
+    log?.addSecret(accessCode);
+    _log('CONN', 'connect requested: $ip:8883, client id $_clientId');
     _reconnectAttempts = 0;
     _lastFailure = ConnectionFailure.none;
     _lastReport = null;
@@ -361,7 +391,28 @@ class MqttService {
 
     // Bambu printers use a self-signed certificate on the local network.
     newClient.secure = true;
-    newClient.onBadCertificate = (dynamic certificate) => true;
+    newClient.onBadCertificate = (dynamic certificate) {
+      // Reaching this point means TCP and the TLS handshake got as far as the
+      // printer's certificate.
+      if (certificate is X509Certificate) {
+        _log('TLS', 'certificate accepted: subject "${certificate.subject}", '
+            'issuer "${certificate.issuer}", valid '
+            '${certificate.startValidity.toIso8601String()} to '
+            '${certificate.endValidity.toIso8601String()}');
+      } else {
+        _log('TLS', 'certificate accepted (${certificate.runtimeType})');
+      }
+      return true;
+    };
+    newClient.onSubscribed = (topic) => _log('IN', 'SUBACK $topic');
+    newClient.onSubscribeFail = (topic) => _log('IN', 'SUBACK failed $topic');
+    newClient.pingCallback = () => _log('OUT', 'PINGREQ');
+    newClient.pongCallback = () => _log('IN', 'PINGRESP');
+
+    _log('CONN', 'opening $ip:8883 (TLS, network timeout ${_networkTimeoutMs}ms, '
+        'MQTT connect timeout ${newClient.connectTimeoutPeriod}ms, '
+        'keep alive ${newClient.keepAlivePeriod}s)');
+    final Stopwatch stopwatch = Stopwatch()..start();
 
     // Set once connect() has succeeded; a disconnect during the connecting
     // phase is reported by the thrown exception instead.
@@ -373,7 +424,12 @@ class MqttService {
 
     // The connection dropped by itself (printer switched off, Wi-Fi gone, ...).
     newClient.onDisconnected = () {
-      if (!established || !identical(client, newClient)) return;
+      if (!identical(client, newClient)) return;
+      final status = newClient.connectionStatus;
+      _log('CONN', 'disconnected after ${stopwatch.elapsedMilliseconds}ms: '
+          'origin ${status?.disconnectionOrigin.name}, '
+          'return code ${status?.returnCode?.name}');
+      if (!established) return;
       _teardownClient();
       _clearTelemetry(keepSerial: true); // old values must not look current
       _scheduleReconnect();
@@ -384,6 +440,9 @@ class MqttService {
         .authenticateAs('bblp', accessCode)
         .startClean();
     newClient.connectionMessage = connMessage;
+    // The access code is never written, only its length.
+    _log('OUT', 'CONNECT client id $_clientId, user bblp, password **** '
+        '(${accessCode.length} characters), clean session');
 
     try {
       await newClient.connect();
@@ -391,18 +450,25 @@ class MqttService {
       if (!identical(client, newClient)) return null;
       established = true;
       _lastFailure = ConnectionFailure.none;
+      _log('CONN', 'connected in ${stopwatch.elapsedMilliseconds}ms: '
+          'return code ${newClient.connectionStatus?.returnCode?.name}');
 
       _messagesSubscription = newClient.updates!.listen((messages) {
         for (final message in messages) {
           final payload = message.payload;
-          if (payload is! MqttPublishMessage) continue;
-          _handleMessage(
-            message.topic,
-            MqttPublishPayload.bytesToStringAsString(payload.payload.message),
-          );
+          if (payload is! MqttPublishMessage) {
+            _log('IN', '${payload.runtimeType} ${message.topic}');
+            continue;
+          }
+          final String text =
+              MqttPublishPayload.bytesToStringAsString(payload.payload.message);
+          _log('IN', 'PUBLISH ${message.topic} '
+              '(${payload.payload.message.length} bytes) $text');
+          _handleMessage(message.topic, text);
         }
       });
 
+      _log('OUT', 'SUBSCRIBE device/+/report');
       newClient.subscribe('device/+/report', MqttQos.atMostOnce);
 
       Future.delayed(const Duration(milliseconds: 500), () {
@@ -414,8 +480,13 @@ class MqttService {
     } catch (e) {
       if (!identical(client, newClient)) return null;
       // Read the return code before the client is torn down.
-      _lastFailure =
-          classifyConnectionFailure(e, newClient.connectionStatus?.returnCode);
+      final status = newClient.connectionStatus;
+      _lastFailure = classifyConnectionFailure(e, status?.returnCode);
+      _log('CONN', 'connect failed after ${stopwatch.elapsedMilliseconds}ms: '
+          '${describeConnectionError(e)}; state ${status?.state.name}, '
+          'return code ${status?.returnCode?.name}, '
+          'origin ${status?.disconnectionOrigin.name}; '
+          'classified as ${_lastFailure.name}');
       _teardownClient();
       return false;
     }
@@ -427,6 +498,8 @@ class MqttService {
   void _scheduleReconnect() {
     if (_lastFailure == ConnectionFailure.wrongAccessCode ||
         _reconnectAttempts >= _reconnectDelays.length) {
+      _log('CONN', 'giving up after $_reconnectAttempts reconnect attempts '
+          '(last failure ${_lastFailure.name})');
       _clearTelemetry(keepSerial: true);
       _statusController.add(MqttConnectionStateStatus.error);
       return;
@@ -435,6 +508,8 @@ class MqttService {
     _statusController.add(MqttConnectionStateStatus.connecting);
     final delay = _reconnectDelays[_reconnectAttempts];
     _reconnectAttempts++;
+    _log('CONN', 'reconnect attempt $_reconnectAttempts of '
+        '${_reconnectDelays.length} in ${delay.inSeconds}s');
 
     _reconnectTimer?.cancel();
     _reconnectTimer = Timer(delay, () async {
@@ -552,6 +627,7 @@ class MqttService {
 
   /// Disconnects and forgets everything received so far.
   void disconnect() {
+    _log('CONN', 'disconnect requested by the app');
     _teardownClient();
     _lastReport = null;
     _lastErrorReport = null;

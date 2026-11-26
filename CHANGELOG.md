@@ -3,6 +3,45 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## 1.3.0 (not released yet)
+
+Build `1.3.0+54`, prepared on 26 November 2026 with Claude Code, which ran
+`flutter analyze` (no issues) and `flutter test` (39 tests passed) on the
+author's computer, and built `app-release.apk` there with
+`flutter build apk --release`. The author installed that build on a phone,
+went through the test list (the app connects as before, the log shows the
+connection, the outgoing CONNECT with `****` and the incoming reports, a failed
+connection is logged, Share, Save a copy, Clear log, Copy status history) and
+reported that it works, without further detail. The
+build first failed because Gradle could not download the build plugins that
+`flutter_file_dialog` needs: Norton Antivirus scans encrypted connections and
+signs them with its own root certificate, which the Java of Android Studio does
+not trust. It works with a trust store for Gradle on the author's computer (see
+limitation 19 in the specification); nothing in the repository changed for it. The reason for the change: a tester could not connect to
+their printer (LAN mode and Developer mode on), the card showed none of the known
+errors, and the old diagnostics had nothing to copy before the first message
+from the printer.
+
+- **Diagnostics page with a communication log.** **Diagnostics** in the
+  settings replaces **Copy diagnostics** and opens a page of its own. Every step
+  of the connection is logged with millisecond times: the connection attempt
+  with its timeouts, the accepted TLS certificate, CONNECT (the access code only
+  as `****`), success or failure with the exception, the OS error number, the
+  MQTT return code and the category, disconnections, reconnect attempts, the
+  outgoing SUBSCRIBE, data requests and pings, and every incoming message in
+  full. The page shows the last 500 lines.
+- **Log file with rotation.** The log is written to `printglance.log` in the
+  app's own folder (`Android/data/<app>/files`); at 1 MB it becomes
+  `printglance.1.log` and a new file is started, so at most about 2 MB are kept.
+  Writing can be switched off on the page (on by default).
+- **Getting the log off the phone.** **Share** opens the Android share sheet,
+  **Save a copy** the system dialog for choosing a folder, **Clear log** deletes
+  the files. **Copy status history** keeps the function of the former button.
+- **New packages:** `path_provider`, `share_plus` and `flutter_file_dialog`
+  (all BSD-3-Clause). `file_picker` was tried first and dropped, because it
+  pulls in `dbus` (MPL-2.0); the summary of package licenses in
+  `THIRD_PARTY_NOTICES.md` is updated (87 packages, no copyleft).
+
 ## 1.2.24
 
 Release `v1.2.24` (build `1.2.24+53`), 1 November 2026. The assistant could not

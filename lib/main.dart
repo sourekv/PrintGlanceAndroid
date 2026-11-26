@@ -1,16 +1,22 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:print_glance_android/printer_card.dart';
+import 'diagnostic_log.dart';
+import 'diagnostics_screen.dart';
 import 'mqtt_service.dart';
 import 'third_party_licenses.dart';
 import 'l10n/cs.dart';
 import 'l10n/en.dart';
 import 'l10n/languages.dart';
+
+/// The log of the communication with the printer (see the diagnostics page).
+final DiagnosticLog diagnosticLog = DiagnosticLog();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,7 +26,31 @@ void main() async {
   _HomeScreenState.currentOverrideLang = prefs.getString('app_language');
   _HomeScreenState.currentThemeMode = prefs.getString('app_theme');
 
+  await _openDiagnosticLog(prefs);
+
   runApp(const PrintGlanceApp());
+}
+
+/// Opens the log file in the app's own folder on the shared storage
+/// (`Android/data/<app>/files`, reachable over a USB cable) or, when that is not
+/// available, in the app's private folder, and writes a header line.
+Future<void> _openDiagnosticLog(SharedPreferences prefs) async {
+  try {
+    final Directory dir =
+        await getExternalStorageDirectory() ?? await getApplicationSupportDirectory();
+    await diagnosticLog.open(dir,
+        enabled: prefs.getBool(diagLogEnabledKey) ?? true);
+  } catch (_) {
+    // Without a folder the log works in memory only.
+  }
+  String version = '?';
+  try {
+    final info = await PackageInfo.fromPlatform();
+    version = '${info.version} (${info.buildNumber})';
+  } catch (_) {}
+  diagnosticLog.add('APP', 'PrintGlance $version started; '
+      '${Platform.operatingSystem} "${Platform.operatingSystemVersion}", '
+      'Dart ${Platform.version.split(' ').first}, locale ${Platform.localeName}');
 }
 
 class PrintGlanceApp extends StatefulWidget {
@@ -75,7 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _codeController = TextEditingController();
   final _nameController = TextEditingController();
   
-  final MqttService _mqttService = MqttService();
+  final MqttService _mqttService = MqttService(log: diagnosticLog);
   TelemetryData _telemetry = TelemetryData();
 
   String? _printerName;
@@ -147,21 +177,14 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  /// Copies the diagnostics (status history and the last report from the
-  /// printer) to the clipboard, so they can be shared when something about the
-  /// printer's data has to be found out (for example which `fail_reason` it
-  /// sends and when).
-  Future<void> _copyLastReport() async {
-    final messenger = ScaffoldMessenger.of(context);
-    final emptyText = AppLocalizations.of(context, 'diag_empty');
-    final copiedText = AppLocalizations.of(context, 'diag_copied');
-    final report = _mqttService.diagnostics;
-    if (report == null) {
-      messenger.showSnackBar(SnackBar(content: Text(emptyText)));
-      return;
-    }
-    await Clipboard.setData(ClipboardData(text: report));
-    messenger.showSnackBar(SnackBar(content: Text(copiedText)));
+  /// Opens the diagnostics page (the communication log with the printer).
+  void _openDiagnostics() {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => DiagnosticsScreen(
+        log: diagnosticLog,
+        mqttService: _mqttService,
+      ),
+    ));
   }
 
   /// Reads the version of the installed app (version name and build number
@@ -597,9 +620,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 runSpacing: 4.0,
                 children: [
                   TextButton.icon(
-                    onPressed: _copyLastReport,
-                    icon: const Icon(Icons.copy, size: 18),
-                    label: Text(AppLocalizations.of(context, 'btn_copy_report')),
+                    onPressed: _openDiagnostics,
+                    icon: const Icon(Icons.bug_report_outlined, size: 18),
+                    label: Text(AppLocalizations.of(context, 'btn_diagnostics')),
                   ),
                   TextButton.icon(
                     onPressed: () => showLicensePage(

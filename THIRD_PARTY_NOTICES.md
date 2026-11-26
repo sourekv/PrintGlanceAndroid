@@ -37,14 +37,15 @@ SOFTWARE.
 
 ## Packages used by the app
 
-The app uses 76 Dart and Flutter packages (direct and transitive, checked on
-9 October 2026 with `tool/list_licenses.dart`). Their licenses are:
+The app uses 87 Dart and Flutter packages (direct and transitive, checked on
+26 November 2026 with `tool/list_licenses.dart`, after `path_provider`,
+`share_plus` and `flutter_file_dialog` were added in 1.3.0). Their licenses are:
 
 | License | Packages |
 |---------|----------|
-| BSD-3-Clause | 66 |
+| BSD-3-Clause | 76 |
 | Apache-2.0 | 3 (`clock`, `fake_async`, `material_color_utilities`) |
-| MIT | 2 (`event_bus`, `yaml`) |
+| MIT | 3 (`event_bus`, `uuid`, `yaml`) |
 | BSD-3-Clause and MIT | 1 (`mqtt_client`) |
 | Apache-2.0, BSD-3-Clause, ISC and MIT | 1 (`sky_engine`, the licenses of the Flutter engine) |
 | no LICENSE file in the package | 3 (`flutter_localizations`, `flutter_test`, `flutter_web_plugins`) |
