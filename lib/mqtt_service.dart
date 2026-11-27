@@ -102,6 +102,20 @@ ConnectionFailure classifyConnectionFailure(
   return ConnectionFailure.other;
 }
 
+/// The serial number of a Bambu Lab printer from the subject of its TLS
+/// certificate (the common name, e.g. `/CN=01P00A000000000`), or null when the
+/// subject has no common name that looks like a serial number (8 to 32 letters
+/// and digits).
+///
+/// The printer's MQTT topics contain the serial number. Some models (seen with
+/// a P1-series printer, serial starting with 01P) close the connection right
+/// after a subscription with the wildcard `device/+/report`, so the app needs
+/// the serial number before the first message arrives.
+String? serialFromCertificateSubject(String subject) {
+  final match = RegExp(r'CN=([A-Za-z0-9]{8,32})(?:[/,]|$)').firstMatch(subject);
+  return match?.group(1);
+}
+
 /// The type and text of an error from connecting, with the operating system's
 /// error number and the address for a socket error, for the diagnostic log.
 String describeConnectionError(Object error) {
@@ -225,6 +239,14 @@ class MqttService {
   String? _ip;
   String? _accessCode;
 
+  // The serial number read from the printer's TLS certificate during the
+  // current connection (see [serialFromCertificateSubject]); null when unknown.
+  String? _certificateSerial;
+
+  /// The serial number for the MQTT topics: from the printer's messages, else
+  /// from its certificate.
+  String? get _topicSerial => _telemetry.serialNumber ?? _certificateSerial;
+
   // The reason of the last failed attempt; read when the status becomes
   // [MqttConnectionStateStatus.error]. A wrong access code is not retried.
   ConnectionFailure _lastFailure = ConnectionFailure.none;
@@ -306,9 +328,9 @@ class MqttService {
     builder.addString(jsonEncode(requestJson));
     
     // Bambu printers listen on device/<serial>/request. The serial number is
-    // learned from the topic of the first report we receive; until then we
-    // fall back to the generic topic.
-    final serial = _telemetry.serialNumber;
+    // read from the printer's certificate when connecting and from the topic
+    // of the reports; without it the generic topic is the fallback.
+    final serial = _topicSerial;
     final requestTopic = serial != null ? 'device/$serial/request' : 'device/request';
 
     _log('OUT', 'PUBLISH $requestTopic ${jsonEncode(requestJson)}');
@@ -384,6 +406,8 @@ class MqttService {
 
     final newClient = MqttServerClient.withPort(ip, _clientId, 8883);
     client = newClient;
+    _certificateSerial = null;
+    String? lastCertificateLog; // the TLS check runs twice per connection
     newClient.logging(on: kDebugMode);
     newClient.keepAlivePeriod = 20;
     newClient.connectTimeoutPeriod = 5000;
@@ -394,13 +418,21 @@ class MqttService {
     newClient.onBadCertificate = (dynamic certificate) {
       // Reaching this point means TCP and the TLS handshake got as far as the
       // printer's certificate.
+      final String text;
       if (certificate is X509Certificate) {
-        _log('TLS', 'certificate accepted: subject "${certificate.subject}", '
+        if (identical(client, newClient)) {
+          _certificateSerial = serialFromCertificateSubject(certificate.subject);
+        }
+        text = 'certificate accepted: subject "${certificate.subject}", '
             'issuer "${certificate.issuer}", valid '
             '${certificate.startValidity.toIso8601String()} to '
-            '${certificate.endValidity.toIso8601String()}');
+            '${certificate.endValidity.toIso8601String()}';
       } else {
-        _log('TLS', 'certificate accepted (${certificate.runtimeType})');
+        text = 'certificate accepted (${certificate.runtimeType})';
+      }
+      if (text != lastCertificateLog) {
+        lastCertificateLog = text;
+        _log('TLS', text);
       }
       return true;
     };
@@ -468,8 +500,14 @@ class MqttService {
         }
       });
 
-      _log('OUT', 'SUBSCRIBE device/+/report');
-      newClient.subscribe('device/+/report', MqttQos.atMostOnce);
+      // The exact topic of this printer when its serial number is known: some
+      // models drop the connection after a wildcard subscription.
+      final serial = _topicSerial;
+      final reportTopic =
+          serial != null ? 'device/$serial/report' : 'device/+/report';
+      _log('OUT', 'SUBSCRIBE $reportTopic'
+          '${serial == null ? ' (serial number unknown, wildcard)' : ''}');
+      newClient.subscribe(reportTopic, MqttQos.atMostOnce);
 
       Future.delayed(const Duration(milliseconds: 500), () {
         if (!identical(client, newClient)) return;

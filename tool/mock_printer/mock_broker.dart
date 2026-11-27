@@ -6,6 +6,12 @@
 // and lets the caller publish messages to the subscribed clients and drop the
 // connections. It does not route messages between clients, keep sessions or
 // retain messages, and it delivers everything with QoS 0.
+//
+// With [MockBroker.strictSerial] set it behaves like the P1-series printer of a
+// tester (diagnostic log of 27 November 2026): a subscription to anything other
+// than device/<serial>/report, for example the wildcard device/+/report, closes
+// the connection without a SUBACK, and messages to other request topics are
+// ignored.
 
 import 'dart:async';
 import 'dart:convert';
@@ -179,6 +185,10 @@ class MockBroker {
   /// When set, connections use TLS (the printer does, on port 8883).
   final SecurityContext? securityContext;
   final void Function(String message)? log;
+
+  /// When set, only the exact topics of this serial number are accepted, like
+  /// a P1-series printer does (see the comment at the top of the file).
+  String? strictSerial;
 
   /// Called for every message a client publishes (for example the data
   /// request of the app).
@@ -402,6 +412,12 @@ class MockBroker {
     } else if (qos == 2) {
       _send(session, buildPacket(0x50, [id >> 8, id & 0xFF]));
     }
+    final serial = strictSerial;
+    if (serial != null && topic != 'device/$serial/request') {
+      log?.call('${session.label} published to $topic: ignored '
+          '(P1-like, only device/$serial/request is read)');
+      return;
+    }
     onPublish?.call(topic, payload);
   }
 
@@ -411,6 +427,17 @@ class MockBroker {
     while (!reader.atEnd) {
       filters.add(reader.string());
       reader.u8(); // requested QoS; everything is delivered with QoS 0
+    }
+    final serial = strictSerial;
+    if (serial != null) {
+      final refused =
+          filters.where((f) => f != 'device/$serial/report').toList();
+      if (refused.isNotEmpty) {
+        _finish(session, 'subscription to ${refused.join(', ')} refused: '
+            'connection closed without SUBACK (P1-like, only '
+            'device/$serial/report is allowed)');
+        return;
+      }
     }
     session.filters.addAll(filters);
     _send(session,

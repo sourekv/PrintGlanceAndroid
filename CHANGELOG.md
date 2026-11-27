@@ -3,6 +3,34 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
+## 1.3.1 (not released yet)
+
+Build `1.3.1+55`, prepared on 27 November 2026 with Claude Code, which ran
+`flutter analyze` (no issues) and `flutter test` (44 tests passed) on the
+author's computer and built `app-release.apk`. In a one-off check the app's
+`MqttService` connected over TLS to the printer mock in the new P1-like mode:
+with the serial number in the certificate it used the exact topic and
+received data; without it, it was disconnected right after `SUBSCRIBE`, as in
+the tester's log. Not tried on a phone yet.
+
+- **Connection to printers that refuse a wildcard subscription.** The
+  diagnostic log from the tester (version 1.3.0) showed that the printer (a
+  P1-series model, judging by the serial number starting with `01P`) accepted
+  the access code and then closed the connection 30 to 130 ms after
+  `SUBSCRIBE device/+/report`, at every attempt, so no data ever arrived. The
+  app now reads the serial number from the printer's TLS certificate (its
+  common name) while connecting and subscribes to the exact topic
+  `device/<serial number>/report`; the data request also goes to
+  `device/<serial number>/request` from the start. The wildcard is used only
+  when the certificate carries no serial number.
+- **Log:** the `SUBSCRIBE` line shows the topic used; the `TLS` line is
+  written once per connection (the library checks the certificate twice).
+- **Printer mock, P1-like mode** (development tool, not part of the app):
+  `--p1` closes the connection after any subscription other than
+  `device/<serial>/report` and ignores requests to other topics. The
+  certificate command in `tool/mock_printer/README.md` now uses the serial
+  number of the scenarios as the common name (`/CN=MOCK0000000001`).
+
 ## 1.3.0
 
 Release `v1.3.0` (build `1.3.0+54`, the same build that was tried on the

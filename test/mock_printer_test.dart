@@ -274,6 +274,53 @@ void main() {
       expect(client.connectionStatus?.state, MqttConnectionState.connected);
       client.disconnect();
     });
+
+    test('P1-like: a wildcard subscription closes the connection', () async {
+      broker.strictSerial = 'MOCK1';
+      final client = _client(broker.port, '12345678', 'test_p1_wildcard');
+      final disconnected = Completer<void>();
+      client.onDisconnected = () {
+        if (!disconnected.isCompleted) disconnected.complete();
+      };
+      var subacks = 0;
+      client.onSubscribed = (_) => subacks++;
+      await client.connect();
+      expect(client.connectionStatus?.state, MqttConnectionState.connected);
+
+      client.subscribe('device/+/report', MqttQos.atMostOnce);
+      await disconnected.future.timeout(_wait);
+      expect(subacks, 0);
+      expect(broker.clientCount, 0);
+    });
+
+    test('P1-like: the exact topic is accepted and requests to it are read',
+        () async {
+      broker.strictSerial = 'MOCK1';
+      final requests = <String>[];
+      broker.onPublish = (topic, _) => requests.add(topic);
+      final subscribed = Completer<void>();
+      broker.onSubscribed = (_) => subscribed.complete();
+
+      final client = _client(broker.port, '12345678', 'test_p1_exact');
+      await client.connect();
+      final received = Completer<String>();
+      client.updates!.listen((messages) {
+        if (!received.isCompleted) received.complete(_text(messages.first));
+      });
+      client.subscribe('device/MOCK1/report', MqttQos.atMostOnce);
+      await subscribed.future.timeout(_wait);
+
+      final request = MqttClientPayloadBuilder()..addString('{}');
+      client.publishMessage(
+          'device/request', MqttQos.atMostOnce, request.payload!);
+      client.publishMessage(
+          'device/MOCK1/request', MqttQos.atMostOnce, request.payload!);
+      expect(broker.publish('device/MOCK1/report', '{"print":{}}'), 1);
+      expect(await received.future.timeout(_wait), '{"print":{}}');
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(requests, ['device/MOCK1/request']);
+      client.disconnect();
+    });
   });
 
   group('Scenario', () {

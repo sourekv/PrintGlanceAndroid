@@ -44,6 +44,13 @@ Usage: dart run tool/mock_printer.dart [options]
                           tool/mock_printer/certs/cert.pem and key.pem
   --start-now             start the scenario at once instead of when the
                           first client has subscribed
+  --p1                    behave like a P1-series printer: a subscription to
+                          anything other than device/<serial>/report (e.g. the
+                          wildcard device/+/report) closes the connection, and
+                          requests to other topics are ignored. For the app to
+                          use the exact topic, the common name of the
+                          certificate must be the serial number of the scenario
+                          (see tool/mock_printer/README.md)
   --help                  this text
 
 While it runs, type: help, clients, state, drop, offline <seconds>,
@@ -65,7 +72,7 @@ class _Options {
 
 _Options? _parse(List<String> args) {
   const withValue = {'scenario', 'code', 'port', 'cert', 'key', 'pause'};
-  const flagNames = {'list', 'plain', 'start-now', 'help', 'all'};
+  const flagNames = {'list', 'plain', 'start-now', 'help', 'all', 'p1'};
   final options = _Options();
   for (var i = 0; i < args.length; i++) {
     var arg = args[i];
@@ -179,7 +186,7 @@ Future<SecurityContext?> _securityContext(_Options options) async {
     print('');
     print('  mkdir -p tool/mock_printer/certs');
     print('  openssl req -x509 -newkey rsa:2048 -nodes -days 3650 '
-        '-subj "/CN=mock-printer" '
+        '-subj "/CN=MOCK0000000001" '
         '-keyout tool/mock_printer/certs/key.pem '
         '-out tool/mock_printer/certs/cert.pem');
     print('');
@@ -248,11 +255,12 @@ Future<void> _run(List<String> args) async {
   final accessCode = options.values['code'] ?? scenario.accessCode ?? '12345678';
   final context = await _securityContext(options);
 
+  final p1 = options.flags.contains('p1');
   final broker = MockBroker(
     accessCode: accessCode,
     securityContext: context,
     log: _log,
-  );
+  )..strictSerial = p1 ? scenario.serial : null;
   ScenarioRunner? current = allMode
       ? null
       : ScenarioRunner(broker: broker, scenario: scenario, log: _log);
@@ -280,7 +288,8 @@ Future<void> _run(List<String> args) async {
     exit(73);
   }
 
-  print('Printer mock running${context == null ? ' (no TLS)' : ' (TLS)'}.');
+  print('Printer mock running${context == null ? ' (no TLS)' : ' (TLS)'}'
+      '${p1 ? ', P1-like: only device/<serial>/report may be subscribed' : ''}.');
   if (allMode) {
     print('User: bblp   Access code: $accessCode');
     print('Scenarios: all ${paths.length}, one after another '
@@ -318,6 +327,7 @@ Future<void> _run(List<String> args) async {
       _log('=== Scenario ${i + 1} of $total: ${_nameOf(File(paths[i]))} ===');
       if (item.description.isNotEmpty) _log(item.description);
       final next = ScenarioRunner(broker: broker, scenario: item, log: _log);
+      if (p1) broker.strictSerial = item.serial;
       final signal = Completer<void>();
       subscribedSignal = signal;
       current = next;

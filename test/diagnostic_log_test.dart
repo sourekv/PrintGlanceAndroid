@@ -103,4 +103,24 @@ void main() {
     expect(text, contains('address 192.168.1.50'));
     expect(text, contains('port 8883'));
   });
+
+  group('serial number from the certificate subject', () {
+    test('a Bambu Lab subject gives the serial number', () {
+      expect(serialFromCertificateSubject('/CN=01P00A000000000'),
+          '01P00A000000000');
+    });
+    test('the common name may be followed by other parts', () {
+      expect(serialFromCertificateSubject('/CN=00M00A000000000/O=Example'),
+          '00M00A000000000');
+      expect(serialFromCertificateSubject('CN=00M00A000000000, O=Example'),
+          '00M00A000000000');
+    });
+    test('a subject without a serial-like common name gives null', () {
+      expect(serialFromCertificateSubject('/C=CN/O=BBL Technologies Co., Ltd/CN=BBL CA'),
+          isNull);
+      expect(serialFromCertificateSubject('/CN=printer.local'), isNull);
+      expect(serialFromCertificateSubject('/CN=abc'), isNull);
+      expect(serialFromCertificateSubject(''), isNull);
+    });
+  });
 }

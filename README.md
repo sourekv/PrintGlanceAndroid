@@ -112,7 +112,7 @@ How the work is divided: the author decides what to build, tries every change on
 ### Known notes and ideas
 
 - Up to 1.2.24 the assistant could not compile or run the code (since 1.3.0 it runs the analysis, the tests and the build, but not the app); the changes were built and tested by the author on a **Bambu Lab X1E** with an Android phone, where the app works. Other printer models have not been tested.
-- The `device/<serial>/request` topic follows the Bambu LAN protocol. Before the first report arrives the serial number is unknown, so models that only send data after a request may need a moment (or an extra reconnect) to show data; this was not tested on models other than the X1E.
+- The `device/<serial>/report` and `device/<serial>/request` topics follow the Bambu LAN protocol. Since 1.3.1 the serial number is read from the printer's TLS certificate while connecting, so the exact topics are used from the start: a tester's P1-series printer closed the connection after the wildcard subscription `device/+/report` that the app used up to 1.3.0 (seen in the diagnostic log). The fix has not been tried yet on that printer or on the X1E.
 - The IP field accepts only IPv4 addresses, host names are rejected.
 - Not done yet: support for more than one printer.
 

@@ -25,12 +25,17 @@ Nothing here has been compared with a real printer except what is said below.
    ```
    mkdir -p tool/mock_printer/certs
    MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
-     -subj "/CN=mock-printer" \
+     -subj "/CN=MOCK0000000001" \
      -keyout tool/mock_printer/certs/key.pem -out tool/mock_printer/certs/cert.pem
    ```
 
    `MSYS_NO_PATHCONV=1` is needed in Git Bash only: without it Git Bash turns
-   `/CN=mock-printer` into a Windows path and `openssl` fails. The result must be
+   `/CN=MOCK0000000001` into a Windows path and `openssl` fails. The common name
+   (`CN`) is the serial number of the scenarios: since 1.3.1 the app reads the
+   serial number from the certificate, as from a real printer, and subscribes to
+   `device/<serial>/report`. A certificate made earlier with `/CN=mock-printer`
+   still works, but the app then falls back to the wildcard `device/+/report`,
+   which `--p1` refuses (useful to see the behaviour of 1.3.0). The result must be
    two files, `cert.pem` and `key.pem`, in `tool/mock_printer/certs/`; any other
    certificate and key in PEM format can be used with `--cert` and `--key`. The
    folder is ignored by git.
@@ -68,6 +73,7 @@ Stop with `quit` or Ctrl+C. While the mock runs you can type commands: `help`,
 | `--plain` | no TLS; the app always uses TLS, so this is only for other clients |
 | `--cert <file>` `--key <file>` | another certificate and key (PEM) |
 | `--start-now` | start the scenario at once, not when the first client has subscribed |
+| `--p1` | behave like a P1-series printer: a subscription to anything other than `device/<serial>/report` (for example the wildcard `device/+/report`) closes the connection without a SUBACK, and requests to other topics than `device/<serial>/request` are ignored. Modelled on the diagnostic log of a tester's P1-series printer (27 November 2026); the other differences of that series (fewer parallel connections, reports with changes only) are not imitated. |
 
 ## Scenarios
 
@@ -124,7 +130,8 @@ back, the mock says so every 30 s and waits.
 ```
 
 - `serial`: the reports are published to `device/<serial>/report`; the app
-  learns the serial number from that topic.
+  learns the serial number from that topic and, since 1.3.1, from the common
+  name of the certificate (see Quick start).
 - `initial`: the fields of the `print` object before the first step. The mock
   keeps the state (the initial fields plus everything reported later) and sends
   it whenever the app sends its data request (`pushall`), like the X1E does.
@@ -172,6 +179,10 @@ printer can be simulated once its messages are known.
   keep-alive time, and replaces a connection with the same client id.
 - It delivers everything with QoS 0, keeps no sessions and routes no messages
   between clients.
+- By default it accepts any subscription, also the wildcard `device/+/report`,
+  like the X1E. With `--p1` it closes the connection after any other
+  subscription than `device/<serial>/report`, like the tester's P1-series
+  printer did.
 - The reports carry only the fields a scenario puts in them. The real reports of
   the X1E are much bigger; the app reads only a few fields (see the functional
   specification, chapter 7).
