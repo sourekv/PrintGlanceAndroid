@@ -28,10 +28,11 @@ This project is a port and rewrite of the original **PrintGlance** macOS script,
 
 ---
 
-## Acknowledgements
-This project is developed with the assistance of **Gemini AI**, which helps with architecture design, code refactoring, and localization implementation.
+## AI Disclosure
 
-The code was later reviewed and further developed with **Claude** (Anthropic), used through [Claude Code](https://claude.com/claude-code). It started with a review (security and robustness fixes in the MQTT service, secure storage of the access code, input validation, dependency cleanup) and continued with new features, bug fixes, translations, the app icon, the documentation and the preparation of releases, always on the author's instructions. See the "Development with Claude Code" section below and [CHANGELOG.md](CHANGELOG.md) for what changed per version.
+This project was developed with the assistance of AI tools (Google's Gemini and Anthropic's Claude), including help with architecture design, code, refactoring, localization, documentation, and commit messages. Gemini helped with the architecture design, code refactoring and localization; Claude, used through [Claude Code](https://claude.com/claude-code), reviewed the code and developed it further (see "Development with Claude Code" below and [CHANGELOG.md](CHANGELOG.md)). All AI-generated output was reviewed and tested by the author, who remains responsible for the final result.
+
+The software is provided "as is", without warranty of any kind. Because parts of it were AI-assisted, it may contain errors or unexpected behavior. Test it carefully before relying on it.
 
 ## Credits & Attributions
 
@@ -39,7 +40,7 @@ The code was later reviewed and further developed with **Claude** (Anthropic), u
 
 ## Development with Claude Code
 
-Besides Gemini AI (see above), the code is developed with [Claude Code](https://claude.com/claude-code). It began as a review of `lib/main.dart`, `lib/mqtt_service.dart` and `lib/printer_card.dart` focused on security and robustness, and grew into regular development: features, fixes, translations, the app icon, the functional specification, the changelog and the release notes. The changes are made directly on `main`, one commit per topic, so the history doubles as a changelog.
+Besides Gemini AI (see "AI Disclosure" above), the code is developed with [Claude Code](https://claude.com/claude-code). It began as a review of `lib/main.dart`, `lib/mqtt_service.dart` and `lib/printer_card.dart` focused on security and robustness, and grew into regular development: features, fixes, translations, the app icon, the functional specification, the changelog and the release notes. The changes are made directly on `main`, one commit per topic, so the history doubles as a changelog.
 
 How the work is divided: the author decides what to build, tries every change on a real printer (a **Bambu Lab X1E**) and an Android phone, builds the APK and creates the GitHub releases; the assistant writes the code and the documentation and checks the published releases afterwards. Up to 1.2.24 the assistant could not compile or run the code. Since 1.3.0 Claude Code runs on the author's computer and also runs `flutter analyze`, the tests and the release build; it still cannot run the app on a phone or reach the printer, so the documentation records only what the author has confirmed there.
 
