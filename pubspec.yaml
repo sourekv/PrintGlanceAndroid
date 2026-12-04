@@ -2,7 +2,7 @@ name: print_glance_android
 description: "Application for monitoring 3D printing."
 publish_to: 'none'
 
-version: 1.3.1+55
+version: 1.3.2+56
 
 environment:
   sdk: '>=3.13.1 <4.0.0'
@@ -27,3 +27,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The license of the app, shown on the license screen
+  # (see lib/third_party_licenses.dart).
+  assets:
+    - LICENSE

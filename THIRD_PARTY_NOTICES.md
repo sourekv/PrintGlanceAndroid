@@ -1,5 +1,9 @@
 # Third-party notices
 
+PrintGlance Android itself is licensed under the GNU General Public License
+v3.0 (see [LICENSE](LICENSE)). The notices below belong to the parts of other
+authors, which keep their own licenses.
+
 PrintGlance Android is a port and rewrite of the original **PrintGlance**
 project by Armin Talić, <https://github.com/talic/PrintGlance>. The original
 project is released under the MIT License, and its copyright notice and

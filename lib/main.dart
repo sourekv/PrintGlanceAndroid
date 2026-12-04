@@ -629,6 +629,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       context: context,
                       applicationName: 'PrintGlance',
                       applicationVersion: _appVersion,
+                      applicationLegalese: appLegalese,
                     ),
                     icon: const Icon(Icons.description_outlined, size: 18),
                     label: Text(AppLocalizations.of(context, 'btn_licenses')),

@@ -1,13 +1,24 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
-/// Registers the notice of the original project with Flutter's license
-/// registry, so that it is shown on the license screen
+/// The copyright line of the app, shown at the top of the license screen.
+const String appLegalese = 'Copyright (C) 2026 Vladimir Sourek\n'
+    'Licensed under the GNU General Public License v3.0';
+
+/// Registers the license of the app (GPL-3.0, the `LICENSE` file of the
+/// project, bundled as an asset) and the notice of the original project with
+/// Flutter's license registry, so that both are shown on the license screen
 /// (`showLicensePage`) together with the licenses of the packages.
 ///
-/// The text is the same as in `THIRD_PARTY_NOTICES.md`, copied unchanged from
-/// the `LICENSE` file of talic/PrintGlance. Keep the two in step.
+/// The text of the original project is the same as in
+/// `THIRD_PARTY_NOTICES.md`, copied unchanged from the `LICENSE` file of
+/// talic/PrintGlance. Keep the two in step.
 void registerThirdPartyLicenses() {
   LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+      <String>['PrintGlance Android'],
+      await rootBundle.loadString('LICENSE'),
+    );
     yield LicenseEntryWithLineBreaks(
       <String>['PrintGlance (talic/PrintGlance)'],
       _talicPrintGlanceLicense,
