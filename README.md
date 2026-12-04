@@ -32,7 +32,7 @@ Copyright (C) 2026 Vladimir Sourek
 
 PrintGlance Android is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3 of the License. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
 
-The license applies from version 1.3.2 on. The parts that come from the original project keep the MIT License of their author (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)); the packages used by the app keep their own licenses (BSD, MIT, Apache; none is copyleft), which are compatible with GPL-3.0.
+The license applies to all versions, including the releases up to 1.3.1 that were published before this notice was added. The parts that come from the original project keep the MIT License of their author (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)); the packages used by the app keep their own licenses (BSD, MIT, Apache; none is copyleft), which are compatible with GPL-3.0.
 
 ---
 

@@ -11,8 +11,8 @@ Build `1.3.2+56`.
   Public License v3.0 (`LICENSE`, the unchanged text from gnu.org). The
   license screen in the app shows the copyright line and the full text of the
   license (entry `PrintGlance Android`); the MIT notice of the original
-  project and the licenses of the packages stay as before. Earlier versions
-  were published without a license of their own.
+  project and the licenses of the packages stay as before. The license also
+  applies to the earlier versions, which were published before it was added.
 
 ## 1.3.1
 
