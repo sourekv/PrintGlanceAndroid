@@ -80,7 +80,7 @@ compile or run the code. The author decided that such a small change does not ne
 to be tried on a phone before the release; neither the test build `1.2.23+52` nor
 the released build `1.2.24+53` has been tried.
 
-- **Czech label after the remaining time is one word** (`cc97e60`). "do konce" is
+- **Czech label after the remaining time is one word** (`488d636`). "do konce" is
   replaced by "zbývá" (for example "27 m zbývá"). The English label "left" is
   unchanged. Only the value of the translation key `label_remaining_time`
   changes.
@@ -95,7 +95,7 @@ build 1.2.23+51 itself has not been tried. Not tried: a large system font, a
 narrow screen, a long time such as `12 h 30 m`, `< 1 m` and `PREPARE` with the new
 label, the paused, failed and finished states with the percentage next to the bar.
 
-- **Two rows less on the printer card** (`2ff25f8`). The remaining time is the
+- **Two rows less on the printer card** (`03536d4`). The remaining time is the
   large figure followed on the same line by a small grey label "do konce" /
   "left" (the label "Zbývá:" / "Remaining:" above the time is gone), and the
   percentage is to the right of the progress bar instead of under it. On a
@@ -119,7 +119,7 @@ font, a narrow screen, a very long printer name, the paused and failed states an
 an empty job name with the new layout, installing over the released 1.2.21, a long
 run with `mqtt_client` 10.13.0.
 
-- **Simpler printer card** (`b1f9c17`, `1e575f9`). The connection dot, the printer
+- **Simpler printer card** (`b5ba491`, `12114df`). The connection dot, the printer
   name and the state share one header row, for example "● X1E – Printing"; a long
   printer name is shortened with `...`. The text "Connected" is no longer shown
   (the green dot says it); any other connection status is still shown as a
@@ -130,7 +130,7 @@ run with `mqtt_client` 10.13.0.
   first test build the bed wrapped under the nozzle even on a wide screen,
   because the gap between the two values was not counted in the width of the
   card; the author saw it on a screenshot and it is fixed.
-- **Release builds work with the upgraded packages** (`e19d390`, `f671ddf`).
+- **Release builds work with the upgraded packages** (`830b187`, `23963a8`).
   `flutter pub upgrade` raised `shared_preferences_android` to 2.5.0,
   `shared_preferences_foundation` to 2.6.0, `mqtt_client` to 10.13.0 and
   `vm_service` to 15.4.0. With them a release build stayed on a black start
@@ -146,15 +146,15 @@ compile or run the code. The author installed the released build `1.2.21+45` on
 his phone (reported in chat); the author confirmed that the **Try again** button is shown only once; "no name" was seen on a phone screenshot on 16 October 2026 (a running print with an empty job name: "Úloha: bez názvu" in grey, remaining time 39 m, 0 %). The error
 that the first change fixes was seen by the author on a phone screenshot.
 
-- **Fixed: the Try again button appeared twice** (`40e0503`). When the connection
+- **Fixed: the Try again button appeared twice** (`06edf58`). When the connection
   was in an error state, the card showed two **Try again** buttons one under the
   other. The cause was a mistake of the assistant when the card was rearranged
-  in `3ffdb94`: the block of the button was copied twice. The duplicate is gone.
+  in `1f4eab1`: the block of the button was copied twice. The duplicate is gone.
   The error was in the test builds `1.2.19+39` to `+42` and in the released
   `1.2.20`; the author noticed it on a phone screenshot ("Printer not
   reachable"). The tests during a print did not show it, because the button is
   shown only in the error state.
-- **"No name" for an empty job name** (`958582d`). When the printer sends an empty
+- **"No name" for an empty job name** (`d8d3181`). When the printer sends an empty
   `subtask_name`, the card shows "Task: no name" ("Úloha: bez názvu" in Czech,
   grey) instead of the label with an empty value. The author asked for a short
   text after seeing a longer proposal. New key `label_no_task_name`; the
@@ -169,7 +169,7 @@ an Android phone with a Bambu Lab X1E (the same code; only the version number
 differs from `1.2.20+43`). The released build itself was not tried before the
 release.
 
-- **New card layout with the remaining time as the main figure** (`3ffdb94`, colon `f023045`). Inspired by
+- **New card layout with the remaining time as the main figure** (`1f4eab1`, colon `7e9cfb3`). Inspired by
   the touchscreen of the printer and approved by the author on a mockup. The
   remaining time is a small grey label with a colon ("Remaining:" / "Zbývá:")
   with the time under it in font size 34, bold. The timer icon is gone. The
@@ -178,10 +178,10 @@ release.
   connection status, printer name, status, task, remaining time, progress bar
   with the percentage, nozzle, bed, Try again. The temperatures keep two rows
   with the target values and moved below the bar.
-- **`< 1 m` in the last minutes** (`d1d33fc`). In the state `RUNNING` with 0 minutes
+- **`< 1 m` in the last minutes** (`4720ae4`). In the state `RUNNING` with 0 minutes
   reported by the printer the card shows `< 1 m` instead of hiding the
   remaining time (build `+41`). In `PREPARE` the time is still hidden at 0.
-- **The Czech unit of minutes is `m`**, as in English (`d6d2a7a`, build `+42`, at the
+- **The Czech unit of minutes is `m`**, as in English (`b5dfa30`, build `+42`, at the
   author's request): `2 h 15 m`, `5 m`, `< 1 m`.
 
 Tried by the author (screenshots, builds `+39` to `+42`):
@@ -210,7 +210,7 @@ and then also installed the released build `1.2.19+35`: a screenshot of its
 settings (English, dark theme) shows "1.2.19 (35)" and the two buttons with the
 same width.
 
-- **Forget printer as wide as Save** (`b5ebb57`). The red **Forget printer**
+- **Forget printer as wide as Save** (`bc74732`). The red **Forget printer**
   button has the same width as the green **Save** button, which sits inside the
   **Printer** frame (before, it was as wide as the whole screen content and so
   wider than **Save**). The height was already the same. The inset of 16
@@ -228,13 +228,13 @@ assistant could not compile or run the code. The author tried build
 Czech, light and dark theme); the released build has the same code and differs
 only in the version number, and it was not installed separately.
 
-- **Spacing in the Printer frame** (`fc84363`, `10bdf6f`). The first field
+- **Spacing in the Printer frame** (`a503932`, `0ee522b`). The first field
   (Printer Name) sits lower, so its floating label no longer touches the
   **Printer** label of the frame (seen in the screenshots of 1.2.17). A larger
   top padding of the frame (`+31`) changed nothing visible, so a separate
   10-pixel spacer above the field is used (`+32`). Confirmed by the author's
   screenshots of `+32`: a clear gap below the **Printer** label.
-- **Unused theme setting removed** (`cf019c2`). `primarySwatch: Colors.green`
+- **Unused theme setting removed** (`16400b2`). `primarySwatch: Colors.green`
   is removed from both themes. With Material 3 it had no visible effect (the
   app is shown in the default purple scheme). Confirmed by the author's
   screenshots of `+31`: the look is unchanged.
@@ -498,7 +498,7 @@ phone and confirmed that the new amber icon is fine. The printer functions did
 not change since 1.2.9.
 
 ### Changed
-- **The app icon is amber instead of dark blue** (`87c93cb`, `f1dc9dd`). The author saw on the
+- **The app icon is amber instead of dark blue** (`5cc79ec`, `c462f68`). The author saw on the
   phone that the dark icon blends into a dark wallpaper and looks smaller than
   the other icons (its tile is as large as theirs and the drawing is not smaller;
   the low contrast is the reason). The author chose the amber variant from
@@ -527,7 +527,7 @@ were not described separately.
 
 ### Changed
 - **Two libraries updated** to newer patch versions in `pubspec.lock`
-  (`2e09082`): `shared_preferences` 2.5.5 to 2.5.6 (a direct dependency, it stores
+  (`d1b0f14`): `shared_preferences` 2.5.5 to 2.5.6 (a direct dependency, it stores
   the printer name, IP, language and theme) and `jni_flutter` 1.0.3 to 1.0.4+1
   (an indirect one). Two more libraries that belong to the Flutter SDK
   (`material_color_utilities`, `test_api`) stay on their versions until Flutter
@@ -535,18 +535,18 @@ were not described separately.
 
 ### Removed
 - **The development dependency `flutter_launcher_icons`** and its configuration in
-  `pubspec.yaml` (`a386bcc`). The icon files are rendered directly from the SVG
+  `pubspec.yaml` (`1d85e41`). The icon files are rendered directly from the SVG
   sources in `assets/icon/` (see the description there), so the package was no
   longer used. With it, seven development-only libraries left `pubspec.lock`
   (`archive`, `checked_yaml`, `cli_util`, `flutter_launcher_icons`, `image`,
   `json_annotation`, `posix`).
 - **The unused `windows/` folder** from the original Flutter template (18 files,
-  including its default `app_icon.ico`) (`0719581`). Windows was never a
+  including its default `app_icon.ico`) (`dbbfec7`). Windows was never a
   supported platform; the Android app does not use it. The matching exclusion in
   `analysis_options.yaml` and the mention in the specification are removed too,
   and a code comment no longer names the Windows credential store. Flutter
   recreates the folder with generated files on `flutter pub get` (the author saw
-  this), so `/windows/` is now in `.gitignore` (`42c879e`).
+  this), so `/windows/` is now in `.gitignore` (`089b787`).
 
 ## 1.2.8
 
@@ -556,7 +556,7 @@ phone and confirmed that the icon is fine; the individual launcher shapes were
 not described separately. The printer functions did not change since 1.2.7.
 
 ### Changed
-- **New app icon, an original design** (`cc36359`). The 3D printer icon from Flaticon is
+- **New app icon, an original design** (`956a2bd`). The 3D printer icon from Flaticon is
   replaced by a drawing made for this project: a progress ring with a printer
   nozzle and a freshly laid layer, dark blue with a teal accent. The author chose
   this variant from drafts. It is an Android adaptive icon (separate foreground
@@ -583,7 +583,7 @@ status history sent by the author in build 17 showed how the printer reports
 it). The card after switching the printer on was not reported as tried.
 
 ### Added
-- **Copy printer diagnostics** (`5e8affc`, `701e814`). The settings have a button that copies to the
+- **Copy printer diagnostics** (`e3f1b50`, `f5047ad`). The settings have a button that copies to the
   clipboard a short history of the status fields (`gcode_state`, `fail_reason`,
   `print_error`, `mc_print_error_code`, `err`; one line with the time for every
   change, at most 60 lines) followed by the raw text of a recent report from the
@@ -593,7 +593,7 @@ it). The card after switching the printer on was not reported as tried.
   connection is started or ended; the report contains printer details such as
   the serial number, but not the access code. New translation keys
   `btn_copy_report`, `diag_copied`, `diag_empty`; the dictionaries have 43 keys.
-- **App version in the settings** (`409e5d7`). The settings show the version of the
+- **App version in the settings** (`c9e70f6`). The settings show the version of the
   installed app (for example `1.2.7 (14)`: version name and build number), so
   it is always clear which build is on the phone. It is read from the
   installed app with the new dependency `package_info_plus` (`^10.2.1`), so it
@@ -602,8 +602,8 @@ it). The card after switching the printer on was not reported as tried.
   for the new dependency.
 
 ### Changed
-- **A cancelled print is shown as "Cancelled", not "Failed"** (`8c89a06`,
-  `c524777`, `bde0c10`). When the state is
+- **A cancelled print is shown as "Cancelled", not "Failed"** (`e030b19`,
+  `55a96b4`, `9a81c1c`). When the state is
   `FAILED` and the printer reports the number 50348044 ("The task was
   canceled") in `print_error` or in `fail_reason`, the card shows "Cancelled" /
   "Zrušeno" (blue-grey) instead of "Failed" / "Chyba tisku". Any other `FAILED`
@@ -617,7 +617,7 @@ it). The card after switching the printer on was not reported as tried.
   for a few seconds and then went back to "Failed"; build 16 read only
   `fail_reason`, so "Failed" was shown first. The app now uses either of the two
   fields. Tried by the author with build 18: "Cancelled" appears right away.
-- **The job stays on the card when the print is paused, failed or finished** (`891fd32`).
+- **The job stays on the card when the print is paused, failed or finished** (`97209c7`).
   Before, the task name and the progress bar were shown only in the states
   `RUNNING` and `PREPARE` and disappeared at a pause. Now they are shown in
   `RUNNING`, `PREPARE`, `PAUSE`, `FAILED` and `FINISH` (the bar is orange when
@@ -647,7 +647,7 @@ looks good; the individual scenarios, such as a very long job name, are not
 described separately.
 
 ### Changed
-- **Linear progress bar instead of the progress ring** (`18c93c8`). While printing, the
+- **Linear progress bar instead of the progress ring** (`db76d8a`). While printing, the
   card shows a bar over its full width at the bottom, with the percentage and
   the remaining time under it (for example `42% · Remaining: 2 h 15 m`). The
   separate "Remaining" row above the temperatures and the circular indicator on
@@ -662,7 +662,7 @@ compile or run the code. The author built the APK and the app works; the
 wrapping of a long job name itself has not been tried on a printer.
 
 ### Fixed
-- **Long job name no longer pushes the progress ring out of the card** (`5d97618`). The
+- **Long job name no longer pushes the progress ring out of the card** (`40bd7f8`). The
   name wraps to at most two lines and then ends with "..."; the text column of
   the card takes only the width left of the ring.
 
@@ -674,7 +674,7 @@ X1E with an Android phone and confirmed that it works; the individual
 scenarios are not described separately.
 
 ### Changed
-- **Settings and printer card are separate** (`6949a9f`). The status card is no longer
+- **Settings and printer card are separate** (`3cb0f0e`). The status card is no longer
   shown below the settings: while the settings are open only the settings are
   visible, and when they are hidden only the card is visible (the gear icon
   toggles between them).
@@ -696,7 +696,7 @@ compile or run the code. The author built the APK and confirmed that the new
 label is correct.
 
 ### Changed
-- **Label of the task name** (`0791f3b`). The label above the job name was
+- **Label of the task name** (`8d3f21b`). The label above the job name was
   "Tiskne se" in Czech and "Printing task" in English, which did not say the
   same and in Czech sounded like the printer state. It is now "Úloha" and
   "Task". Only the text of the existing key `label_subtask_name` changed (38
@@ -715,15 +715,15 @@ with the temperatures, and the progress ring and task name are shown
 correctly.
 
 ### Changed
-- **Unknown printer state** (`9d5117c`). Before the printer has reported a
+- **Unknown printer state** (`f9c8413`). Before the printer has reported a
   state, and after the data has been cleared, the card shows "Unknown" instead
   of "Idle". The initial state is `UNKNOWN`; a message without a usable
   `gcode_state` keeps the previous state instead of switching to `IDLE`. New
   translation key `state_unknown` (cs/en); the dictionaries have 38 keys.
-- **No fake temperatures** (`f7d216b`). While no data has been received (before
+- **No fake temperatures** (`d568da1`). While no data has been received (before
   the first message, and after the data was cleared) the card shows "-" for the
   nozzle and bed temperature instead of "0°C".
-- **Failed connection no longer opens the settings** (`df8cad2`). When the first
+- **Failed connection no longer opens the settings** (`1756e63`). When the first
   connection fails (for example the printer is switched off at start), the app
   shows the message and the "Connection error" card with "Try again" but does
   not open the settings form any more. After "Save and connect" the form is open
@@ -735,7 +735,7 @@ correctly.
   is kept. Starting a connection clears the data too.
 
 ### Fixed
-- **Raw text `state_` after switching on the printer** (`c94eb68`). Right after
+- **Raw text `state_` after switching on the printer** (`c6fc95f`). Right after
   being switched on, the printer sends an empty `gcode_state`. The app turned it
   into the unknown key `state_` and showed it until the first real state
   arrived. An empty state is now treated like a missing one.
@@ -751,9 +751,9 @@ correctly.
 ### Documentation
 - The texts of the GitHub releases are kept in `release-notes/`, one file per
   version; README and the specification mention it.
-- The functional specification is now in English (`7cfcdf4`, `7a1a4a4`) and
+- The functional specification is now in English (`6858ace`, `195f315`) and
   replaces the Czech version, which remains in the git history (last at
-  `4a7e557`). From now on the documentation is written in English only.
+  `7fb00ff`). From now on the documentation is written in English only.
 
 ## 1.2.1
 
@@ -761,13 +761,13 @@ Release `v1.2.1` (build `1.2.1+8`), 5 October 2026. The assistant could not
 compile or run the code; the author built the APK and reported that it works.
 
 ### Added
-- **Disclaimer in the app** (`811d821`): the settings now end with a notice that
+- **Disclaimer in the app** (`d255dba`): the settings now end with a notice that
   PrintGlance is an independent, unofficial app, not affiliated with, endorsed
   by or sponsored by Bambu Lab. New translation key `disclaimer` (cs/en); the
   dictionaries have 37 keys.
 
 ### Documentation
-- Added the same disclaimer to the README and the specification (`859eb69`).
+- Added the same disclaimer to the README and the specification (`60515ec`).
 
 ## 1.2.0
 
@@ -776,22 +776,22 @@ compile or run the code; the author built it and tested it on a Bambu Lab X1E
 with an Android phone.
 
 ### Changed
-- **Reconnect is now limited** (`c74444e`). After an established connection
+- **Reconnect is now limited** (`9c329be`). After an established connection
   drops (printer switched off, Wi-Fi lost, phone asleep) the app retries 5
   times with pauses of 2, 4, 8, 16 and 30 s, instead of trying forever with
   the status stuck on "Connecting...". When the attempts are used up the status
   becomes "Connection error" and the stale data is cleared from the card.
   The library's own `autoReconnect` was replaced by this, because it has no
   usable limit.
-- **Serial number moved** (`c74444e`) from the printer card to the settings,
+- **Serial number moved** (`9c329be`) from the printer card to the settings,
   where it is read-only, selectable text shown once the printer has reported it.
 
 ### Added
 - **"Try again" button** on the printer card while the status is a connection
-  error (`c74444e`). New translation key `btn_retry` (cs/en).
+  error (`9c329be`). New translation key `btn_retry` (cs/en).
 
 ### Removed
-- The 12 unused translation keys (`eee1088`) are no longer in the build; the
+- The 12 unused translation keys (`6580d5a`) are no longer in the build; the
   dictionaries have 36 keys.
 
 ### Documentation
@@ -814,26 +814,26 @@ with an Android phone.
 
 ### Security and robustness
 - The access code is kept in secure storage (`flutter_secure_storage`); a code
-  saved by an older version is migrated once (`c1bf51e`).
+  saved by an older version is migrated once (`28907c6`).
 - MQTT service hardening: logging only in debug builds, unique client ID per
   app instance, type-checked parsing, every message of a batch processed,
-  clean-up of the old client on reconnect and dispose (`eec80f8`).
-- The Android release build declares the `INTERNET` permission (`5a120c4`).
+  clean-up of the old client on reconnect and dispose (`6df1592`).
+- The Android release build declares the `INTERNET` permission (`c4ade1a`).
 
 ### Added
 - Library auto-reconnect and a localized message when the first connection
-  fails (`5d52840`).
+  fails (`929be61`).
 - Data request sent to `device/<serial>/request`, with `device/request` as a
-  fallback until the serial is known (`cdd61ba`).
+  fallback until the serial is known (`a94a686`).
 - IPv4 address and access code validation with messages under the fields
-  (`7817e42`).
-- "Forget printer" button with confirmation (`91dc8c9`).
+  (`51f23c9`).
+- "Forget printer" button with confirmation (`66512f0`).
 - Theme selector: system / light / dark; the default follows the system
-  (`0cf4f37`).
+  (`9294ab1`).
 
 ### Removed
 - Unused dependency `cupertino_icons` and 12 unused translation keys
-  (`eee1088`; the keys are still present in the 1.1.0 build).
+  (`6580d5a`; the keys are still present in the 1.1.0 build).
 
 ### Documentation
 - Functional specification in `docs/functional-specification.md`; README
