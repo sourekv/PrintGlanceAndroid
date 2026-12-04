@@ -3,9 +3,11 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## 1.3.1 (not released yet)
+## 1.3.1
 
-Build `1.3.1+55`, prepared on 27 November 2026 with Claude Code, which ran
+Release `v1.3.1` (build `1.3.1+55`), 4 December 2026, released at the
+author's request before a test on a phone, so that the tester can try it.
+Prepared on 27 November 2026 with Claude Code, which ran
 `flutter analyze` (no issues) and `flutter test` (44 tests passed) on the
 author's computer and built `app-release.apk`. In a one-off check the app's
 `MqttService` connected over TLS to the printer mock in the new P1-like mode:
