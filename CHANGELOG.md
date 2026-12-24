@@ -3,9 +3,12 @@
 All notable changes to PrintGlance Android. The latest changes are at the top.
 Commit hashes refer to the history on `main`.
 
-## 1.3.2 (not released yet)
+## 1.3.2
 
-Build `1.3.2+56`.
+Release `v1.3.2` (build `1.3.2+56`), 24 December 2026, released at the
+author's request. Prepared with Claude Code, which ran `flutter analyze` and
+`flutter test` on the author's computer and built `app-release.apk`. No result
+of a test on a phone is recorded.
 
 - **License:** PrintGlance Android is now licensed under the GNU General
   Public License v3.0 (`LICENSE`, the unchanged text from gnu.org). The
